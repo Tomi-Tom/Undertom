@@ -1,6 +1,6 @@
 # Undertom
 
-*Nom de travail.* Le jeu d'ambiance de l'arcade TOMBP (TBP-013) : l'infiltré par les mots,
+Le jeu d'ambiance de l'arcade TOMBP (TBP-013) : l'infiltré par les mots,
 de **3 à 20 joueurs autour d'un seul appareil** qu'on se passe. Pas de serveur.
 
 Les **civils** reçoivent tous le même mot (« Café »). La **taupe** reçoit un mot voisin
@@ -18,7 +18,14 @@ Règles complètes, telles que codées : [`docs/REGLES.md`](docs/REGLES.md).
   état sérialisable en JSON pour reprendre après un rechargement.
 - **Réserve de mots** (`packages/engine/src/mots.ts`) : 387 paires originales en
   14 catégories, difficulté 1 à 3.
-- **Client** : pas encore. Il attend le choix de direction artistique de Tom.
+- **Client** (`packages/client`, React + Vite) : fait, direction « Le Mot de passe »
+  (speakeasy 1927). La porte, le registre, le judas, le comptoir, la banquette et le
+  seau à glace, le videur et la carte révoquée au poinçon, le culot de l'Ardoise, la
+  carte de la maison. Deux plateaux mis à l'échelle (1920 × 1080 et 390 × 844), trois
+  éclairages (`?palier=eco|equi|splen`, ou dans le registre), mouvement réduit respecté
+  (`?mouvement=reduit` pour l'imposer). La partie reprend après un rechargement,
+  jamais sur un écran qui montre un mot. Sons synthétisés derrière `src/lib/sons.ts`
+  (un nom par événement, `brancherFichier()` pour les vrais fichiers).
 - Rien n'est publié (pas de dépôt distant).
 
 ## Lancer les contrôles
@@ -29,7 +36,8 @@ Node 20 ou plus.
 npm install
 npm run typecheck   # TypeScript strict
 npm test            # vitest : règles, votes, victoires, mots, reprise, 10 000 manches simulées (~30 s)
-npm run build       # compile packages/engine/dist
+npm run build       # compile le moteur et le client (packages/client/dist)
+npm run dev         # le jeu sur http://localhost:5191
 ```
 
 ## Composition suggérée
