@@ -17,6 +17,8 @@ export type CodeErreur =
   | 'vote'
   | 'parole'
   | 'indice'
+  | 'bareme'
+  | 'variante'
   | 'sauvegarde';
 
 export class ErreurUndertom extends Error {

@@ -9,7 +9,14 @@
 
 import { JOUEURS_MAX, JOUEURS_MIN, problemeComposition } from './composition.js';
 import { ErreurUndertom } from './erreurs.js';
-import { campVainqueur, INDICE_LONGUEUR_MAX, TOURS_AVANT_VOTE_MAX, TOURS_AVANT_VOTE_MIN } from './partie.js';
+import {
+  BAREME_MAX,
+  campVainqueur,
+  INDICE_LONGUEUR_MAX,
+  TOURS_AVANT_VOTE_MAX,
+  TOURS_AVANT_VOTE_MIN,
+  VARIANTES_PAR_DEFAUT,
+} from './partie.js';
 import { estIdCategorie, paireParId } from './mots.js';
 import { estEtatRng } from './rng.js';
 import type { Manche, Partie, Phase, Role } from './types.js';
@@ -49,12 +56,18 @@ export function restaurer(sauvegarde: string | unknown): Partie {
 }
 
 /**
- * Une sauvegarde d'avant les tours réglables et le carnet (même version 1) :
- * un seul tour avant le vote, carnet vide. Les champs présents ne sont pas touchés.
+ * Une sauvegarde d'avant les tours réglables, le carnet ou les variantes
+ * (même version 1) : un seul tour avant le vote, carnet vide, règles de la
+ * maison. Les champs présents ne sont pas touchés.
  */
 function completerAncienne(p: Partie): void {
-  if (p.reglages && (p.reglages as Partial<Partie['reglages']>).toursAvantVote === undefined) {
-    p.reglages.toursAvantVote = 1;
+  const r = p.reglages as Partial<Partie['reglages']> | undefined;
+  if (p.reglages && r) {
+    if (r.toursAvantVote === undefined) p.reglages.toursAvantVote = 1;
+    // D'avant les variantes : les règles de la maison.
+    if (r.devoilement === undefined) p.reglages.devoilement = VARIANTES_PAR_DEFAUT.devoilement;
+    if (r.derniereChance === undefined) p.reglages.derniereChance = VARIANTES_PAR_DEFAUT.derniereChance;
+    if (r.ardoiseEnPremier === undefined) p.reglages.ardoiseEnPremier = VARIANTES_PAR_DEFAUT.ardoiseEnPremier;
   }
   const m = p.manche as (Partial<Manche> & { tour: number }) | null;
   if (m) {
@@ -90,6 +103,11 @@ export function problemesPartie(p: Partie): string[] {
     pb.push('nombre de tours avant le vote invalide');
   }
   if (!Number.isInteger(p.manchesJouees) || p.manchesJouees < 0) pb.push('compte de manches invalide');
+  const r = p.reglages;
+  if (r.devoilement !== 'role' && r.devoilement !== 'camp') pb.push('dévoilement inconnu');
+  if (typeof r.derniereChance !== 'boolean' || typeof r.ardoiseEnPremier !== 'boolean') pb.push('variante illisible');
+  const b = r.bareme;
+  if (!b || ![b.civil, b.taupe, b.ardoise].every((v) => Number.isInteger(v) && v >= 0 && v <= BAREME_MAX)) pb.push('barème invalide');
 
   if (p.phase === 'reglages') {
     if (p.manche !== null) pb.push('manche présente pendant les réglages');
@@ -194,7 +212,7 @@ function problemesManche(p: Partie, m: Manche): string[] {
     if (m.ordre.length !== vivants.length || !m.ordre.every((id) => vivants.includes(id))) {
       pb.push('ordre de parole différent des survivants');
     }
-    if (m.roles[m.ordre[0] as string] === 'ardoise') pb.push('une Ardoise parle en premier');
+    if (!p.reglages.ardoiseEnPremier && m.roles[m.ordre[0] as string] === 'ardoise') pb.push('une Ardoise parle en premier');
   }
   if (p.phase === 'vote') {
     const v = m.vote;
@@ -211,6 +229,7 @@ function problemesManche(p: Partie, m: Manche): string[] {
     const derniere = m.eliminations[m.eliminations.length - 1];
     if (!derniere) pb.push('élimination absente');
     else if (p.phase === 'ardoise' && derniere.role !== 'ardoise') pb.push('tentative sans Ardoise');
+    else if (p.phase === 'ardoise' && !p.reglages.derniereChance) pb.push('dernière chance hors des règles');
   }
   if (p.phase === 'fin') {
     const r = m.resultat;

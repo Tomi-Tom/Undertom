@@ -56,7 +56,26 @@ export interface Reglages {
   /** Tours de parole avant chaque vote (1 à 3) ; refaits après chaque élimination. */
   toursAvantVote: number;
   bareme: Bareme;
+  /**
+   * Ce que la table apprend quand le videur raccompagne quelqu'un :
+   *  - `role` (règle de la maison) : civil, taupe ou Ardoise ;
+   *  - `camp` (« à l'aveugle ») : seulement civil ou infiltré. Une Ardoise
+   *    qui tente sa dernière chance se dévoile en la tentant.
+   */
+  devoilement: Devoilement;
+  /** L'Ardoise raccompagnée tente le mot des civils (règle de la maison : oui). */
+  derniereChance: boolean;
+  /** Une Ardoise peut être tirée pour parler la première (règle de la maison : non). */
+  ardoiseEnPremier: boolean;
 }
+
+export type Devoilement = 'role' | 'camp';
+
+/** Les variantes de la maison, réglables ensemble. */
+export type Variantes = Pick<Reglages, 'devoilement' | 'derniereChance' | 'ardoiseEnPremier'>;
+
+/** Ce que la table sait du rôle d'un raccompagné : le rôle, ou « infiltré » à l'aveugle. */
+export type RoleAnnonce = Role | 'infiltre';
 
 /** Comment l'éliminé a été désigné. */
 export type ModeElimination = 'main-levee' | 'secret' | 'tirage';

@@ -18,6 +18,7 @@ import {
   deposerBulletin,
   designer,
   definirToursAvantVote,
+  definirVariantes,
   lancerManche,
   mancheSuivante,
   marquerVu,
@@ -68,6 +69,10 @@ describe('simulation', () => {
         if (cats.length > 0) p = definirCategories(p, cats);
       }
       p = definirToursAvantVote(p, 1 + h.entier(3));
+      // Une soirée sur deux joue avec des variantes de la maison.
+      if (h.pile()) {
+        p = definirVariantes(p, { devoilement: h.pile() ? 'camp' : 'role', derniereChance: h.pile(), ardoiseEnPremier: h.pile() });
+      }
       verifier(p);
       p = lancerManche(p);
       const mancheParSoiree = 1 + h.entier(6);
@@ -97,7 +102,7 @@ describe('simulation', () => {
           }
           switch (p.phase) {
             case 'parole': {
-              expect(p.manche!.roles[p.manche!.ordre[0]!]).not.toBe('ardoise');
+              if (!p.reglages.ardoiseEnPremier) expect(p.manche!.roles[p.manche!.ordre[0]!]).not.toBe('ardoise');
               // Un mot noté au carnet de temps en temps (jamais le sien : refusé ailleurs).
               if (h.pile()) p = noterIndice(p, h.choisir(p.manche!.ordre), `indice ${p.manche!.tour}`);
               // Les tours prévus, ou le vote plus tôt une fois sur six.

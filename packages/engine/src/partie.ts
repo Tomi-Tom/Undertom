@@ -44,6 +44,8 @@ import type {
   Partie,
   Phase,
   Role,
+  RoleAnnonce,
+  Variantes,
   Vote,
   VueSecrete,
 } from './types.js';
@@ -67,6 +69,16 @@ export const BAREME_PAR_DEFAUT: Readonly<Bareme> = {
   civil: POINTS_CIVIL,
   taupe: POINTS_TAUPE,
   ardoise: POINTS_ARDOISE,
+};
+
+/** Le plus de points qu'un rôle peut rapporter par manche. */
+export const BAREME_MAX = 50;
+
+/** Les règles de la maison : rôle dévoilé, dernière chance, l'Ardoise ne parle jamais en premier. */
+export const VARIANTES_PAR_DEFAUT: Readonly<Variantes> = {
+  devoilement: 'role',
+  derniereChance: true,
+  ardoiseEnPremier: false,
 };
 
 // ---------------------------------------------------------------------------
@@ -160,6 +172,7 @@ export interface OptionsPartie {
   minuteurParole?: number | null;
   toursAvantVote?: number;
   bareme?: Bareme;
+  variantes?: Partial<Variantes>;
 }
 
 /** Une nouvelle soirée, à l'étape des réglages. */
@@ -179,6 +192,7 @@ export function nouvellePartie(options: OptionsPartie): Partie {
       minuteurParole: null,
       toursAvantVote: TOURS_AVANT_VOTE_PAR_DEFAUT,
       bareme: { ...BAREME_PAR_DEFAUT },
+      ...VARIANTES_PAR_DEFAUT,
     },
     pairesJouees: [],
     manchesJouees: 0,
@@ -193,6 +207,7 @@ export function nouvellePartie(options: OptionsPartie): Partie {
   if (options.minuteurParole !== undefined) p = definirMinuteur(p, options.minuteurParole);
   if (options.toursAvantVote !== undefined) p = definirToursAvantVote(p, options.toursAvantVote);
   if (options.bareme) p = definirBareme(p, options.bareme);
+  if (options.variantes) p = definirVariantes(p, options.variantes);
   return p;
 }
 
@@ -323,10 +338,31 @@ export function definirToursAvantVote(p: Partie, tours: number): Partie {
 export function definirBareme(p: Partie, bareme: Bareme): Partie {
   exigerPhase(p, 'reglages');
   for (const v of [bareme.civil, bareme.taupe, bareme.ardoise]) {
-    if (!Number.isInteger(v) || v < 0) throw new ErreurUndertom('phase', 'Les points sont des entiers positifs.');
+    if (!Number.isInteger(v) || v < 0 || v > BAREME_MAX) {
+      throw new ErreurUndertom('bareme', `Les points vont de 0 à ${BAREME_MAX}, en nombres entiers.`);
+    }
   }
   const q = cloner(p);
   q.reglages.bareme = { civil: bareme.civil, taupe: bareme.taupe, ardoise: bareme.ardoise };
+  return q;
+}
+
+/**
+ * Change une ou plusieurs variantes de la maison (les autres ne bougent pas).
+ * Seulement aux réglages : on ne change pas les règles en pleine manche.
+ */
+export function definirVariantes(p: Partie, v: Partial<Variantes>): Partie {
+  exigerPhase(p, 'reglages');
+  if (v.devoilement !== undefined && v.devoilement !== 'role' && v.devoilement !== 'camp') {
+    throw new ErreurUndertom('variante', `Dévoilement inconnu : ${String(v.devoilement)}.`);
+  }
+  for (const cle of ['derniereChance', 'ardoiseEnPremier'] as const) {
+    if (v[cle] !== undefined && typeof v[cle] !== 'boolean') throw new ErreurUndertom('variante', `Variante illisible : ${cle}.`);
+  }
+  const q = cloner(p);
+  if (v.devoilement !== undefined) q.reglages.devoilement = v.devoilement;
+  if (v.derniereChance !== undefined) q.reglages.derniereChance = v.derniereChance;
+  if (v.ardoiseEnPremier !== undefined) q.reglages.ardoiseEnPremier = v.ardoiseEnPremier;
   return q;
 }
 
@@ -454,13 +490,14 @@ export function restentAVoir(p: Partie): string[] {
 // Parole
 
 /**
- * Ordre de parole : premier tiré parmi les survivants non-Ardoise, puis le sens du tour.
+ * Ordre de parole : premier tiré parmi les survivants non-Ardoise (ou parmi
+ * tous si la variante le permet), puis le sens du tour.
  * `apresVote` : premier tour d'une série (début de manche ou après une élimination).
  */
 function nouveauTour(q: Partie, h: Hasard, apresVote: boolean): void {
   const m = q.manche as Manche;
   const vivants = q.joueurs.map((j) => j.id).filter((id) => estVivant(m, id));
-  const eligibles = vivants.filter((id) => m.roles[id] !== 'ardoise');
+  const eligibles = q.reglages.ardoiseEnPremier ? vivants : vivants.filter((id) => m.roles[id] !== 'ardoise');
   const premier = h.choisir(eligibles);
   const tableau = m.sens === 'horaire' ? vivants : [...vivants].reverse();
   const i = tableau.indexOf(premier);
@@ -748,7 +785,8 @@ export function derniereElimination(p: Partie): Elimination | null {
 
 /**
  * Après la révélation (ou après la tentative de l'Ardoise) : l'Ardoise
- * éliminée tente sa chance, sinon on vérifie la victoire, sinon nouveau tour.
+ * éliminée tente sa chance (si la maison la lui laisse), sinon on vérifie la
+ * victoire, sinon nouveau tour.
  */
 export function continuer(p: Partie): Partie {
   exigerPhase(p, 'elimination', 'ardoise');
@@ -758,7 +796,7 @@ export function continuer(p: Partie): Partie {
   const elim = m.eliminations[m.eliminations.length - 1] as Elimination;
 
   if (q.phase === 'elimination') {
-    if (elim.role === 'ardoise') {
+    if (elim.role === 'ardoise' && q.reglages.derniereChance) {
       q.phase = 'ardoise';
       return q;
     }
@@ -804,6 +842,29 @@ export function tentativeEnCours(p: Partie): { joueur: string; proposition: stri
 // ---------------------------------------------------------------------------
 // Lectures pour le client
 
+/**
+ * Ce que la table sait du rôle de ce joueur : `null` tant qu'il est à table
+ * (sauf en fin de manche, où tout se dévoile). À l'aveugle, un raccompagné
+ * n'est que « civil » ou « infiltré » — sauf l'Ardoise qui tente sa dernière
+ * chance : elle se dévoile en la tentant.
+ *
+ * Marche aussi sur la partie masquée du salon en ligne, où un infiltré
+ * raccompagné à l'aveugle est écrit « taupe ».
+ */
+export function roleAnnonce(p: Partie, joueur: string): RoleAnnonce | null {
+  const m = p.manche;
+  if (m === null) return null;
+  const role = m.roles[joueur];
+  if (role === undefined) return null;
+  if (p.phase === 'fin') return role;
+  const e = m.eliminations.find((x) => x.joueur === joueur);
+  if (!e) return null;
+  if (p.reglages.devoilement === 'role' || role === 'civil') return role;
+  const derniere = m.eliminations[m.eliminations.length - 1];
+  const tente = (p.phase === 'ardoise' && derniere?.joueur === joueur) || m.tentatives.some((t) => t.joueur === joueur);
+  return role === 'ardoise' && tente ? 'ardoise' : 'infiltre';
+}
+
 /** Les survivants, dans l'ordre de la table. */
 export function survivants(p: Partie): string[] {
   const m = p.manche;
@@ -823,8 +884,8 @@ export interface LigneCarnet {
   /** Sa place autour de la table (0, 1…). */
   place: number;
   elimine: boolean;
-  /** Le rôle, seulement s'il est révélé (éliminé, ou fin de manche). */
-  role: Role | null;
+  /** Le rôle, seulement s'il est révélé (éliminé, ou fin de manche) ; « infiltré » à l'aveugle. */
+  role: RoleAnnonce | null;
   /** Tour d'élimination, ou `null`. */
   sortiAuTour: number | null;
   /** Un élément par tour où il était à table (1 à `tours`) : son mot, ou `null` s'il n'a rien noté. */
@@ -858,7 +919,7 @@ export function carnet(p: Partie): Carnet {
       nom: j.nom,
       place,
       elimine: e !== null,
-      role: e !== null || fin ? (m.roles[j.id] as Role) : null,
+      role: e !== null || fin ? roleAnnonce(p, j.id) : null,
       sortiAuTour: e ? e.tour : null,
       mots,
     };

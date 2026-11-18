@@ -55,7 +55,19 @@ qu'il est l'Ardoise. Jamais le mot « civil » ni « taupe ».
   garde pour le client, il ne la décompte pas).
 - **Tours de parole avant le vote** : 1, 2 ou 3 (1 par défaut), refaits à l'identique
   après chaque élimination (`definirToursAvantVote`).
-- **Barème** : civil 2, taupe 10, Ardoise 6 par défaut (modifiable).
+- **Minuteur** proposé par l'interface : sans, 30, 45, 60 ou 90 s.
+- **Barème** : civil 2, taupe 10, Ardoise 6 par défaut (modifiable, de 0 à 50, `definirBareme`).
+- **Variantes de la maison** (`definirVariantes`, aux réglages seulement) :
+  - **Dévoilement** : `role` (défaut) — la table apprend le rôle du raccompagné ;
+    `camp` (« à l'aveugle ») — elle n'apprend que « civil » ou « infiltré » (taupe
+    et Ardoise confondues). Une Ardoise qui tente sa dernière chance se dévoile en
+    la tentant ; sans dernière chance, elle reste « infiltrée » jusqu'à la fin de
+    manche, où tout se dévoile. Lecture : `roleAnnonce(partie, id)` (vaut aussi
+    pour le carnet et pour la partie masquée du salon en ligne).
+  - **Dernière chance de l'Ardoise** : oui (défaut) / non — sans elle, une Ardoise
+    raccompagnée sort comme n'importe qui (on vérifie la victoire, puis on reprend).
+  - **L'Ardoise peut parler en premier** : non (défaut) / oui — oui : le premier
+    de chaque tour est tiré parmi tous les survivants.
 
 ## Une manche
 
