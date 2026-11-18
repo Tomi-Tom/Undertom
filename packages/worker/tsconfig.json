@@ -1,0 +1,14 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "rootDir": "src",
+    "noEmit": true,
+    "types": ["@cloudflare/workers-types", "vitest/globals"],
+    "lib": ["ES2022"],
+    "paths": {
+      "@undertom/engine": ["../engine/src/index.ts"],
+      "@undertom/server": ["../server/src/lib.ts"]
+    }
+  },
+  "include": ["src"]
+}

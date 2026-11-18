@@ -1,0 +1,15 @@
+{
+  // Le salon privé de Undertom : un Durable Object par salon (idFromName(code)).
+  //   npm run worker:dev       en local, sur http://localhost:8787
+  //   npm run worker:deploy    en ligne (après `npx wrangler login`)
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "undertom-salon",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-08-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "durable_objects": { "bindings": [{ "name": "SALON", "class_name": "SalonDO" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["SalonDO"] }],
+  "observability": { "enabled": true },
+  // Les pages admises à ouvrir le canal (séparées par des virgules). Vide : tout le monde.
+  "vars": { "ORIGINES": "https://undertom.vercel.app,https://undertom.tombp.fr,http://localhost:5191,http://localhost:5195" }
+}

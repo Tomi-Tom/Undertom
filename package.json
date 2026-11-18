@@ -2,20 +2,27 @@
   "name": "undertom",
   "private": true,
   "version": "0.1.0",
-  "description": "Undertom — l'infiltré par les mots, de 3 à 20 joueurs autour d'un seul appareil",
+  "description": "Undertom — l'infiltré par les mots, de 3 à 20 joueurs : autour d'un seul appareil, ou chacun sur son téléphone",
   "type": "module",
   "workspaces": [
     "packages/engine",
-    "packages/client"
+    "packages/server",
+    "packages/client",
+    "packages/worker"
   ],
   "scripts": {
     "dev": "npm run dev -w @undertom/client",
+    "dev:salon": "npm run dev -w @undertom/server",
+    "dev:en-ligne": "npm-run-all --parallel dev:salon dev",
     "build": "npm run build -w @undertom/engine && npm run build -w @undertom/client",
-    "test": "npm run test -w @undertom/engine && npm run test -w @undertom/client",
-    "typecheck": "npm run typecheck -w @undertom/engine && npm run typecheck -w @undertom/client"
+    "test": "npm run test -w @undertom/engine && npm run test -w @undertom/server && npm run test -w @undertom/worker && npm run test -w @undertom/client",
+    "typecheck": "npm run typecheck -w @undertom/engine && npm run typecheck -w @undertom/server && npm run typecheck -w @undertom/worker && npm run typecheck -w @undertom/client",
+    "worker:dev": "npm run build -w @undertom/engine && npm run dev -w @undertom/worker",
+    "worker:deploy": "npm run build -w @undertom/engine && npm run deploy -w @undertom/worker"
   },
   "devDependencies": {
-    "typescript": "^5.7.3"
+    "typescript": "^5.7.3",
+    "npm-run-all": "^4.1.5"
   },
   "engines": {
     "node": ">=20"
