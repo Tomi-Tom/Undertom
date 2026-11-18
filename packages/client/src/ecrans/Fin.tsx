@@ -4,11 +4,11 @@
  * toutes les cartes retournées, puis l'addition : nom, rôle, pointillés,
  * gain, total de la soirée qui défile.
  *
- * C'est l'écran de fin de la collection (`EcranFin`) : ses trois actions
+ * C'est l'écran de fin de la collection (`EcranFin`, sans son bip fabriqué) : ses trois actions
  * dans leur ordre (rejouer, l'arcade, partager), puis les nôtres.
  */
 
-import { EcranFin } from '@tombp/arcade';
+import { EcranFin } from '../composants/EcranFin.js';
 import { useEffect, useRef } from 'react';
 
 import { revelation, type Partie, type Role } from '@undertom/engine';

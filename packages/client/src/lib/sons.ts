@@ -2,9 +2,10 @@
  * Les sons d'Undertom, en un seul endroit : un nom par événement du jeu.
  *
  * Les écrans n'appellent que `jouer('porteClaque')` et ne savent pas d'où
- * vient le son. Ce sont de vrais enregistrements (Kenney et Freesound, tout en
- * CC0, voir `public/sons/LICENCES.md`), choisis par Tom à l'oreille ; la
- * synthèse d'avant reste en repli si un fichier ne se charge pas.
+ * vient le son. Ce sont de vrais enregistrements (Freesound, tout en CC0,
+ * voir `public/sons/LICENCES.md`), choisis par Tom à l'oreille. **Aucun son
+ * fabriqué** : ni synthèse, ni oscillateur, ni repli généré ; un fichier qui
+ * ne se charge pas, c'est un silence.
  *
  * Le contexte et le bus sont ceux de `@tombp/arcade` : même volume et même
  * bouton de son que le reste de la collection, un seul `AudioContext`, et rien
@@ -13,18 +14,18 @@
  *
  * - `sons-catalogue.ts` : quels fichiers, à quel niveau ;
  * - `sons-banque.ts` : comment on les charge et les joue ;
- * - `sons-synthese.ts` : le repli ;
+ * - `preferences.ts` : bruitages, ambiance et vibrations, réglés à
+ *   l'arrière-boutique ;
  * - `ambiance.ts` : la boucle du bar, à allumer.
  */
 
 import { bus, contexte, deverrouiller, lireVolume } from '@tombp/arcade';
 
+import { lirePreferences, peutVibrer } from './preferences.js';
 import { creerBanque, type Banque, type EntreeJournal, type Format } from './sons-banque.js';
-import { synthetiser } from './sons-synthese.js';
 import type { NomSon } from './sons-catalogue.js';
 
 export { NOMS_SONS, type NomSon } from './sons-catalogue.js';
-export { SYNTHESES } from './sons-synthese.js';
 
 declare global {
   interface Window {
@@ -72,7 +73,8 @@ function laBanque(): Banque {
     minuterie: (ms, rappel) => void setTimeout(rappel, ms),
     volume: lireVolume,
     visible: () => typeof document === 'undefined' || !document.hidden,
-    synthese: synthetiser,
+    effets: () => lirePreferences().effets,
+    volumeAmbiance: () => lirePreferences().volumeAmbiance,
     journal: (entree) => {
       if (typeof window !== 'undefined' && window.__undertomSons) {
         window.__undertomSons.push({ ...entree, horodatage: performance.now() });
@@ -85,14 +87,59 @@ function laBanque(): Banque {
 /** Pour les tests : le dernier son demandé. */
 export const journalSons: NomSon[] = [];
 
+/**
+ * Les grands moments font aussi vibrer le téléphone (s'il sait le faire et
+ * qu'on ne l'a pas coupé à l'arrière-boutique). Courts : on le tient en main.
+ */
+export const VIBRATIONS: Partial<Record<NomSon, number | number[]>> = {
+  porteClaque: 40,
+  cuivresTaupe: [70, 50, 140],
+  ardoiseTrouve: [60, 40, 60, 40, 160],
+  sonnette: [30, 70, 30],
+};
+
+function vibrer(nom: NomSon): void {
+  const motif = VIBRATIONS[nom];
+  if (motif === undefined || !lirePreferences().vibrations || !peutVibrer()) return;
+  try {
+    navigator.vibrate(motif);
+  } catch {
+    // Pas de vibration : tant pis.
+  }
+}
+
 /** Joue l'événement. Silencieux tant qu'aucun geste n'a ouvert le son. */
 export function jouer(nom: NomSon): void {
   journalSons.push(nom);
   if (journalSons.length > 50) journalSons.shift();
+  vibrer(nom);
   try {
     laBanque().jouer(nom);
   } catch {
     // Un son qui échoue ne doit jamais casser la partie.
+  }
+}
+
+/**
+ * Le bouton « écouter » de l'arrière-boutique : ouvre le son si besoin (on
+ * est dans un geste), puis joue un bruitage, même bruitages coupés — mais
+ * pas son coupé : c'est le volume qu'on vient essayer.
+ */
+export function jouerEssai(nom: NomSon = 'sonnette'): void {
+  eveillerSons();
+  try {
+    laBanque().jouer(nom, true);
+  } catch {
+    // Rien.
+  }
+}
+
+/** Le volume de l'ambiance a changé (arrière-boutique). */
+export function reglerVolumeAmbiance(): void {
+  try {
+    laBanque().reglerAmbiance();
+  } catch {
+    // Rien.
   }
 }
 

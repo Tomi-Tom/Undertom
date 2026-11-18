@@ -1,11 +1,10 @@
-import { readFileSync, existsSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { ANTI_RAFALE_MS, ATTENTE_MAX_MS, creerBanque, type Dependances, type EntreeJournal } from '../lib/sons-banque.js';
 import { AMBIANCE, CATALOGUE, NOMS_SONS, type NomSon } from '../lib/sons-catalogue.js';
-import { SYNTHESES } from '../lib/sons-synthese.js';
 
 // Les tests tournent depuis `packages/client`.
 const DOSSIER = `${resolve(process.cwd(), 'public/sons')}/`;
@@ -59,7 +58,6 @@ function fabriquer(sur: Partial<Dependances> & { ctx?: FauxContexte | null } = {
   const ctx = sur.ctx === undefined ? new FauxContexte() : sur.ctx;
   const journal: EntreeJournal[] = [];
   const demandes: string[] = [];
-  const syntheses: NomSon[] = [];
   const minuteries: (() => void)[] = [];
   let horloge = 1000;
   const dep: Dependances = {
@@ -77,7 +75,6 @@ function fabriquer(sur: Partial<Dependances> & { ctx?: FauxContexte | null } = {
     minuterie: (_ms, rappel) => void minuteries.push(rappel),
     volume: () => 0.35,
     visible: () => true,
-    synthese: (nom) => void syntheses.push(nom),
     journal: (e) => void journal.push(e),
     ...sur,
   };
@@ -87,7 +84,6 @@ function fabriquer(sur: Partial<Dependances> & { ctx?: FauxContexte | null } = {
     ctx,
     journal,
     demandes,
-    syntheses,
     minuteries,
     avancer: (ms: number) => void (horloge += ms),
   };
@@ -139,8 +135,22 @@ describe('le pack de sons livré avec le jeu', () => {
     expect(CATALOGUE.ticTac.fichiers[0]![1]).toBeLessThan(Math.min(...gains) - 3);
   });
 
-  it('garde une synthèse de repli pour chaque événement', () => {
-    for (const n of NOMS_SONS) expect(typeof SYNTHESES[n]).toBe('function');
+  it('aucun son fabriqué dans le client : ni oscillateur, ni bruit généré, ni repli de synthèse', () => {
+    const racine = resolve(process.cwd(), 'src');
+    const fichiers: string[] = [];
+    const parcourir = (dossier: string): void => {
+      for (const e of readdirSync(dossier, { withFileTypes: true })) {
+        const chemin = `${dossier}/${e.name}`;
+        if (e.isDirectory()) parcourir(chemin);
+        else if (/\.(ts|tsx)$/.test(e.name) && !chemin.includes('/tests/')) fichiers.push(chemin);
+      }
+    };
+    parcourir(racine);
+    expect(fichiers.length).toBeGreaterThan(20);
+    for (const f of fichiers) {
+      const texte = readFileSync(f, 'utf8');
+      expect(texte, f).not.toMatch(/createOscillator|createBuffer\(|createPeriodicWave|OscillatorNode|getChannelData\([^)]*\)\s*\[[^\]]*\]\s*=|bruitages\.|sons-synthese|synthetiser/);
+    }
   });
 });
 
@@ -148,13 +158,13 @@ describe('le pack de sons livré avec le jeu', () => {
 
 describe('la banque de sons', () => {
   it('ne joue rien et ne télécharge rien avant le premier geste', async () => {
-    const { banque, demandes, syntheses } = fabriquer({ ctx: null });
+    const { banque, demandes, journal } = fabriquer({ ctx: null });
     for (const n of NOMS_SONS) expect(banque.jouer(n)).toBeNull();
     await banque.precharger();
     banque.ambiance(true);
     await vider();
     expect(demandes).toEqual([]);
-    expect(syntheses).toEqual([]);
+    expect(journal).toEqual([]);
   });
 
   it('joue le bon fichier pour chaque événement', async () => {
@@ -177,15 +187,17 @@ describe('la banque de sons', () => {
     expect(demandes.some((d) => d.includes('ambiance'))).toBe(false);
   });
 
-  it('rejoue la synthèse quand un fichier ne se charge pas', async () => {
-    const { banque, syntheses, journal } = fabriquer({
+  it('se tait quand un fichier ne se charge pas : rien de fabriqué à la place', async () => {
+    const { banque, ctx, journal } = fabriquer({
       charger: (url) =>
         url.includes('porte-claque') ? Promise.reject(new Error('404')) : Promise.resolve(new TextEncoder().encode(url).buffer as ArrayBuffer),
     });
     await banque.precharger();
-    expect(banque.jouer('porteClaque')).toBe('synthese');
-    expect(syntheses).toEqual(['porteClaque']);
-    expect(journal.at(-1)).toMatchObject({ nom: 'porteClaque', fichier: 'synthese' });
+    const avant = ctx!.sources.length;
+    expect(banque.jouer('porteClaque')).toBeNull();
+    expect(ctx!.sources.length).toBe(avant);
+    expect(journal.some((e) => e.nom === 'porteClaque')).toBe(false);
+    expect(banque.etat().echecs).toContain('porte-claque');
     expect(banque.etat().format).toBe('ogg');
   });
 
@@ -215,18 +227,45 @@ describe('la banque de sons', () => {
     expect(journal[0]).toMatchObject({ nom: 'troisCoups', fichier: 'trois-coups' });
   });
 
-  it('joue la synthèse si le fichier tarde trop', async () => {
+  it('se tait si le fichier tarde trop, plutôt que de sonner à contretemps', async () => {
     let livrer: (b: ArrayBuffer) => void = () => undefined;
-    const { banque, syntheses, minuteries, journal } = fabriquer({
+    const { banque, minuteries, journal } = fabriquer({
       charger: () => new Promise((r) => (livrer = r)),
     });
     expect(banque.jouer('troisCoups')).toBe('attente');
     minuteries.forEach((m) => m());
-    expect(syntheses).toEqual(['troisCoups']);
     livrer(new TextEncoder().encode('/sons/trois-coups.ogg').buffer as ArrayBuffer);
     await vider();
-    expect(journal).toHaveLength(1);
+    expect(journal).toEqual([]);
     expect(ATTENTE_MAX_MS).toBeLessThanOrEqual(300);
+  });
+
+  it('bruitages coupés : silence, sauf l’essai de l’arrière-boutique ; le son coupé gagne toujours', async () => {
+    let effets = false;
+    let volume = 0.35;
+    const { banque, avancer } = fabriquer({ effets: () => effets, volume: () => volume });
+    await banque.precharger();
+    expect(banque.jouer('sonnette')).toBeNull();
+    expect(banque.jouer('toucher')).toBeNull();
+    avancer(100);
+    expect(banque.jouer('sonnette', true)).toBe('sonnette');
+    volume = 0;
+    avancer(100);
+    expect(banque.jouer('sonnette', true)).toBeNull();
+    volume = 0.35;
+    effets = true;
+    avancer(100);
+    expect(banque.jouer('sonnette')).toBe('sonnette');
+  });
+
+  it('l’essai attend son fichier, même au-delà du délai ordinaire', async () => {
+    let livrer: (b: ArrayBuffer) => void = () => undefined;
+    const { banque, minuteries, journal } = fabriquer({ charger: () => new Promise((r) => (livrer = r)) });
+    expect(banque.jouer('sonnette', true)).toBe('attente');
+    expect(minuteries).toHaveLength(0);
+    livrer(new TextEncoder().encode('/sons/sonnette.ogg').buffer as ArrayBuffer);
+    await vider();
+    expect(journal.at(-1)).toMatchObject({ nom: 'sonnette', fichier: 'sonnette' });
   });
 
   it('le glaçon change de prise à chaque jeton et de hauteur dans ±7 %', async () => {
@@ -300,6 +339,30 @@ describe('la banque de sons', () => {
     expect(boucle.arrete).not.toBeNull();
   });
 
+  it('l’ambiance suit son propre volume, même pendant qu’elle tourne', async () => {
+    let reglage = 0.5;
+    const { banque, ctx } = fabriquer({ volumeAmbiance: () => reglage });
+    const gains: { value: number }[] = [];
+    const creer = ctx!.createGain.bind(ctx);
+    ctx!.createGain = () => {
+      const g = creer();
+      gains.push(g.gain);
+      return g;
+    };
+    await banque.precharger();
+    banque.ambiance(true);
+    await vider();
+    await vider();
+    const g = gains.at(-1)!;
+    expect(g.value).toBeCloseTo(10 ** (AMBIANCE.gainDb / 20), 5);
+    reglage = 1;
+    banque.reglerAmbiance();
+    expect(g.value).toBeCloseTo(2 * 10 ** (AMBIANCE.gainDb / 20), 5);
+    reglage = 0;
+    banque.reglerAmbiance();
+    expect(g.value).toBe(0);
+  });
+
   it('l’ambiance demandée avant le premier geste attend le chargement', async () => {
     const { banque } = fabriquer();
     banque.ambiance(true);
@@ -317,16 +380,17 @@ describe('le module des sons, côté écrans', () => {
     resume() {
       return Promise.resolve();
     }
-    createOscillator() {
-      return { ...this.createGain(), frequency: this.createGain().gain, type: 'sine', start: () => undefined, stop: () => undefined };
+    // Aucun son ne se fabrique : le premier oscillateur ou tampon créé fait échouer le test.
+    createOscillator(): never {
+      oscillateurs += 1;
+      throw new Error('Un oscillateur : un son fabriqué');
     }
-    createBiquadFilter() {
-      return { ...this.createGain(), frequency: this.createGain().gain, Q: { value: 1 }, type: 'lowpass' };
-    }
-    createBuffer() {
-      return { getChannelData: () => new Float32Array(8) };
+    createBuffer(): never {
+      oscillateurs += 1;
+      throw new Error('Un tampon fabriqué à la main');
     }
   }
+  let oscillateurs = 0;
 
   let demandes: string[] = [];
   beforeEach(() => {
@@ -341,6 +405,7 @@ describe('le module des sons, côté écrans', () => {
     vi.spyOn(HTMLMediaElement.prototype, 'canPlayType').mockReturnValue('probably');
   });
   afterEach(() => {
+    expect(oscillateurs).toBe(0);
     vi.restoreAllMocks();
     vi.unstubAllGlobals();
     delete window.__undertomSons;

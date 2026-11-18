@@ -5,7 +5,7 @@
  * par le contexte et le bus de `@tombp/arcade` : le bouton de son et le volume
  * partagé de la collection s'appliquent sans rien faire ici, et l'onglet
  * n'ouvre qu'un seul `AudioContext`. La banque est une fabrique dont on
- * injecte les dépendances (contexte, chargement, horloge, hasard, synthèse) :
+ * injecte les dépendances (contexte, chargement, horloge, hasard, réglages) :
  * c'est ce qui permet de la tester avec un faux contexte, sans navigateur.
  *
  * Les règles, dans l'ordre :
@@ -17,13 +17,16 @@
  * 2. **Opus d'abord, AAC sinon.** Le navigateur annonce ce qu'il lit ; si un
  *    `.ogg` ne se décode pas quand même (Safari avant 18.4), la banque bascule
  *    une fois pour toutes sur les `.m4a`.
- * 3. **Un fichier qui manque ne fait pas un silence.** Si les deux formats
- *    échouent, l'événement rejoue sa synthèse d'avant. Un fichier encore en
- *    route est attendu un court instant, puis la synthèse prend le relais.
+ * 3. **Un fichier qui manque fait un silence.** Rien n'est fabriqué à sa
+ *    place : Undertom ne joue que de vrais enregistrements. Un fichier encore
+ *    en route est attendu un court instant ; s'il arrive trop tard, on se tait
+ *    plutôt que de sonner à contretemps.
  * 4. **Jamais deux fois de suite la même prise**, hauteur légèrement variée,
  *    volume −2…0 dB : le glaçon tombe vingt fois par vote secret.
  * 5. **Anti-rafale** : un même événement ne rejoue pas à moins de 40 ms.
  * 6. **Onglet caché, son coupé** : rien ne sonne ni ne s'accumule derrière.
+ * 7. **Les bruitages se coupent à part** (arrière-boutique) ; l'ambiance a son
+ *    propre réglage, et son propre volume, ajustable pendant qu'elle tourne.
  */
 
 import { AMBIANCE, CATALOGUE, NOMS_SONS, PRIORITAIRES, type NomSon } from './sons-catalogue.js';
@@ -53,15 +56,17 @@ export interface Dependances {
   volume: () => number;
   /** L'onglet est-il à l'écran ? */
   visible: () => boolean;
-  /** Le repli : joue la synthèse de l'événement. */
-  synthese: (nom: NomSon, ctx: AudioContext, sortie: AudioNode) => void;
+  /** Les bruitages sont-ils permis (réglage de l'appareil) ? Absent : oui. */
+  effets?: () => boolean;
+  /** Le volume propre de l'ambiance, de 0 à 1 (0,5 : niveau mesuré du pack). Absent : 0,5. */
+  volumeAmbiance?: () => number;
   /** Prévenu à chaque son joué (journal de vérification). */
   journal?: (entree: EntreeJournal) => void;
 }
 
 export interface EntreeJournal {
   nom: NomSon | 'ambiance';
-  /** Le fichier joué (sans extension), ou `synthese` pour le repli. */
+  /** Le fichier joué (sans extension). */
   fichier: string;
   format: Format | null;
   /** Instant de la demande, en millisecondes (horloge `maintenant`). */
@@ -73,7 +78,7 @@ export interface EntreeJournal {
 
 /** Un même événement ne rejoue pas plus vite que ça. */
 export const ANTI_RAFALE_MS = 40;
-/** Un fichier encore en route est attendu jusque-là ; après, la synthèse joue. */
+/** Un fichier encore en route est attendu jusque-là ; après, silence. */
 export const ATTENTE_MAX_MS = 250;
 
 /** Seuil du silence de tête qu'on saute (≈ −50 dBFS) et durée maximale examinée. */
@@ -217,24 +222,18 @@ export function creerBanque(dep: Dependances) {
     dep.journal?.({ nom, fichier, format, t, attente: dep.maintenant() - t, vitesse });
   }
 
-  function jouerSynthese(ctx: AudioContext, sortie: AudioNode, nom: NomSon, t: number): void {
-    try {
-      dep.synthese(nom, ctx, sortie);
-    } catch {
-      // Un son qui échoue ne doit jamais casser la partie.
-    }
-    dep.journal?.({ nom, fichier: 'synthese', format: null, t, attente: dep.maintenant() - t, vitesse: 1 });
-  }
-
   /**
-   * Joue un événement. Renvoie ce qui part : le nom du fichier, `synthese`
-   * (repli), `attente` (fichier encore en route), ou `null` (silence).
+   * Joue un événement. Renvoie ce qui part : le nom du fichier, `attente`
+   * (fichier encore en route), ou `null` (silence, y compris quand le
+   * fichier manque). `essai` : le bouton « écouter » de l'arrière-boutique,
+   * qui passe même bruitages coupés (mais jamais son coupé).
    */
-  function jouer(nom: NomSon): string | null {
+  function jouer(nom: NomSon, essai = false): string | null {
     const ctx = dep.contexte();
     const sortie = dep.sortie();
     if (!ctx || !sortie) return null;
     if (dep.volume() <= 0 || !dep.visible()) return null;
+    if (!essai && dep.effets && !dep.effets()) return null;
     const t = dep.maintenant();
     const avant = dernierJeu.get(nom);
     if (avant !== undefined && t - avant < ANTI_RAFALE_MS) return null;
@@ -248,24 +247,22 @@ export function creerBanque(dep: Dependances) {
       return fichier;
     }
     const prises = CATALOGUE[nom].fichiers.map(([f]) => f);
-    if (prises.every((f) => echecs.has(f))) {
-      jouerSynthese(ctx, sortie, nom, t);
-      return 'synthese';
-    }
-    // En route : on l'attend un court instant, sinon la synthèse joue.
+    // Introuvable dans les deux formats : silence, rien de fabriqué à la place.
+    if (prises.every((f) => echecs.has(f))) return null;
+    // En route : on l'attend un court instant ; trop tard, on se tait.
     let regle = false;
     void chargerSon(nom).then(() => {
       if (regle) return;
       regle = true;
       const pret = choisir(nom);
       if (pret) jouerFichier(ctx, sortie, nom, pret, t);
-      else jouerSynthese(ctx, sortie, nom, t);
     });
-    dep.minuterie(ATTENTE_MAX_MS, () => {
-      if (regle) return;
-      regle = true;
-      jouerSynthese(ctx, sortie, nom, t);
-    });
+    // L'essai, lui, attend son fichier : on l'a demandé exprès.
+    if (!essai) {
+      dep.minuterie(ATTENTE_MAX_MS, () => {
+        regle = true;
+      });
+    }
     return 'attente';
   }
 
@@ -286,7 +283,7 @@ export function creerBanque(dep: Dependances) {
     const gain = ctx.createGain();
     // Entrée en fondu : l'ambiance arrive, elle ne s'allume pas.
     gain.gain.value = 0;
-    gain.gain.setTargetAtTime(dbVersGain(AMBIANCE.gainDb), ctx.currentTime, 0.6);
+    gain.gain.setTargetAtTime(gainAmbiance(), ctx.currentTime, 0.6);
     source.connect(gain);
     gain.connect(sortie);
     source.start(ctx.currentTime);
@@ -311,6 +308,19 @@ export function creerBanque(dep: Dependances) {
     boucle = null;
   }
 
+  /** Le gain de la boucle : le niveau mesuré du pack, multiplié par le réglage (0,5 = tel quel). */
+  function gainAmbiance(): number {
+    const v = dep.volumeAmbiance ? dep.volumeAmbiance() : 0.5;
+    const r = Number.isFinite(v) ? Math.min(1, Math.max(0, v)) : 0.5;
+    return dbVersGain(AMBIANCE.gainDb) * (r / 0.5);
+  }
+
+  /** Le volume de l'ambiance a changé : on l'applique en douceur à la boucle qui tourne. */
+  function reglerAmbiance(): void {
+    const ctx = dep.contexte();
+    if (boucle && ctx) boucle.gain.gain.setTargetAtTime(gainAmbiance(), ctx.currentTime, 0.15);
+  }
+
   /** Veut-on l'ambiance ? Elle démarre dès que son fichier est prêt. */
   function ambiance(active: boolean): void {
     ambianceVoulue = active;
@@ -326,6 +336,7 @@ export function creerBanque(dep: Dependances) {
     precharger,
     jouer,
     ambiance,
+    reglerAmbiance,
     dernierSonA,
     /** Pour les tests et le journal. */
     etat: () => ({ format, prets: [...tampons.keys()], echecs: [...echecs], ambiance: boucle !== null, lance }),
