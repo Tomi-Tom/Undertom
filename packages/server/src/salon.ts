@@ -135,7 +135,7 @@ type Envoi = (m: MessageServeur) => void;
 
 function jetonAleatoire(): string {
   const octets = new Uint8Array(18);
-  globalThis.crypto.getRandomValues(octets);
+  crypto.getRandomValues(octets);
   let s = '';
   for (const o of octets) s += o.toString(16).padStart(2, '0');
   return s;
@@ -143,7 +143,7 @@ function jetonAleatoire(): string {
 
 function graineAleatoire(): number {
   const a = new Uint32Array(1);
-  globalThis.crypto.getRandomValues(a);
+  crypto.getRandomValues(a);
   return a[0] as number;
 }
 

@@ -1,7 +1,6 @@
 {
   "extends": "../../tsconfig.base.json",
   "compilerOptions": {
-    "rootDir": "src",
     "noEmit": true,
     "types": ["@cloudflare/workers-types", "vitest/globals"],
     "lib": ["ES2022"],
