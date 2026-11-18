@@ -22,7 +22,7 @@
  * | 19–20   | 5      | 2        | 12–13  |
  */
 
-import { ErreurTaupetom } from './erreurs.js';
+import { ErreurUndertom } from './erreurs.js';
 
 export const JOUEURS_MIN = 3;
 export const JOUEURS_MAX = 20;
@@ -42,7 +42,7 @@ export function compositionSuggeree(n: number): Composition {
 
 export function verifierNombreJoueurs(n: number): void {
   if (!Number.isInteger(n) || n < JOUEURS_MIN || n > JOUEURS_MAX) {
-    throw new ErreurTaupetom('nombre-joueurs', `Il faut entre ${JOUEURS_MIN} et ${JOUEURS_MAX} joueurs (ici ${n}).`);
+    throw new ErreurUndertom('nombre-joueurs', `Il faut entre ${JOUEURS_MIN} et ${JOUEURS_MAX} joueurs (ici ${n}).`);
   }
 }
 
@@ -69,7 +69,7 @@ export function compositionValide(n: number, c: Composition): boolean {
 /** Lève une erreur claire si la composition ne tient pas. */
 export function verifierComposition(n: number, c: Composition): void {
   const probleme = problemeComposition(n, c);
-  if (probleme !== null) throw new ErreurTaupetom('composition', probleme);
+  if (probleme !== null) throw new ErreurUndertom('composition', probleme);
 }
 
 /** Le plus grand nombre d'infiltrés possible pour `n` joueurs. */

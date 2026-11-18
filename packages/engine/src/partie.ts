@@ -1,8 +1,8 @@
 /**
- * Le moteur de Taupetom : une suite de transitions pures.
+ * Le moteur de Undertom : une suite de transitions pures.
  *
  * Chaque fonction prend une `Partie` et rend une **nouvelle** partie (l'ancienne
- * n'est jamais modifiée), ou lève une `ErreurTaupetom` si l'action n'a pas de
+ * n'est jamais modifiée), ou lève une `ErreurUndertom` si l'action n'a pas de
  * sens à cette étape. Le hasard vient de `Partie.rng` : même graine, mêmes
  * actions, même partie.
  *
@@ -21,7 +21,7 @@ import {
   verifierComposition,
   type Composition,
 } from './composition.js';
-import { ErreurTaupetom } from './erreurs.js';
+import { ErreurUndertom } from './erreurs.js';
 import {
   CATEGORIES,
   estIdCategorie,
@@ -69,7 +69,7 @@ function cloner<T>(valeur: T): T {
 
 function exigerPhase(p: Partie, ...phases: Phase[]): void {
   if (!phases.includes(p.phase)) {
-    throw new ErreurTaupetom(
+    throw new ErreurUndertom(
       'phase',
       `Action impossible à l’étape « ${p.phase} » (attendu : ${phases.join(' ou ')}).`,
     );
@@ -77,13 +77,13 @@ function exigerPhase(p: Partie, ...phases: Phase[]): void {
 }
 
 function exigerManche(p: Partie): Manche {
-  if (p.manche === null) throw new ErreurTaupetom('phase', 'Aucune manche en cours.');
+  if (p.manche === null) throw new ErreurUndertom('phase', 'Aucune manche en cours.');
   return p.manche;
 }
 
 function exigerJoueur(p: Partie, id: string): Joueur {
   const j = p.joueurs.find((x) => x.id === id);
-  if (!j) throw new ErreurTaupetom('joueur-inconnu', `Joueur inconnu : ${id}.`);
+  if (!j) throw new ErreurUndertom('joueur-inconnu', `Joueur inconnu : ${id}.`);
   return j;
 }
 
@@ -93,7 +93,7 @@ function estVivant(m: Manche, id: string): boolean {
 
 function exigerVivant(p: Partie, m: Manche, id: string): void {
   exigerJoueur(p, id);
-  if (!estVivant(m, id)) throw new ErreurTaupetom('joueur-elimine', `${nomDe(p, id)} est déjà éliminé.`);
+  if (!estVivant(m, id)) throw new ErreurUndertom('joueur-elimine', `${nomDe(p, id)} est déjà éliminé.`);
 }
 
 function nomDe(p: Partie, id: string): string {
@@ -107,17 +107,17 @@ function noter(m: Manche, e: Evenement): void {
 /** Nettoie et valide une liste de noms ; lève si un nom est vide, trop long ou en double. */
 function nomsValides(noms: readonly string[]): string[] {
   if (noms.length > JOUEURS_MAX) {
-    throw new ErreurTaupetom('nombre-joueurs', `Pas plus de ${JOUEURS_MAX} joueurs.`);
+    throw new ErreurUndertom('nombre-joueurs', `Pas plus de ${JOUEURS_MAX} joueurs.`);
   }
   const vus = new Set<string>();
   return noms.map((brut) => {
     const nom = nettoyerNom(brut);
-    if (nom.length === 0) throw new ErreurTaupetom('nom-vide', 'Un joueur n’a pas de nom.');
+    if (nom.length === 0) throw new ErreurUndertom('nom-vide', 'Un joueur n’a pas de nom.');
     if ([...nom].length > NOM_LONGUEUR_MAX) {
-      throw new ErreurTaupetom('nom-trop-long', `« ${nom} » : ${NOM_LONGUEUR_MAX} caractères au plus.`);
+      throw new ErreurUndertom('nom-trop-long', `« ${nom} » : ${NOM_LONGUEUR_MAX} caractères au plus.`);
     }
     const cle = cleNom(nom);
-    if (vus.has(cle)) throw new ErreurTaupetom('nom-en-double', `Deux joueurs s’appellent « ${nom} ».`);
+    if (vus.has(cle)) throw new ErreurUndertom('nom-en-double', `Deux joueurs s’appellent « ${nom} ».`);
     vus.add(cle);
     return nom;
   });
@@ -264,14 +264,14 @@ export function definirCategories(
   exigerPhase(p, 'reglages');
   const cats = [...new Set(categories)];
   if (cats.length === 0 || !cats.every(estIdCategorie)) {
-    throw new ErreurTaupetom('categories', 'Choisissez au moins une catégorie.');
+    throw new ErreurUndertom('categories', 'Choisissez au moins une catégorie.');
   }
   const diffs = [...new Set(difficultes)].sort();
   if (diffs.length === 0 || !diffs.every((d) => d === 1 || d === 2 || d === 3)) {
-    throw new ErreurTaupetom('categories', 'Choisissez au moins une difficulté.');
+    throw new ErreurUndertom('categories', 'Choisissez au moins une difficulté.');
   }
   if (pairesDisponibles(cats, diffs).length === 0) {
-    throw new ErreurTaupetom('categories', 'Aucune paire de mots ne correspond à ce choix.');
+    throw new ErreurUndertom('categories', 'Aucune paire de mots ne correspond à ce choix.');
   }
   const q = cloner(p);
   q.reglages.categories = CATEGORIES.map((c) => c.id).filter((id) => cats.includes(id));
@@ -281,7 +281,7 @@ export function definirCategories(
 
 export function definirModeVote(p: Partie, mode: ModeVote): Partie {
   exigerPhase(p, 'reglages');
-  if (mode !== 'main-levee' && mode !== 'secret') throw new ErreurTaupetom('vote', `Mode de vote inconnu : ${String(mode)}.`);
+  if (mode !== 'main-levee' && mode !== 'secret') throw new ErreurUndertom('vote', `Mode de vote inconnu : ${String(mode)}.`);
   const q = cloner(p);
   q.reglages.modeVote = mode;
   return q;
@@ -290,7 +290,7 @@ export function definirModeVote(p: Partie, mode: ModeVote): Partie {
 export function definirMinuteur(p: Partie, secondes: number | null): Partie {
   exigerPhase(p, 'reglages');
   if (secondes !== null && (!Number.isInteger(secondes) || secondes <= 0)) {
-    throw new ErreurTaupetom('phase', 'Le minuteur se compte en secondes entières, ou rien.');
+    throw new ErreurUndertom('phase', 'Le minuteur se compte en secondes entières, ou rien.');
   }
   const q = cloner(p);
   q.reglages.minuteurParole = secondes;
@@ -300,7 +300,7 @@ export function definirMinuteur(p: Partie, secondes: number | null): Partie {
 export function definirBareme(p: Partie, bareme: Bareme): Partie {
   exigerPhase(p, 'reglages');
   for (const v of [bareme.civil, bareme.taupe, bareme.ardoise]) {
-    if (!Number.isInteger(v) || v < 0) throw new ErreurTaupetom('phase', 'Les points sont des entiers positifs.');
+    if (!Number.isInteger(v) || v < 0) throw new ErreurUndertom('phase', 'Les points sont des entiers positifs.');
   }
   const q = cloner(p);
   q.reglages.bareme = { civil: bareme.civil, taupe: bareme.taupe, ardoise: bareme.ardoise };
@@ -323,7 +323,7 @@ export function lancerManche(p: Partie): Partie {
   exigerPhase(p, 'reglages', 'fin');
   const n = p.joueurs.length;
   if (n < JOUEURS_MIN) {
-    throw new ErreurTaupetom('nombre-joueurs', `Il faut au moins ${JOUEURS_MIN} joueurs (ici ${n}).`);
+    throw new ErreurUndertom('nombre-joueurs', `Il faut au moins ${JOUEURS_MIN} joueurs (ici ${n}).`);
   }
   verifierComposition(n, p.reglages.composition);
   const q = cloner(p);
@@ -332,7 +332,7 @@ export function lancerManche(p: Partie): Partie {
   // La paire : jamais déjà jouée ce soir tant qu'il en reste, sinon on rouvre
   // la réserve de ces catégories (en évitant la toute dernière paire).
   const reserve = pairesDisponibles(q.reglages.categories, q.reglages.difficultes);
-  if (reserve.length === 0) throw new ErreurTaupetom('categories', 'Aucune paire de mots ne correspond à ce choix.');
+  if (reserve.length === 0) throw new ErreurUndertom('categories', 'Aucune paire de mots ne correspond à ce choix.');
   let neuves = reserve.filter((x) => !q.pairesJouees.includes(x.id));
   if (neuves.length === 0) {
     const derniere = q.pairesJouees[q.pairesJouees.length - 1];
@@ -403,7 +403,7 @@ export function vueSecrete(p: Partie, id: string): VueSecrete {
   const m = exigerManche(p);
   const j = exigerJoueur(p, id);
   const role = m.roles[id];
-  if (role === undefined) throw new ErreurTaupetom('joueur-inconnu', `${j.nom} ne joue pas cette manche.`);
+  if (role === undefined) throw new ErreurUndertom('joueur-inconnu', `${j.nom} ne joue pas cette manche.`);
   if (role === 'ardoise') return { joueur: id, nom: j.nom, type: 'ardoise' };
   return { joueur: id, nom: j.nom, type: 'mot', mot: role === 'taupe' ? m.motTaupes : m.motCivils };
 }
@@ -447,7 +447,7 @@ function nouveauTour(q: Partie, h: Hasard): void {
 export function commencerParole(p: Partie): Partie {
   exigerPhase(p, 'distribution');
   if (restentAVoir(p).length > 0) {
-    throw new ErreurTaupetom('distribution-incomplete', 'Tout le monde n’a pas encore vu son mot.');
+    throw new ErreurUndertom('distribution-incomplete', 'Tout le monde n’a pas encore vu son mot.');
   }
   const q = cloner(p);
   const h = new Hasard(q.rng);
@@ -462,7 +462,7 @@ export function commencerParole(p: Partie): Partie {
 /** Fin de la parole : on passe au vote (mode des réglages, ou celui demandé). */
 export function ouvrirVote(p: Partie, mode: ModeVote = p.reglages.modeVote): Partie {
   exigerPhase(p, 'parole');
-  if (mode !== 'main-levee' && mode !== 'secret') throw new ErreurTaupetom('vote', `Mode de vote inconnu : ${String(mode)}.`);
+  if (mode !== 'main-levee' && mode !== 'secret') throw new ErreurUndertom('vote', `Mode de vote inconnu : ${String(mode)}.`);
   const q = cloner(p);
   const m = q.manche as Manche;
   m.vote = {
@@ -481,8 +481,8 @@ export function ouvrirVote(p: Partie, mode: ModeVote = p.reglages.modeVote): Par
 function exigerVote(p: Partie, mode: ModeVote): Vote {
   exigerPhase(p, 'vote');
   const v = exigerManche(p).vote;
-  if (v === null) throw new ErreurTaupetom('vote', 'Aucun vote ouvert.');
-  if (v.mode !== mode) throw new ErreurTaupetom('vote', `Le vote en cours est ${v.mode === 'secret' ? 'secret' : 'à main levée'}.`);
+  if (v === null) throw new ErreurUndertom('vote', 'Aucun vote ouvert.');
+  if (v.mode !== mode) throw new ErreurUndertom('vote', `Le vote en cours est ${v.mode === 'secret' ? 'secret' : 'à main levée'}.`);
   return v;
 }
 
@@ -510,7 +510,7 @@ export function departagerAuSort(p: Partie, exAequo: readonly string[]): Partie 
   exigerVote(p, 'main-levee');
   const m = exigerManche(p);
   const parmi = [...new Set(exAequo)];
-  if (parmi.length < 2) throw new ErreurTaupetom('vote', 'Il faut au moins deux joueurs à départager.');
+  if (parmi.length < 2) throw new ErreurUndertom('vote', 'Il faut au moins deux joueurs à départager.');
   for (const id of parmi) exigerVivant(p, m, id);
   const q = cloner(p);
   const h = new Hasard(q.rng);
@@ -542,10 +542,10 @@ export function choixPossibles(p: Partie, votant: string): string[] {
  */
 export function deposerBulletin(p: Partie, votant: string, cible: string): Partie {
   const v0 = exigerVote(p, 'secret');
-  if (!v0.votants.includes(votant)) throw new ErreurTaupetom('vote', `${nomDe(p, votant)} ne vote pas.`);
-  if (votant in v0.bulletins) throw new ErreurTaupetom('vote', `${nomDe(p, votant)} a déjà voté.`);
-  if (votant === cible) throw new ErreurTaupetom('vote', 'On ne vote pas contre soi-même.');
-  if (!v0.candidats.includes(cible)) throw new ErreurTaupetom('vote', `${nomDe(p, cible)} ne peut pas être désigné.`);
+  if (!v0.votants.includes(votant)) throw new ErreurUndertom('vote', `${nomDe(p, votant)} ne vote pas.`);
+  if (votant in v0.bulletins) throw new ErreurUndertom('vote', `${nomDe(p, votant)} a déjà voté.`);
+  if (votant === cible) throw new ErreurUndertom('vote', 'On ne vote pas contre soi-même.');
+  if (!v0.candidats.includes(cible)) throw new ErreurUndertom('vote', `${nomDe(p, cible)} ne peut pas être désigné.`);
 
   const q = cloner(p);
   const m = q.manche as Manche;
@@ -658,7 +658,7 @@ export function continuer(p: Partie): Partie {
     suite(q, h);
   } else {
     const tentative = m.tentatives.find((t) => t.joueur === elim.joueur);
-    if (!tentative) throw new ErreurTaupetom('phase', 'L’Ardoise n’a pas encore proposé de mot.');
+    if (!tentative) throw new ErreurUndertom('phase', 'L’Ardoise n’a pas encore proposé de mot.');
     if (tentative.reussie) terminer(q, 'ardoise', elim.joueur);
     else suite(q, h);
   }
@@ -676,7 +676,7 @@ export function tenterMot(p: Partie, proposition: string): Partie {
   const m = exigerManche(p);
   const elim = m.eliminations[m.eliminations.length - 1] as Elimination;
   if (m.tentatives.some((t) => t.joueur === elim.joueur)) {
-    throw new ErreurTaupetom('phase', 'L’Ardoise a déjà tenté sa chance.');
+    throw new ErreurUndertom('phase', 'L’Ardoise a déjà tenté sa chance.');
   }
   const q = cloner(p);
   const mq = q.manche as Manche;

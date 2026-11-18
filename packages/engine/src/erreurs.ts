@@ -17,12 +17,12 @@ export type CodeErreur =
   | 'vote'
   | 'sauvegarde';
 
-export class ErreurTaupetom extends Error {
+export class ErreurUndertom extends Error {
   constructor(
     readonly code: CodeErreur,
     message: string,
   ) {
     super(message);
-    this.name = 'ErreurTaupetom';
+    this.name = 'ErreurUndertom';
   }
 }

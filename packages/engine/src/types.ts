@@ -1,5 +1,5 @@
 /**
- * Les types de Taupetom. Tout l'état d'une partie est une donnée JSON pure :
+ * Les types de Undertom. Tout l'état d'une partie est une donnée JSON pure :
  * `JSON.stringify` puis `restaurer` rendent exactement la même partie, hasard
  * compris — de quoi reprendre après un rechargement de page.
  */

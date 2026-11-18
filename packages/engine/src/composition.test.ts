@@ -8,7 +8,7 @@ import {
   problemeComposition,
   verifierComposition,
 } from './composition.js';
-import { ErreurTaupetom } from './erreurs.js';
+import { ErreurUndertom } from './erreurs.js';
 
 describe('composition suggérée', () => {
   it('suit le tableau du README', () => {
@@ -49,9 +49,9 @@ describe('composition suggérée', () => {
   });
 
   it('refuse un nombre de joueurs hors limites', () => {
-    expect(() => compositionSuggeree(2)).toThrow(ErreurTaupetom);
-    expect(() => compositionSuggeree(21)).toThrow(ErreurTaupetom);
-    expect(() => compositionSuggeree(4.5)).toThrow(ErreurTaupetom);
+    expect(() => compositionSuggeree(2)).toThrow(ErreurUndertom);
+    expect(() => compositionSuggeree(21)).toThrow(ErreurUndertom);
+    expect(() => compositionSuggeree(4.5)).toThrow(ErreurUndertom);
   });
 });
 

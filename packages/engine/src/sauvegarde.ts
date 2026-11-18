@@ -8,7 +8,7 @@
  */
 
 import { JOUEURS_MAX, JOUEURS_MIN, problemeComposition } from './composition.js';
-import { ErreurTaupetom } from './erreurs.js';
+import { ErreurUndertom } from './erreurs.js';
 import { campVainqueur } from './partie.js';
 import { estIdCategorie, paireParId } from './mots.js';
 import { estEtatRng } from './rng.js';
@@ -20,16 +20,16 @@ export function serialiser(p: Partie): string {
   return JSON.stringify(p);
 }
 
-/** Relit une sauvegarde ; lève `ErreurTaupetom('sauvegarde')` si elle ne tient pas debout. */
+/** Relit une sauvegarde ; lève `ErreurUndertom('sauvegarde')` si elle ne tient pas debout. */
 export function restaurer(sauvegarde: string | unknown): Partie {
   let brut: unknown;
   try {
     brut = typeof sauvegarde === 'string' ? JSON.parse(sauvegarde) : JSON.parse(JSON.stringify(sauvegarde));
   } catch {
-    throw new ErreurTaupetom('sauvegarde', 'Sauvegarde illisible.');
+    throw new ErreurUndertom('sauvegarde', 'Sauvegarde illisible.');
   }
   if (typeof brut !== 'object' || brut === null || (brut as { version?: unknown }).version !== 1) {
-    throw new ErreurTaupetom('sauvegarde', 'Sauvegarde d’une version inconnue.');
+    throw new ErreurUndertom('sauvegarde', 'Sauvegarde d’une version inconnue.');
   }
   let problemes: string[];
   try {
@@ -38,7 +38,7 @@ export function restaurer(sauvegarde: string | unknown): Partie {
     problemes = ['structure incomplète'];
   }
   if (problemes.length > 0) {
-    throw new ErreurTaupetom('sauvegarde', `Sauvegarde incohérente : ${problemes[0]}.`);
+    throw new ErreurUndertom('sauvegarde', `Sauvegarde incohérente : ${problemes[0]}.`);
   }
   return brut as Partie;
 }

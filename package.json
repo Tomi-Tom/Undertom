@@ -1,16 +1,16 @@
 {
-  "name": "taupetom",
+  "name": "undertom",
   "private": true,
   "version": "0.1.0",
-  "description": "Taupetom — l'infiltré par les mots, de 3 à 20 joueurs autour d'un seul appareil",
+  "description": "Undertom — l'infiltré par les mots, de 3 à 20 joueurs autour d'un seul appareil",
   "type": "module",
   "workspaces": [
     "packages/engine"
   ],
   "scripts": {
-    "build": "npm run build -w @taupetom/engine",
-    "test": "npm run test -w @taupetom/engine",
-    "typecheck": "npm run typecheck -w @taupetom/engine"
+    "build": "npm run build -w @undertom/engine",
+    "test": "npm run test -w @undertom/engine",
+    "typecheck": "npm run typecheck -w @undertom/engine"
   },
   "devDependencies": {
     "typescript": "^5.7.3"

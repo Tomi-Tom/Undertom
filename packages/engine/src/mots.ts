@@ -1,5 +1,5 @@
 /**
- * La réserve de mots de Taupetom.
+ * La réserve de mots de Undertom.
  *
  * Chaque paire réunit deux mots assez proches pour que la taupe ne se doute de
  * rien au premier tour, assez différents pour qu'on finisse par la sentir.
@@ -12,7 +12,7 @@
  *  3. difficile — quasi-synonymes ou mots moins courants, pour tables rodées.
  *
  * Tout public : ni marque, ni personne réelle, ni alcool, ni violence.
- * Liste écrite pour Taupetom.
+ * Liste écrite pour Undertom.
  */
 
 /** Les identifiants des catégories, dans l'ordre d'affichage. */

@@ -1,4 +1,4 @@
-# Règles de Taupetom — telles que codées
+# Règles de Undertom — telles que codées
 
 Ce document décrit exactement ce que fait le moteur (`packages/engine`). Quand il y a
 un choix de règle, il est signalé par **Choix**.

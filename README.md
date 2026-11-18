@@ -1,4 +1,4 @@
-# Taupetom
+# Undertom
 
 *Nom de travail.* Le jeu d'ambiance de l'arcade TOMBP (TBP-013) : l'infiltré par les mots,
 de **3 à 20 joueurs autour d'un seul appareil** qu'on se passe. Pas de serveur.
@@ -13,7 +13,7 @@ Règles complètes, telles que codées : [`docs/REGLES.md`](docs/REGLES.md).
 
 ## État
 
-- **Moteur** (`packages/engine`, `@taupetom/engine`) : fait. TypeScript strict, ESM,
+- **Moteur** (`packages/engine`, `@undertom/engine`) : fait. TypeScript strict, ESM,
   zéro dépendance d'exécution, pur et déterministe (hasard à graine rangé dans l'état),
   état sérialisable en JSON pour reprendre après un rechargement.
 - **Réserve de mots** (`packages/engine/src/mots.ts`) : 387 paires originales en
@@ -66,11 +66,11 @@ La table la modifie à volonté dans ces limites (`definirComposition`).
 ## Pour le client : l'API en bref
 
 Chaque fonction prend une `Partie` et en rend une nouvelle (jamais de mutation), ou lève
-une `ErreurTaupetom` (`code` + `message` déjà rédigé pour la table). Le client affiche
+une `ErreurUndertom` (`code` + `message` déjà rédigé pour la table). Le client affiche
 `partie.phase` et range `serialiser(partie)` dans le navigateur après chaque action.
 
 ```ts
-import * as T from '@taupetom/engine';
+import * as T from '@undertom/engine';
 
 let p = T.nouvellePartie({ graine: Date.now(), noms: ['Alice', 'Bruno', 'Chloé', 'David'] });
 // reglages : definirJoueurs, ajouterJoueur, retirerJoueur, renommerJoueur, deplacerJoueur,
@@ -87,7 +87,7 @@ T.derniereElimination(p);                 // { joueur, role, par } : la révéla
 p = T.continuer(p);                       // → ardoise | parole | fin
 p = T.tenterMot(p, 'café'); T.tentativeEnCours(p); p = T.continuer(p);
 T.revelation(p); T.classement(p);         // fin : mots, rôles, points ; puis T.mancheSuivante(p)
-p = T.restaurer(localStorage.getItem('taupetom'));
+p = T.restaurer(localStorage.getItem('undertom'));
 ```
 
 `partie.manche.journal` liste les événements typés (tour de parole, vote ouvert,

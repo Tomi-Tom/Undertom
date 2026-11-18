@@ -1,5 +1,5 @@
 /**
- * @taupetom/engine — le moteur de règles de Taupetom.
+ * @undertom/engine — le moteur de règles de Undertom.
  *
  * Pur, déterministe (hasard à graine rangé dans l'état), sans dépendance.
  * Le client affiche `partie.phase` et appelle les transitions ; voir

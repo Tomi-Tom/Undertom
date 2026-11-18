@@ -1,9 +1,9 @@
 {
-  "name": "@taupetom/engine",
+  "name": "@undertom/engine",
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "Moteur de règles de Taupetom — pur, déterministe, sans dépendance",
+  "description": "Moteur de règles de Undertom — pur, déterministe, sans dépendance",
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
