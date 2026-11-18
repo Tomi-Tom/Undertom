@@ -33,6 +33,20 @@ Règles complètes, telles que codées : [`docs/REGLES.md`](docs/REGLES.md).
   événement dans `src/lib/sons.ts`. Ambiance de bar à allumer dans le registre.
 - Rien n'est publié (pas de dépôt distant).
 
+## En ligne : le salon privé
+
+Chacun sur son téléphone, avec un code de quatre lettres ou un lien :
+`packages/server` (le salon, qui fait autorité et n'envoie à chacun que ce
+qu'il a le droit de voir), `packages/worker` (le Worker Cloudflare
+`undertom-salon`, un Durable Object par salon) et `packages/client/src/en-ligne`.
+Tout est expliqué dans [`docs/EN-LIGNE.md`](docs/EN-LIGNE.md), avec les choix
+faits (absences, patron, vote) et la marche à suivre pour déployer.
+
+```sh
+npm run dev:en-ligne   # salon local (3013) + client (5191)
+npm run worker:deploy  # après `npx wrangler login`
+```
+
 ## Lancer les contrôles
 
 Node 20 ou plus.
