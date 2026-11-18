@@ -12,12 +12,15 @@
 import { DosDeBoite } from '@tombp/arcade';
 import { useEffect, useRef, useState } from 'react';
 
+import { BAREME_PAR_DEFAUT, VARIANTES_PAR_DEFAUT, type Reglages } from '@undertom/engine';
+
 import { Jeton } from '../composants/Insignes.js';
 import { Judas, Marqueterie, RayonsImposte } from '../composants/Decor.js';
 import { ARCADE_ID } from '../lib/identite.js';
 import { attendre } from '../lib/scene.js';
 import { jouer } from '../lib/sons.js';
 import { Dialogue } from '../composants/Dialogue.js';
+import { Cle } from '../composants/ArriereBoutique.js';
 
 export interface AccueilProps {
   membres: readonly string[];
@@ -26,6 +29,10 @@ export interface AccueilProps {
   surEnLigne?: (() => void) | undefined;
   /** Le salon privé n'est pas encore joignable (pas de Worker déployé). */
   enLigneBientot?: boolean;
+  /** Les règles de la table, pour que « Les règles » disent les usages réglés. */
+  reglages?: Reglages | undefined;
+  /** Ouvre l'arrière-boutique (son, confort, usages). */
+  surArriereBoutique?: (() => void) | undefined;
 }
 
 function Porte({ frappe, judasOuvert, surFrapper }: { frappe: number; judasOuvert: boolean; surFrapper: () => void }) {
@@ -61,7 +68,7 @@ function Porte({ frappe, judasOuvert, surFrapper }: { frappe: number; judasOuver
   );
 }
 
-export function Accueil({ membres, surEntrer, surEnLigne, enLigneBientot = false }: AccueilProps) {
+export function Accueil({ membres, surEntrer, surEnLigne, enLigneBientot = false, reglages, surArriereBoutique }: AccueilProps) {
   const [frappe, setFrappe] = useState(0);
   const [judas, setJudas] = useState(false);
   const [regles, setRegles] = useState(false);
@@ -129,6 +136,12 @@ export function Accueil({ membres, surEntrer, surEnLigne, enLigneBientot = false
             </svg>
             Les règles
           </button>
+          {surArriereBoutique && (
+            <button type="button" className="cuivre" onClick={surArriereBoutique} aria-haspopup="dialog">
+              <Cle />
+              L’arrière-boutique
+            </button>
+          )}
         </div>
         {membres.length > 0 && (
           <div className="ce-soir">
@@ -145,13 +158,21 @@ export function Accueil({ membres, surEntrer, surEnLigne, enLigneBientot = false
       <div className={`bulle${judas ? ' on' : ''}`} aria-live="polite">
         {judas ? 'C’est pour combien ?' : ''}
       </div>
-      {regles && <Regles surFermer={() => setRegles(false)} />}
+      {regles && <Regles reglages={reglages} surFermer={() => setRegles(false)} />}
     </section>
   );
 }
 
-/** Les règles, lisibles en trente secondes : qui est qui, le déroulé, qui gagne, les points. */
-export function Regles({ surFermer }: { surFermer: () => void }) {
+/**
+ * Les règles, lisibles en trente secondes : qui est qui, le déroulé, qui
+ * gagne, les points. Elles disent les usages réglés à l'arrière-boutique
+ * (dévoilement, dernière chance, barème) ; sans table, ceux de la maison.
+ */
+export function Regles({ surFermer, reglages }: { surFermer: () => void; reglages?: Reglages | undefined }) {
+  const b = reglages?.bareme ?? BAREME_PAR_DEFAUT;
+  const devoilement = reglages?.devoilement ?? VARIANTES_PAR_DEFAUT.devoilement;
+  const chance = reglages?.derniereChance ?? VARIANTES_PAR_DEFAUT.derniereChance;
+  const ardoiseEnPremier = reglages?.ardoiseEnPremier ?? VARIANTES_PAR_DEFAUT.ardoiseEnPremier;
   return (
     <Dialogue
       titre="Les règles de la maison"
@@ -177,19 +198,30 @@ export function Regles({ surFermer }: { surFermer: () => void }) {
         <li>Chacun lit son mot au judas, en secret.</li>
         <li>
           Au comptoir, chacun dit <b>un seul mot</b> en rapport avec le sien, sans jamais dire le sien. Un, deux ou trois tours, selon le registre.
+          {ardoiseEnPremier && ' Ce soir, l’Ardoise peut même ouvrir le tour.'}
         </li>
         <li>
-          La table vote : le videur raccompagne celui qui <b>n’a rien à faire ici</b>, et son rôle est dévoilé.
+          La table vote : le videur raccompagne celui qui <b>n’a rien à faire ici</b>,{' '}
+          {devoilement === 'camp' ? 'et l’on apprend seulement s’il était civil ou intrus.' : 'et son rôle est dévoilé.'}
         </li>
         <li>On recommence jusqu’à la victoire.</li>
       </ol>
       <div className="gagner">
         <p>
           <b>Les civils gagnent</b> quand il ne reste plus d’intrus. <b>Les intrus gagnent</b> s’il ne reste qu’un civil.
-          Une <b>Ardoise raccompagnée</b> qui devine le mot des civils gagne seule.
+          {chance ? (
+            <>
+              {' '}
+              Une <b>Ardoise raccompagnée</b> qui devine le mot des civils gagne seule.
+            </>
+          ) : (
+            ' Ce soir, l’Ardoise raccompagnée n’a pas de seconde chance.'
+          )}
         </p>
       </div>
-      <p className="bareme">Civils gagnants : +2 chacun · Taupe : +10 · Ardoise : +6</p>
+      <p className="bareme">
+        Civils gagnants : +{b.civil} chacun · Taupe : +{b.taupe} · Ardoise : +{b.ardoise}
+      </p>
       <button type="button" className="laiton fermer" onClick={surFermer} data-focus-initial>
         Compris
       </button>

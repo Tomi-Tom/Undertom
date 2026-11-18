@@ -176,6 +176,10 @@ describe('à l’aveugle, rien ne fuit', () => {
             const ev = mv.journal.find((x) => x.type === 'elimination' && x.joueur === e.joueur);
             expect(ev && ev.type === 'elimination' ? ev.role : null).toBe(attendu);
           }
+          // « La manche finit après cet intrus » trahirait la taupe (l'Ardoise, elle, a encore sa chance).
+          if (phase === 'elimination' && avecChance && derniere && roles[derniere.joueur] !== 'civil') {
+            expect(msg.vue!.finApresElimination).toBe(false);
+          }
           // Personne n'apprend « ardoise » d'un autre avant qu'elle ouvre sa chance.
           const ardoises = Object.keys(roles).filter((id) => roles[id] === 'ardoise' && id !== t.moi);
           for (const id of ardoises) {

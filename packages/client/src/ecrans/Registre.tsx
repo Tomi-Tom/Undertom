@@ -30,14 +30,13 @@ import {
   type Partie,
 } from '@undertom/engine';
 
+import { Cle } from '../composants/ArriereBoutique.js';
 import { useEchap } from '../composants/Dialogue.js';
 import { Jeton } from '../composants/Insignes.js';
-import { useReglageAmbiance } from '../lib/ambiance.js';
 import { ARCADE_ID } from '../lib/identite.js';
 import type { Palier } from '../lib/memoire.js';
 import { useScene } from '../lib/scene.js';
-
-const MINUTEURS: (number | null)[] = [null, 30, 45, 60];
+import { MINUTEURS } from '../lib/table.js';
 const DIFFICULTES: { d: Difficulte; nom: string }[] = [
   { d: 1, nom: 'Facile' },
   { d: 2, nom: 'Moyen' },
@@ -58,6 +57,8 @@ export interface RegistreProps {
   surPalier: (p: Palier) => void;
   /** Refermer le registre et revenir à la porte. */
   surFermer: () => void;
+  /** Ouvre l'arrière-boutique sur les usages (son et confort y sont aussi). */
+  surArriereBoutique?: () => void;
 }
 
 function pluriel(n: number, mot: string): string {
@@ -67,7 +68,7 @@ function pluriel(n: number, mot: string): string {
 const TOURS = Array.from({ length: TOURS_AVANT_VOTE_MAX - TOURS_AVANT_VOTE_MIN + 1 }, (_, k) => TOURS_AVANT_VOTE_MIN + k);
 const CHIFFRES = ['', 'I', 'II', 'III', 'IV', 'V'];
 
-export function Registre({ partie, agir, surDistribuer, palier, surPalier, surFermer }: RegistreProps) {
+export function Registre({ partie, agir, surDistribuer, palier, surPalier, surFermer, surArriereBoutique }: RegistreProps) {
   const { mode } = useScene();
   const portrait = mode === 'por';
   const [page, setPage] = useState<'membres' | 'soiree'>('membres');
@@ -111,7 +112,6 @@ export function Registre({ partie, agir, surDistribuer, palier, surPalier, surFe
     if (ds.length === 0) return;
     setErreur(agir((p) => definirCategories(p, r.categories, ds)));
   };
-  const [ambianceBar, reglerAmbiance] = useReglageAmbiance();
   const minuteurSuivant = () => {
     const i = MINUTEURS.indexOf(r.minuteurParole);
     const suivant = MINUTEURS[(i + 1) % MINUTEURS.length] ?? null;
@@ -260,10 +260,12 @@ export function Registre({ partie, agir, surDistribuer, palier, surPalier, surFe
           <i />
           Vote secret
         </button>
-        <button type="button" className="case" aria-pressed={ambianceBar} onClick={() => reglerAmbiance(!ambianceBar)}>
-          <i />
-          Ambiance du bar
-        </button>
+        {surArriereBoutique && (
+          <button type="button" className="case arriere" onClick={surArriereBoutique} aria-haspopup="dialog">
+            <Cle />
+            L’arrière-boutique
+          </button>
+        )}
       </div>
       <div className="tours-vote" role="group" aria-label="Tours de parole avant le vote">
         <span>Tours avant le vote</span>

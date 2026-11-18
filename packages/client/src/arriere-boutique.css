@@ -1,0 +1,642 @@
+/* ===================== L'arrière-boutique =====================
+   Derrière le rideau de velours : un cabinet de laque à tiroirs. Les
+   onglets sont les porte-étiquettes de laiton des tiroirs ; les bascules,
+   des interrupteurs de laiton à levier ; les crans, ceux d'un sélecteur de
+   poste. Feuille à part : elle ne touche pas aux écrans du jeu. */
+
+.arriere-boutique {
+  position: absolute;
+  z-index: 50;
+  display: flex;
+  flex-direction: column;
+  background: #100d0b;
+  color: var(--ivoire);
+  box-shadow:
+    0 0 0 2px var(--laiton),
+    0 0 0 8px #100d0b,
+    0 0 0 9px rgba(240, 213, 144, 0.5),
+    0 40px 80px rgba(0, 0, 0, 0.8);
+}
+.pay .arriere-boutique {
+  left: 480px;
+  width: 960px;
+  top: 64px;
+  max-height: 952px;
+}
+.por .arriere-boutique {
+  left: 10px;
+  right: 10px;
+  top: 12px;
+  bottom: 12px;
+}
+
+/* Le rideau : une bande de velours bordeaux plissée, en tête. */
+.ab-entete {
+  position: relative;
+  padding: 30px 72px 22px;
+  text-align: center;
+  background:
+    repeating-linear-gradient(90deg, rgb(0 0 0 / 0.28) 0 2px, transparent 2px 26px, rgb(255 255 255 / 0.05) 26px 28px, transparent 28px 44px),
+    var(--bordeaux);
+  border-bottom: 2px solid var(--laiton);
+}
+.ab-entete h2 {
+  margin: 0;
+  font: 400 46px/1 var(--titre);
+  color: var(--laiton-clair);
+  text-shadow: 0 2px 0 rgb(0 0 0 / 0.5);
+}
+.ab-entete p {
+  margin: 8px 0 0;
+  font: italic 400 21px/1.3 var(--plume);
+  color: #ead9b4;
+}
+.por .ab-entete {
+  padding: 16px 48px 12px;
+}
+.por .ab-entete h2 {
+  font-size: 26px;
+}
+.por .ab-entete p {
+  font-size: 13.5px;
+  margin-top: 4px;
+}
+.arriere-boutique .fermer-x {
+  z-index: 2;
+}
+
+/* Les tiroirs : trois porte-étiquettes de laiton, celui ouvert est tiré vers soi. */
+.ab-tiroirs {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px;
+  padding: 18px 40px 0;
+}
+.ab-tiroirs [role='tab'] {
+  position: relative;
+  min-height: 56px;
+  border: 1px solid rgb(201 162 74 / 0.6);
+  border-bottom: 0;
+  background: #1a1613;
+  color: #cdbb94;
+  font: 400 22px/1 var(--fin);
+  letter-spacing: 0.05em;
+  cursor: pointer;
+}
+/* La petite poignée de tiroir sous l'étiquette. */
+.ab-tiroirs [role='tab']::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: 7px;
+  width: 34px;
+  height: 4px;
+  margin-left: -17px;
+  border-radius: 2px;
+  background: rgb(201 162 74 / 0.45);
+}
+.ab-tiroirs [role='tab'][aria-selected='true'] {
+  background: #2a2119;
+  color: var(--laiton-clair);
+  border-color: var(--laiton);
+  box-shadow: inset 0 3px 0 var(--laiton);
+}
+.ab-tiroirs [role='tab'][aria-selected='true']::after {
+  background: var(--laiton-clair);
+}
+.por .ab-tiroirs {
+  gap: 6px;
+  padding: 10px 10px 0;
+}
+.por .ab-tiroirs [role='tab'] {
+  min-height: 48px;
+  font-size: 15px;
+  letter-spacing: 0.02em;
+  padding: 0 4px 6px;
+}
+
+.ab-contenu {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  margin: 0 40px;
+  padding: 10px 28px 18px;
+  background: #2a2119;
+  border: 1px solid var(--laiton);
+  scrollbar-color: var(--laiton) #1a1613;
+}
+.ab-contenu:focus-visible {
+  outline-offset: -4px;
+}
+.por .ab-contenu {
+  margin: 0 10px;
+  padding: 4px 12px 12px;
+}
+
+/* Une ligne : le libellé à gauche, la commande à droite. Au téléphone, l'un sous l'autre. */
+.ab-ligne {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 8px 28px;
+  padding: 16px 0;
+  border-bottom: 1px solid rgb(240 213 144 / 0.18);
+}
+.ab-libelle span {
+  display: block;
+  font: 600 22px/1.2 var(--texte);
+  color: var(--ivoire);
+}
+.ab-libelle small {
+  display: block;
+  margin-top: 5px;
+  font: italic 400 18px/1.35 var(--plume);
+  color: #cdbb94;
+}
+.ab-commande {
+  justify-self: end;
+}
+.por .ab-ligne {
+  grid-template-columns: 1fr;
+  padding: 11px 0;
+}
+.por .ab-libelle span {
+  font-size: 16px;
+}
+.por .ab-libelle small {
+  font-size: 13px;
+  margin-top: 2px;
+}
+.por .ab-commande {
+  justify-self: stretch;
+}
+.ab-muette .ab-libelle span {
+  color: #a8987a;
+}
+
+/* La bascule : un levier de laiton dans son rail. */
+.ab-bascule {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 48px;
+  min-width: 132px;
+  padding: 0 6px;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+.ab-rail {
+  position: relative;
+  width: 72px;
+  height: 36px;
+  border-radius: 18px;
+  background: #0b0908;
+  box-shadow: inset 0 0 0 2px rgb(201 162 74 / 0.55), inset 0 3px 6px rgb(0 0 0 / 0.7);
+}
+.ab-rail i {
+  position: absolute;
+  top: 4px;
+  left: 4px;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #fbe7ad, #c9a24a 55%, #7a5a1e);
+  box-shadow: 0 2px 3px rgb(0 0 0 / 0.6);
+  transition: transform 0.18s ease;
+}
+.ab-bascule[aria-checked='true'] .ab-rail {
+  background: var(--velours);
+}
+.ab-bascule[aria-checked='true'] .ab-rail i {
+  transform: translateX(36px);
+}
+.ab-etat {
+  min-width: 3ch;
+  font: 600 20px/1 var(--texte);
+  color: #cdbb94;
+}
+.ab-bascule[aria-checked='true'] .ab-etat {
+  color: var(--laiton-clair);
+}
+.ab-bascule:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.por .ab-bascule {
+  min-height: 44px;
+  padding: 0;
+}
+.por .ab-rail {
+  width: 60px;
+  height: 30px;
+}
+.por .ab-rail i {
+  width: 22px;
+  height: 22px;
+}
+.por .ab-bascule[aria-checked='true'] .ab-rail i {
+  transform: translateX(30px);
+}
+.por .ab-etat {
+  font-size: 16px;
+}
+
+/* Les crans d'un sélecteur : un seul enfoncé. */
+.ab-crans {
+  display: inline-flex;
+  flex-wrap: wrap;
+  border: 1px solid rgb(201 162 74 / 0.7);
+}
+.ab-crans [role='radio'] {
+  min-width: 64px;
+  min-height: 48px;
+  padding: 0 16px;
+  border: 0;
+  border-left: 1px solid rgb(201 162 74 / 0.4);
+  background: #15110e;
+  font: 600 19px/1 var(--texte);
+  color: #e3d3b0;
+  cursor: pointer;
+}
+.ab-crans [role='radio']:first-child {
+  border-left: 0;
+}
+.ab-crans [role='radio'][aria-checked='true'] {
+  background: linear-gradient(180deg, #f6dd96, #c9a24a);
+  color: #241808;
+}
+.ab-crans [role='radio']:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+.ab-crans [role='radio'][aria-checked='true']:disabled {
+  opacity: 0.75;
+}
+.por .ab-crans {
+  display: flex;
+}
+.por .ab-crans [role='radio'] {
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 44px;
+  padding: 0 6px;
+  font-size: 14.5px;
+}
+
+/* Le curseur : une glissière de laiton. */
+.ab-curseur {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.ab-curseur input {
+  width: 300px;
+  height: 44px;
+  margin: 0;
+  background: transparent;
+  -webkit-appearance: none;
+  appearance: none;
+  cursor: pointer;
+}
+.ab-curseur input::-webkit-slider-runnable-track {
+  height: 8px;
+  border-radius: 4px;
+  background: linear-gradient(90deg, var(--laiton) var(--remplissage, 50%), #0b0908 var(--remplissage, 50%));
+  box-shadow: inset 0 0 0 1px rgb(201 162 74 / 0.6);
+}
+.ab-curseur input::-moz-range-track {
+  height: 8px;
+  border-radius: 4px;
+  background: linear-gradient(90deg, var(--laiton) var(--remplissage, 50%), #0b0908 var(--remplissage, 50%));
+  box-shadow: inset 0 0 0 1px rgb(201 162 74 / 0.6);
+}
+.ab-curseur input::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 28px;
+  height: 28px;
+  margin-top: -10px;
+  border-radius: 50%;
+  border: 0;
+  background: radial-gradient(circle at 35% 30%, #fbe7ad, #c9a24a 55%, #7a5a1e);
+  box-shadow: 0 2px 3px rgb(0 0 0 / 0.6);
+}
+.ab-curseur input::-moz-range-thumb {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 0;
+  background: radial-gradient(circle at 35% 30%, #fbe7ad, #c9a24a 55%, #7a5a1e);
+}
+.ab-curseur input:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+.ab-curseur output {
+  min-width: 4.5ch;
+  font: 400 22px/1 var(--fin);
+  color: var(--laiton-clair);
+  text-align: right;
+}
+.por .ab-curseur input {
+  flex: 1 1 auto;
+  width: auto;
+}
+.por .ab-curseur output {
+  font-size: 16px;
+}
+
+/* Écouter : la sonnette du comptoir. */
+.ab-ecouter {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  padding: 18px 0 4px;
+}
+.ab-ecouter .cuivre {
+  min-height: 56px;
+  padding: 0 28px;
+  font-size: 21px;
+}
+.ab-note {
+  margin: 0;
+  font: italic 400 19px/1.35 var(--plume);
+  color: #e3d3b0;
+}
+.por .ab-ecouter {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 8px;
+}
+.por .ab-ecouter .cuivre {
+  min-height: 48px;
+  font-size: 16px;
+}
+.por .ab-note {
+  font-size: 13.5px;
+}
+
+/* Les usages verrouillés : on lit, on ne touche pas. */
+.ab-verrou {
+  margin: 12px 0 2px;
+  padding: 12px 16px;
+  border-left: 3px solid var(--laiton);
+  background: rgb(0 0 0 / 0.3);
+  font: italic 400 19px/1.35 var(--plume);
+  color: #ead9b4;
+}
+.por .ab-verrou {
+  font-size: 13.5px;
+  padding: 8px 10px;
+}
+
+/* L'addition : trois rôles, trois compteurs. */
+.ab-addition {
+  grid-template-columns: 1fr;
+}
+.ab-bareme {
+  justify-self: stretch;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px;
+}
+.ab-points {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 6px;
+  border: 1px solid rgb(201 162 74 / 0.4);
+  background: #15110e;
+}
+.ab-points-nom {
+  font: 400 22px/1 var(--titre);
+  color: var(--laiton-clair);
+}
+.ab-pas {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.ab-pas button {
+  width: 48px;
+  height: 48px;
+  border: 1px solid rgb(201 162 74 / 0.6);
+  background: #0b0908;
+  font: 400 28px/1 var(--texte);
+  color: var(--laiton-clair);
+  cursor: pointer;
+}
+.ab-pas button:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+.ab-pas output {
+  min-width: 2.6ch;
+  font: 400 30px/1 var(--fin);
+  text-align: center;
+  color: var(--ivoire);
+}
+.por .ab-bareme {
+  gap: 6px;
+}
+.por .ab-points {
+  padding: 6px 2px;
+}
+.por .ab-points-nom {
+  font-size: 15px;
+}
+.por .ab-pas {
+  gap: 0;
+}
+.por .ab-pas button {
+  width: 44px;
+  height: 44px;
+  font-size: 22px;
+}
+.por .ab-pas output {
+  min-width: 2.2ch;
+  font-size: 20px;
+}
+.ab-maison {
+  margin-top: 10px;
+}
+
+.ab-pied {
+  display: flex;
+  justify-content: center;
+  padding: 18px 40px 24px;
+}
+.ab-pied .laiton {
+  min-width: 260px;
+}
+.por .ab-pied {
+  padding: 10px 10px 12px;
+}
+.por .ab-pied .laiton {
+  width: 100%;
+}
+
+/* ---------- La clé dans le coin, pendant la partie (grande salle) ---------- */
+.bouton-arriere-boutique {
+  position: absolute;
+  z-index: 31;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid var(--arcade-trait);
+  border-radius: 999px;
+  background: var(--arcade-fond);
+  color: var(--arcade-encre);
+  cursor: pointer;
+}
+.bouton-arriere-boutique .cle {
+  width: 24px;
+  height: 24px;
+}
+.pay .bouton-arriere-boutique {
+  top: 24px;
+  right: 86px;
+}
+.por .bouton-arriere-boutique {
+  top: 8px;
+  right: 60px;
+}
+
+/* La clé, posée dans le registre et au salon : un bouton de la page « La maison ». */
+.case.arriere {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+.case.arriere .cle {
+  width: 24px;
+  height: 24px;
+  flex: none;
+}
+.por .case.arriere .cle {
+  width: 18px;
+  height: 18px;
+}
+
+/* ---------- Ce que l'arrière-boutique change ailleurs ---------- */
+
+/* Les rôles « à l'aveugle » : l'intrus a l'allure de la taupe démasquée. */
+.carte.r-infiltre .dos {
+  background: linear-gradient(180deg, #3a1018, #22080d);
+}
+.carte.r-infiltre .dos .r-role {
+  color: #f3c3c3;
+}
+.verdict.infiltre h2 {
+  color: #f0b3a8;
+}
+.defile-carnet .role.r-infiltre {
+  color: var(--bordeaux);
+  font-style: italic;
+}
+
+/* Le texte en grand : les phrases qu'on lit, pas les décors composés au pixel. */
+:root[data-texte='grand'] .arriere-boutique .ab-libelle span {
+  font-size: 25px;
+}
+:root[data-texte='grand'] .arriere-boutique .ab-libelle small,
+:root[data-texte='grand'] .arriere-boutique .ab-note,
+:root[data-texte='grand'] .arriere-boutique .ab-verrou {
+  font-size: 21px;
+}
+:root[data-texte='grand'] .por .arriere-boutique .ab-libelle span {
+  font-size: 18.5px;
+}
+:root[data-texte='grand'] .por .arriere-boutique .ab-libelle small,
+:root[data-texte='grand'] .por .arriere-boutique .ab-note,
+:root[data-texte='grand'] .por .arriere-boutique .ab-verrou {
+  font-size: 15.5px;
+}
+:root[data-texte='grand'] .regles .deroule,
+:root[data-texte='grand'] .regles .gagner p,
+:root[data-texte='grand'] .regles ol {
+  font-size: 23px;
+}
+:root[data-texte='grand'] .roles-regles li {
+  font-size: 21px;
+}
+:root[data-texte='grand'] .por .regles .deroule,
+:root[data-texte='grand'] .por .regles .gagner p,
+:root[data-texte='grand'] .por .regles ol {
+  font-size: 16.5px;
+}
+:root[data-texte='grand'] .por .roles-regles li {
+  font-size: 15.5px;
+}
+:root[data-texte='grand'] .carnet header p {
+  font-size: 24px;
+}
+:root[data-texte='grand'] .por .carnet header p {
+  font-size: 15px;
+}
+:root[data-texte='grand'] .attente-patron {
+  font-size: 30px;
+}
+:root[data-texte='grand'] .por .attente-patron {
+  font-size: 18px;
+}
+:root[data-texte='grand'] .verdict p {
+  font-size: 1.15em;
+}
+:root[data-texte='grand'] .bandeau-erreur {
+  font-size: 23px;
+}
+:root[data-texte='grand'] .por .bandeau-erreur {
+  font-size: 16.5px;
+}
+
+/* Le contraste renforcé : plus de voile par-dessus, des textes secondaires plus clairs. */
+:root[data-contraste='fort'] .fumee,
+:root[data-contraste='fort'] .grain {
+  display: none;
+}
+:root[data-contraste='fort'] .ab-libelle small,
+:root[data-contraste='fort'] .ab-note,
+:root[data-contraste='fort'] .ab-etat,
+:root[data-contraste='fort'] .ab-tiroirs [role='tab'],
+:root[data-contraste='fort'] .ab-crans [role='radio'],
+:root[data-contraste='fort'] .regles .bareme,
+:root[data-contraste='fort'] .attente-patron {
+  color: #fff6e0;
+}
+:root[data-contraste='fort'] .filet {
+  color: #fff1c8;
+  text-decoration-color: currentColor;
+}
+:root[data-contraste='fort'] .voile {
+  background: rgb(5 4 3 / 0.86);
+}
+:root[data-contraste='fort'] :focus-visible {
+  outline-color: #fff;
+}
+
+/* Dans le menu de la plaque du salon. */
+.menu-arriere {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.menu-arriere .cle {
+  width: 22px;
+  height: 22px;
+  flex: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ab-rail i {
+    transition: none;
+  }
+}
+.reduit .ab-rail i {
+  transition: none;
+}

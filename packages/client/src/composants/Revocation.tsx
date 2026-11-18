@@ -10,7 +10,7 @@
 
 import type { CSSProperties } from 'react';
 
-import type { Role } from '@undertom/engine';
+import type { RoleAnnonce } from '@undertom/engine';
 
 /** Une police de 5 × 7 trous. Chaque ligne, cinq colonnes, 1 = un trou. */
 const LETTRES: Record<string, readonly string[]> = {
@@ -34,10 +34,11 @@ const ACCENTS: Record<string, { base: string; trous: [number, number][] }> = {
   À: { base: 'A', trous: [[1, -2], [2, -1]] },
 };
 
-export const VERDICTS: Record<Role, string> = {
+export const VERDICTS: Record<RoleAnnonce, string> = {
   taupe: 'RÉVOQUÉE',
   civil: 'À TORT',
   ardoise: 'SANS MOT',
+  infiltre: 'RÉVOQUÉE',
 };
 
 export interface Trou {
@@ -74,7 +75,7 @@ export function perforer(mot: string): { trous: Trou[]; colonnes: number } {
 }
 
 export interface RevocationProps {
-  role: Role;
+  role: RoleAnnonce;
   /** `coin` : le coin vient d'être coupé ; `perfore` : les trous sont percés. */
   etape: 'rien' | 'coin' | 'perfore';
   /** Durée de la course du poinçon sur les lettres, en ms (0 : tout d'un coup). */

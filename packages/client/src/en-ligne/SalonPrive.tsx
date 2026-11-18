@@ -22,13 +22,13 @@ import {
 } from '@undertom/engine';
 import type { ChangementReglages, VueSalon } from '@undertom/server/protocole';
 
+import { Cle } from '../composants/ArriereBoutique.js';
 import { Jeton } from '../composants/Insignes.js';
-import { useReglageAmbiance } from '../lib/ambiance.js';
 import { ARCADE_ID } from '../lib/identite.js';
 import { useScene } from '../lib/scene.js';
 import { CodeSalon, attentePatron, partager, type Envoyer } from './commun.js';
 
-const MINUTEURS: (number | null)[] = [null, 30, 45, 60];
+import { MINUTEURS } from '../lib/table.js';
 const DIFFICULTES: { d: Difficulte; nom: string }[] = [
   { d: 1, nom: 'Facile' },
   { d: 2, nom: 'Moyen' },
@@ -41,13 +41,23 @@ function pluriel(n: number, mot: string): string {
   return `${n} ${mot}${n > 1 ? 's' : ''}`;
 }
 
-export function SalonPrive({ vue, envoyer, enLigne }: { vue: VueSalon; envoyer: Envoyer; enLigne: boolean }) {
+export function SalonPrive({
+  vue,
+  envoyer,
+  enLigne,
+  surArriereBoutique,
+}: {
+  vue: VueSalon;
+  envoyer: Envoyer;
+  enLigne: boolean;
+  /** Ouvre l'arrière-boutique sur les usages (le patron les règle, les autres les lisent). */
+  surArriereBoutique?: () => void;
+}) {
   const { mode } = useScene();
   const portrait = mode === 'por';
   const [page, setPage] = useState<'membres' | 'soiree'>('membres');
   const [partage, setPartage] = useState<string | null>(null);
   const [aRaccompagner, setARaccompagner] = useState<string | null>(null);
-  const [ambianceBar, reglerAmbiance] = useReglageAmbiance();
 
   const p = vue.partie;
   const r = p.reglages;
@@ -227,10 +237,12 @@ export function SalonPrive({ vue, envoyer, enLigne }: { vue: VueSalon; envoyer: 
           <i />
           {r.modeVote === 'secret' ? 'Vote secret' : 'Vote à découvert'}
         </button>
-        <button type="button" className="case" aria-pressed={ambianceBar} onClick={() => reglerAmbiance(!ambianceBar)}>
-          <i />
-          Ambiance du bar
-        </button>
+        {surArriereBoutique && (
+          <button type="button" className="case arriere" onClick={surArriereBoutique} aria-haspopup="dialog">
+            <Cle />
+            L’arrière-boutique
+          </button>
+        )}
       </div>
       <div className="pied">
         {portrait && (

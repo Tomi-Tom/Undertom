@@ -31,6 +31,7 @@ import {
   type Partie,
 } from '@undertom/engine';
 
+import { ArriereBoutique, BoutonArriereBoutique, type Onglet, type ReglesTable } from './composants/ArriereBoutique.js';
 import { BoutonCarnet, Carnet } from './composants/Carnet.js';
 import { Atmosphere } from './composants/Decor.js';
 import { DefinitionsSvg } from './composants/Insignes.js';
@@ -52,6 +53,8 @@ import {
   type Palier,
 } from './lib/memoire.js';
 import { useAmbiance } from './lib/ambiance.js';
+import { useConfort } from './lib/confort.js';
+import { appliquerTable } from './lib/table.js';
 import { SceneContexte, palierInitial, rythme, useDimensions, useMouvementReduit, type Scene } from './lib/scene.js';
 
 function partieNeuve(): Partie {
@@ -98,8 +101,11 @@ export function App({ surEnLigne, enLigneBientot = false }: { surEnLigne?: () =>
   const reduit = useMouvementReduit();
   const dims = useDimensions();
   rythme.reduit = reduit;
+  /** L'arrière-boutique ouverte, et sur quel tiroir. */
+  const [arriere, setArriere] = useState<Onglet | null>(null);
   // Passé la porte, le bar bruisse (si on a allumé l'ambiance).
   useAmbiance(ecran === 'jeu');
+  useConfort();
 
   // Chaque changement de la partie est rangé ; les noms du registre aussi.
   useEffect(() => {
@@ -182,6 +188,8 @@ export function App({ surEnLigne, enLigneBientot = false }: { surEnLigne?: () =>
         membres={partie.joueurs.map((j) => j.nom)}
         surEnLigne={surEnLigne}
         enLigneBientot={enLigneBientot}
+        reglages={partie.reglages}
+        surArriereBoutique={() => setArriere('son')}
         surEntrer={() => {
           if (partie.phase !== 'reglages') faire(revenirAuxReglages);
           setEcran('jeu');
@@ -221,6 +229,7 @@ export function App({ surEnLigne, enLigneBientot = false }: { surEnLigne?: () =>
               faire(lancerManche);
             }}
             surFermer={() => setEcran('accueil')}
+            surArriereBoutique={() => setArriere('usages')}
           />
         );
         break;
@@ -327,6 +336,15 @@ export function App({ surEnLigne, enLigneBientot = false }: { surEnLigne?: () =>
     ['parole', 'vote', 'elimination', 'ardoise', 'fin'].includes(partie.phase) &&
     (partie.phase !== 'elimination' || verdictVu === cleElimination);
 
+  // Les usages de la table : réglables aux réglages seulement, lus pendant la manche.
+  const table: ReglesTable = {
+    reglages: partie.reglages,
+    verrou: partie.phase === 'reglages' ? null : 'Une manche est en cours : les usages se changent au registre, entre deux manches.',
+    changer: (c) => agir((p) => appliquerTable(p, c)),
+  };
+  // La clé de l'arrière-boutique, dans le coin pendant la partie (le registre a la sienne ; jamais au judas).
+  const avecCle = ecran === 'jeu' && partie.phase !== 'reglages' && !revoir;
+
   const scene: Scene = useMemo(() => ({ ...dims, palier, reduit }), [dims, palier, reduit]);
   const decalX = (window.innerWidth - dims.W * dims.k) / 2;
   const decalY = (window.innerHeight - dims.H * dims.k) / 2;
@@ -341,6 +359,8 @@ export function App({ surEnLigne, enLigneBientot = false }: { surEnLigne?: () =>
             {contenu}
             {avecCarnet && <BoutonCarnet surOuvrir={() => setCarnetOuvert(true)} />}
             {avecCarnet && carnetOuvert && <Carnet partie={partie} surFermer={() => setCarnetOuvert(false)} />}
+            {avecCle && <BoutonArriereBoutique surOuvrir={() => setArriere('son')} />}
+            {arriere && <ArriereBoutique onglet={arriere} table={table} surFermer={() => setArriere(null)} />}
             <Atmosphere />
             {erreur && (
               <div className="bandeau-erreur" role="alert" onClick={() => setErreur(null)}>

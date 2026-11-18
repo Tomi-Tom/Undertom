@@ -16,10 +16,10 @@
 
 import { useEffect, useRef, useState } from 'react';
 
-import { campVainqueur, derniereElimination, type Partie, type Role } from '@undertom/engine';
+import { campVainqueur, derniereElimination, roleAnnonce, type Partie, type RoleAnnonce } from '@undertom/engine';
 
 import { Marqueterie, RayonsSoleil, Videur, hasardGraine } from '../composants/Decor.js';
-import { Carte } from '../composants/Insignes.js';
+import { Carte, ROLES } from '../composants/Insignes.js';
 import { Revocation } from '../composants/Revocation.js';
 import { attendre, rythme, useScene } from '../lib/scene.js';
 import { jouer } from '../lib/sons.js';
@@ -40,11 +40,16 @@ export interface EliminationProps {
   attente?: string | null;
 }
 
-const TEXTES: Record<Role, { titre: string; dit: (nom: string) => string }> = {
+const TEXTES: Record<RoleAnnonce, { titre: string; dit: (nom: string) => string }> = {
   taupe: { titre: 'C’était la taupe !', dit: (n) => `${n} avait un mot presque bon, et ne le savait peut-être même pas.` },
   civil: { titre: 'Civil…', dit: (n) => `${n} avait le bon mot de passe. Le videur s’excuse. Trop tard.` },
   ardoise: { titre: 'L’Ardoise !', dit: (n) => `${n} n’avait aucun mot. Il lui reste une chance : deviner celui des civils.` },
+  // À l'aveugle (variante de la maison) : on sait qu'il n'avait rien à faire ici, pas pourquoi.
+  infiltre: { titre: 'Un intrus !', dit: (n) => `${n} n’avait rien à faire ici. Taupe ou Ardoise ? La maison garde ça pour elle.` },
 };
+
+/** Sans dernière chance, l'Ardoise sort comme tout le monde. */
+const ARDOISE_SANS_CHANCE = (n: string) => `${n} n’avait aucun mot. Ce soir, la maison ne laisse pas de seconde chance.`;
 
 export function Elimination({ partie, instant, surContinuer, surVerdict, fin: finImposee, attente = null }: EliminationProps) {
   const { mode, palier, reduit, W, H } = useScene();
@@ -56,12 +61,16 @@ export function Elimination({ partie, instant, surContinuer, surVerdict, fin: fi
   const flash = useRef<HTMLDivElement>(null);
   const carte = useRef<HTMLDivElement>(null);
   const bouton = useRef<HTMLButtonElement>(null);
-  const role = elim?.role ?? 'civil';
+  // Ce que la table apprend : le rôle, ou seulement « intrus » à l'aveugle.
+  const role: RoleAnnonce = elim ? (roleAnnonce(partie, elim.joueur) ?? elim.role) : 'civil';
+  /** La taupe démasquée — ou l'intrus, à l'aveugle — a seule le gros jus. */
+  const eclatant = role === 'taupe' || role === 'infiltre';
+  const chance = partie.reglages.derniereChance;
   useEffect(() => {
     if (etape === 'verdict') surVerdict?.();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [etape]);
-  const course = reduit || palier === 'eco' ? 0 : role === 'taupe' ? 900 : 520;
+  const course = reduit || palier === 'eco' ? 0 : eclatant ? 900 : 520;
 
   useEffect(() => {
     if (instant) return;
@@ -92,7 +101,7 @@ export function Elimination({ partie, instant, surContinuer, surVerdict, fin: fi
       if (!vivant) return;
       vers('perfore');
       // Les trous courent : quelques claquements de pince le long des lettres.
-      const coups = course === 0 ? 1 : role === 'taupe' ? 6 : 4;
+      const coups = course === 0 ? 1 : eclatant ? 6 : 4;
       for (let k = 0; k < coups; k++) {
         jouer('poincon');
         await attendre(course === 0 ? 60 : course / coups);
@@ -101,7 +110,7 @@ export function Elimination({ partie, instant, surContinuer, surVerdict, fin: fi
       await attendre(200);
       if (!vivant) return;
       vers('verdict');
-      if (role === 'taupe') {
+      if (eclatant) {
         jouer('cuivresTaupe');
         eclat();
       } else if (role === 'civil') jouer('notesCivil');
@@ -178,7 +187,7 @@ export function Elimination({ partie, instant, surContinuer, surVerdict, fin: fi
       data-etape={etape}
     >
       <div className="salle-elim" />
-      <div className={`rayons-elim${atteinte('verdict') && role === 'taupe' ? ' on' : ''}`}>
+      <div className={`rayons-elim${atteinte('verdict') && eclatant ? ' on' : ''}`}>
         <RayonsSoleil />
       </div>
       <div className={`porte-sortie${etape === 'videur' ? ' entrouverte' : atteinte('claque') ? ' claque' : ''}`}>
@@ -203,7 +212,7 @@ export function Elimination({ partie, instant, surContinuer, surVerdict, fin: fi
           retournee={atteinte('retourne')}
           className={atteinte('coin') ? 'coupee' : ''}
           surLeDos={atteinte('retourne') ? <Revocation role={role} etape={etapeRevocation} course={course} /> : null}
-          libelle={atteinte('retourne') ? `${nom} : ${role}` : nom}
+          libelle={atteinte('retourne') ? `${nom} : ${ROLES[role].nom}` : nom}
         />
       </div>
       <canvas className="paillettes" ref={toile} aria-hidden="true" />
@@ -212,13 +221,19 @@ export function Elimination({ partie, instant, surContinuer, surVerdict, fin: fi
         {atteinte('verdict') && (
           <>
             <h2 role="status">{TEXTES[role].titre}</h2>
-            <p>{TEXTES[role].dit(nom)}</p>
+            <p>{role === 'ardoise' && !chance ? ARDOISE_SANS_CHANCE(nom) : TEXTES[role].dit(nom)}</p>
             <div className="actions">
               {attente ? (
                 <p className="attente-patron">{attente}</p>
               ) : (
                 <button ref={bouton} type="button" className="laiton grand" onClick={surContinuer}>
-                  {role === 'ardoise' ? 'Tenter le culot' : fin ? 'Voir la fin de manche' : 'Reprendre le tour'}
+                  {role === 'ardoise' && chance
+                    ? 'Tenter le culot'
+                    : role === 'infiltre'
+                      ? 'La suite'
+                      : fin
+                        ? 'Voir la fin de manche'
+                        : 'Reprendre le tour'}
                 </button>
               )}
             </div>

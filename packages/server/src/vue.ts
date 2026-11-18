@@ -115,6 +115,8 @@ export function vuePour(e: EtatSalon, siege: Siege, maintenant: number, absent: 
     const civils = vivants.filter(([, r]) => r === 'civil').length;
     const chance = elim?.role === 'ardoise' && p.reglages.derniereChance;
     finApresElimination = !chance && (infiltres === 0 || civils <= 1);
+    // À l'aveugle, avec la dernière chance, « la manche finit » dirait si l'intrus était l'Ardoise : on se tait.
+    if (p.reglages.devoilement === 'camp' && p.reglages.derniereChance && elim?.role !== 'civil') finApresElimination = false;
   } else if (p.phase === 'ardoise' && p.manche) {
     const m = p.manche;
     const vivants = Object.entries(m.roles).filter(([id]) => !m.eliminations.some((x) => x.joueur === id));

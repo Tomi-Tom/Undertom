@@ -8,7 +8,7 @@
 
 import { memo, type CSSProperties, type ReactNode } from 'react';
 
-import type { Role } from '@undertom/engine';
+import type { RoleAnnonce } from '@undertom/engine';
 
 export const COULEURS = [
   '#2e9d6a',
@@ -203,10 +203,12 @@ export const Jeton = memo(function Jeton({ place, className = 'jeton' }: { place
   );
 });
 
-export const ROLES: Record<Role, { nom: string; dit: string }> = {
+export const ROLES: Record<RoleAnnonce, { nom: string; dit: string }> = {
   civil: { nom: 'Civil', dit: 'Le bon mot de passe.' },
   taupe: { nom: 'Taupe', dit: 'Un mot presque bon.' },
   ardoise: { nom: 'Ardoise', dit: 'Aucun mot. Du culot.' },
+  // À l'aveugle : la maison dit seulement qu'il n'avait rien à faire ici.
+  infiltre: { nom: 'Infiltré', dit: 'Taupe ou Ardoise : la maison ne dit pas.' },
 };
 
 export interface CarteProps {
@@ -214,7 +216,7 @@ export interface CarteProps {
   nom: string;
   /** Largeur de la carte, en pixels du plateau. */
   w: number;
-  role?: Role | undefined;
+  role?: RoleAnnonce | undefined;
   retournee?: boolean;
   poinconnee?: boolean;
   dehors?: boolean;

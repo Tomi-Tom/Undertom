@@ -4,7 +4,7 @@ import { VERDICTS, perforer } from '../composants/Revocation.js';
 
 describe('la révocation au poinçon', () => {
   it('perce un verdict par rôle, accents compris', () => {
-    expect(VERDICTS).toEqual({ taupe: 'RÉVOQUÉE', civil: 'À TORT', ardoise: 'SANS MOT' });
+    expect(VERDICTS).toEqual({ taupe: 'RÉVOQUÉE', civil: 'À TORT', ardoise: 'SANS MOT', infiltre: 'RÉVOQUÉE' });
     for (const mot of Object.values(VERDICTS)) {
       const { trous, colonnes } = perforer(mot);
       expect(trous.length).toBeGreaterThan(40);

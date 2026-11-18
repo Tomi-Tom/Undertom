@@ -14,6 +14,7 @@
 import { createContext, useContext, useEffect, useState } from 'react';
 
 import { lirePalier, type Palier } from './memoire.js';
+import { usePreferences } from './preferences.js';
 
 export type Mode = 'pay' | 'por';
 
@@ -69,7 +70,17 @@ export function palierInitial(): Palier {
   return 'equi';
 }
 
+/**
+ * Mouvement réduit : ce que l'appareil demande (`prefers-reduced-motion`),
+ * l'adresse (`?mouvement=reduit`), ou « toujours » réglé à l'arrière-boutique.
+ */
 export function useMouvementReduit(): boolean {
+  const [prefs] = usePreferences();
+  const systeme = useMouvementSysteme();
+  return systeme || prefs.mouvement === 'toujours';
+}
+
+function useMouvementSysteme(): boolean {
   const force = parametre('mouvement') === 'reduit';
   const [reduit, setReduit] = useState(() => {
     try {

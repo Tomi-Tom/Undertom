@@ -15,6 +15,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, 
 
 import type { MessageClient, ScrutinVue, VueSalon } from '@undertom/server/protocole';
 
+import { ArriereBoutique, Cle, type Onglet, type ReglesTable } from '../composants/ArriereBoutique.js';
 import { Carnet } from '../composants/Carnet.js';
 import { Atmosphere } from '../composants/Decor.js';
 import { DefinitionsSvg } from '../composants/Insignes.js';
@@ -24,6 +25,7 @@ import { Elimination } from '../ecrans/Elimination.js';
 import { Fin } from '../ecrans/Fin.js';
 import { Depouillement, type Scrutin } from '../ecrans/Vote.js';
 import { useAmbiance } from '../lib/ambiance.js';
+import { useConfort } from '../lib/confort.js';
 import { ecrirePalier, type Palier } from '../lib/memoire.js';
 import { SceneContexte, palierInitial, rythme, useDimensions, useMouvementReduit, type Scene } from '../lib/scene.js';
 import { tailleCartes } from '../ecrans/Distribution.js';
@@ -57,7 +59,21 @@ function versScrutin(s: ScrutinVue): Scrutin {
   return { voix: s.voix, enTete: s.enTete, tourDeVote: s.tourDeVote, suite: s.suite, designe: s.designe, mainLevee: false };
 }
 
-function Menu({ vue, surQuitter, surSalon, surFermer, surRegles }: { vue: VueSalon; surQuitter: () => void; surSalon: () => void; surFermer: () => void; surRegles: () => void }) {
+function Menu({
+  vue,
+  surQuitter,
+  surSalon,
+  surFermer,
+  surRegles,
+  surArriereBoutique,
+}: {
+  vue: VueSalon;
+  surQuitter: () => void;
+  surSalon: () => void;
+  surFermer: () => void;
+  surRegles: () => void;
+  surArriereBoutique: () => void;
+}) {
   const [note, setNote] = useState<string | null>(null);
   const estHote = vue.hote === vue.moi;
   const enManche = vue.partie.phase !== 'reglages';
@@ -92,6 +108,10 @@ function Menu({ vue, surQuitter, surSalon, surFermer, surRegles }: { vue: VueSal
         <button type="button" className="filet" onClick={surRegles}>
           Les règles
         </button>
+        <button type="button" className="filet menu-arriere" onClick={surArriereBoutique} aria-haspopup="dialog">
+          <Cle />
+          L’arrière-boutique
+        </button>
         <button type="button" className="filet" onClick={surQuitter}>
           Quitter le salon
         </button>
@@ -114,6 +134,7 @@ export function AppEnLigne({ surQuitter }: { surQuitter: () => void }) {
   const [revoir, setRevoir] = useState(false);
   const [carnet, setCarnet] = useState(false);
   const [regles, setRegles] = useState(false);
+  const [arriere, setArriere] = useState<Onglet | null>(null);
   const [bandeau, setBandeau] = useState<string | null>(null);
   const [vuScrutin, setVuScrutin] = useState(0);
   const [palier] = useState<Palier>(palierInitial);
@@ -143,6 +164,7 @@ export function AppEnLigne({ surQuitter }: { surQuitter: () => void }) {
   const vue = etat?.fin ? null : (etat?.vue ?? null);
   const enLigne = etat?.liaison === 'ouverte';
   useAmbiance(vue !== null && vue.partie.phase !== 'reglages');
+  useConfort();
 
   // Une fois assis, l'invitation n'a plus rien à faire dans l'adresse.
   useEffect(() => {
@@ -255,7 +277,7 @@ export function AppEnLigne({ surQuitter }: { surQuitter: () => void }) {
     } else {
       switch (p.phase) {
         case 'reglages':
-          contenu = <SalonPrive vue={vue} envoyer={envoyer} enLigne={enLigne} />;
+          contenu = <SalonPrive vue={vue} envoyer={envoyer} enLigne={enLigne} surArriereBoutique={() => setArriere('usages')} />;
           break;
         case 'distribution':
           contenu = <Vestibule key={m?.numero} vue={vue} envoyer={envoyer} />;
@@ -279,12 +301,23 @@ export function AppEnLigne({ surQuitter }: { surQuitter: () => void }) {
         case 'elimination': {
           const cle = `${vue.code}-elim-${m?.numero}-${m?.eliminations.length}`;
           const elim = m?.eliminations[m.eliminations.length - 1];
-          const ardoiseMoi = elim?.role === 'ardoise' && elim.joueur === vue.moi;
+          const chance = p.reglages.derniereChance;
+          const ardoiseMoi = chance && elim?.role === 'ardoise' && elim.joueur === vue.moi;
+          // À l'aveugle, on ne dit pas ce qui suit l'intrus : ce serait dire qui il était.
+          const aveugle = p.reglages.devoilement === 'camp' && elim !== undefined && elim.role !== 'civil';
+          const suite =
+            chance && elim?.role === 'ardoise' && !aveugle
+              ? 'ouvre le culot de l’Ardoise.'
+              : aveugle
+                ? 'fait entrer la suite.'
+                : vue.finApresElimination
+                  ? 'dévoile la fin de manche.'
+                  : 'reprend le tour.';
           contenu = (
             <EliminationEnLigne
               cle={cle}
               vue={vue}
-              attente={estHote || ardoiseMoi ? null : attentePatron(vue, elim?.role === 'ardoise' ? 'ouvre le culot de l’Ardoise.' : vue.finApresElimination ? 'dévoile la fin de manche.' : 'reprend le tour.')}
+              attente={estHote || ardoiseMoi ? null : attentePatron(vue, suite)}
               surContinuer={() => envoyer({ t: 'continuer' })}
             />
           );
@@ -329,6 +362,23 @@ export function AppEnLigne({ surQuitter }: { surQuitter: () => void }) {
     }
   }
 
+  // Les usages : le patron les règle au salon, entre deux manches ; les autres les lisent.
+  const tableEnLigne: ReglesTable | null = vue
+    ? {
+        reglages: vue.partie.reglages,
+        verrou:
+          vue.hote !== vue.moi
+            ? 'Le patron règle les usages de la maison ; vous les lisez ici.'
+            : vue.partie.phase !== 'reglages'
+              ? 'Une manche est en cours : les usages se changent au salon, entre deux manches.'
+              : null,
+        changer: (c) => {
+          envoyer({ t: 'reglages', changement: c });
+          return null;
+        },
+      }
+    : null;
+
   const scene: Scene = useMemo(() => ({ ...dims, palier, reduit }), [dims, palier, reduit]);
   const decalX = (window.innerWidth - dims.W * dims.k) / 2;
   const decalY = (window.innerHeight - dims.H * dims.k) / 2;
@@ -353,6 +403,10 @@ export function AppEnLigne({ surQuitter }: { surQuitter: () => void }) {
                   setMenu(false);
                   setRegles(true);
                 }}
+                surArriereBoutique={() => {
+                  setMenu(false);
+                  setArriere('son');
+                }}
                 surSalon={() => {
                   envoyer({ t: 'au-salon' });
                   setMenu(false);
@@ -364,7 +418,8 @@ export function AppEnLigne({ surQuitter }: { surQuitter: () => void }) {
                 }}
               />
             )}
-            {regles && <Regles surFermer={() => setRegles(false)} />}
+            {regles && <Regles reglages={vue?.partie.reglages} surFermer={() => setRegles(false)} />}
+            {arriere && <ArriereBoutique onglet={arriere} table={tableEnLigne} surFermer={() => setArriere(null)} />}
             {bandeau && (
               <div className="bandeau-erreur" role="alert" onClick={() => setBandeau(null)}>
                 {bandeau}
