@@ -1,0 +1,108 @@
+# Taupetom
+
+*Nom de travail.* Le jeu d'ambiance de l'arcade TOMBP (TBP-013) : l'infiltré par les mots,
+de **3 à 20 joueurs autour d'un seul appareil** qu'on se passe. Pas de serveur.
+
+Les **civils** reçoivent tous le même mot (« Café »). La **taupe** reçoit un mot voisin
+(« Thé ») et ne sait pas qu'elle est la taupe. L'**Ardoise** n'a pas de mot, et le sait.
+Chacun dit un mot à son tour, puis la table vote pour éliminer quelqu'un. Les civils
+gagnent s'ils éliminent tous les infiltrés ; les infiltrés gagnent s'il ne reste qu'un
+civil ; une Ardoise éliminée qui devine le mot des civils gagne seule.
+
+Règles complètes, telles que codées : [`docs/REGLES.md`](docs/REGLES.md).
+
+## État
+
+- **Moteur** (`packages/engine`, `@taupetom/engine`) : fait. TypeScript strict, ESM,
+  zéro dépendance d'exécution, pur et déterministe (hasard à graine rangé dans l'état),
+  état sérialisable en JSON pour reprendre après un rechargement.
+- **Réserve de mots** (`packages/engine/src/mots.ts`) : 387 paires originales en
+  14 catégories, difficulté 1 à 3.
+- **Client** : pas encore. Il attend le choix de direction artistique de Tom.
+- Rien n'est publié (pas de dépôt distant).
+
+## Lancer les contrôles
+
+Node 20 ou plus.
+
+```sh
+npm install
+npm run typecheck   # TypeScript strict
+npm test            # vitest : règles, votes, victoires, mots, reprise, 10 000 manches simulées (~30 s)
+npm run build       # compile packages/engine/dist
+```
+
+## Composition suggérée
+
+Environ un infiltré pour trois joueurs. L'Ardoise n'arrive qu'à cinq joueurs : à trois ou
+quatre, un seul faux pas laisserait un civil seul et la manche serait jouée avant d'avoir
+commencé. Une seconde Ardoise à partir de treize, où la table est assez grande pour que
+deux joueurs sans mot ne se marchent pas dessus. Règle dure, toujours vérifiée : au moins
+deux civils et strictement plus de civils que d'infiltrés.
+
+| Joueurs | Taupes | Ardoises | Civils | Infiltrés / joueurs |
+|--------:|-------:|---------:|-------:|--------------------:|
+| 3       | 1      | 0        | 2      | 33 %                |
+| 4       | 1      | 0        | 3      | 25 %                |
+| 5       | 1      | 1        | 3      | 40 %                |
+| 6       | 1      | 1        | 4      | 33 %                |
+| 7       | 2      | 1        | 4      | 43 %                |
+| 8       | 2      | 1        | 5      | 38 %                |
+| 9       | 2      | 1        | 6      | 33 %                |
+| 10      | 3      | 1        | 6      | 40 %                |
+| 11      | 3      | 1        | 7      | 36 %                |
+| 12      | 3      | 1        | 8      | 33 %                |
+| 13      | 3      | 2        | 8      | 38 %                |
+| 14      | 3      | 2        | 9      | 36 %                |
+| 15      | 3      | 2        | 10     | 33 %                |
+| 16      | 4      | 2        | 10     | 38 %                |
+| 17      | 4      | 2        | 11     | 35 %                |
+| 18      | 4      | 2        | 12     | 33 %                |
+| 19      | 5      | 2        | 12     | 37 %                |
+| 20      | 5      | 2        | 13     | 35 %                |
+
+La table la modifie à volonté dans ces limites (`definirComposition`).
+
+## Pour le client : l'API en bref
+
+Chaque fonction prend une `Partie` et en rend une nouvelle (jamais de mutation), ou lève
+une `ErreurTaupetom` (`code` + `message` déjà rédigé pour la table). Le client affiche
+`partie.phase` et range `serialiser(partie)` dans le navigateur après chaque action.
+
+```ts
+import * as T from '@taupetom/engine';
+
+let p = T.nouvellePartie({ graine: Date.now(), noms: ['Alice', 'Bruno', 'Chloé', 'David'] });
+// reglages : definirJoueurs, ajouterJoueur, retirerJoueur, renommerJoueur, deplacerJoueur,
+//            definirComposition (null = suggestion), definirCategories, definirModeVote,
+//            definirMinuteur, definirBareme, compositionSuggeree(n), problemeComposition(n, c)
+p = T.lancerManche(p);                    // → distribution
+T.vueSecrete(p, id);                      // { type: 'mot', mot } | { type: 'ardoise' } — aussi « revoir mon mot »
+p = T.marquerVu(p, id);  T.restentAVoir(p);
+p = T.commencerParole(p);                 // → parole ; T.ordreDeParole(p), p.manche.sens
+p = T.ouvrirVote(p /*, 'secret' */);      // → vote
+p = T.designer(p, id);                    // main levée → elimination   (ou T.departagerAuSort(p, ids))
+p = T.deposerBulletin(p, votant, cible);  // secret : T.votantsRestants(p), T.choixPossibles(p, votant)
+T.derniereElimination(p);                 // { joueur, role, par } : la révélation
+p = T.continuer(p);                       // → ardoise | parole | fin
+p = T.tenterMot(p, 'café'); T.tentativeEnCours(p); p = T.continuer(p);
+T.revelation(p); T.classement(p);         // fin : mots, rôles, points ; puis T.mancheSuivante(p)
+p = T.restaurer(localStorage.getItem('taupetom'));
+```
+
+`partie.manche.journal` liste les événements typés (tour de parole, vote ouvert,
+égalité, tirage, élimination, tentative, victoire) pour animer sans rien deviner.
+
+## Organisation
+
+```
+packages/engine/src/
+  types.ts          l'état (Partie, Manche, Vote…) et les étapes
+  composition.ts    composition suggérée et règle dure
+  mots.ts           la réserve de paires et les catégories
+  normalisation.ts  comparaison tolérante du mot de l'Ardoise, noms des joueurs
+  partie.ts         les transitions
+  sauvegarde.ts     serialiser / restaurer / problemesPartie
+  rng.ts            hasard à graine (mulberry32)
+  *.test.ts         les tests (vitest)
+```
