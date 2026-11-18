@@ -41,7 +41,7 @@ export function Ardoise({ partie, instant, surTenter, surContinuer }: ArdoisePro
     }
     if (!sonne.current) {
       sonne.current = true;
-      if (tentative.reussie) jouer('victoire');
+      if (tentative.reussie) jouer('ardoiseTrouve');
       else {
         jouer('judasClac');
         window.setTimeout(() => jouer('tromboneRate'), 120);

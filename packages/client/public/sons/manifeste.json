@@ -1,0 +1,355 @@
+{
+ "version": 1,
+ "jeu": "Undertom",
+ "format": {
+  "principal": "ogg (Opus, mono, 48 kHz)",
+  "repli": "m4a (AAC, mono, 48 kHz)",
+  "chargement": "essayer .ogg, sinon .m4a (Safari < 18.4 ne lit pas l'Opus en .ogg)"
+ },
+ "regles": {
+  "gainDb": "gain par fichier, relatif au bus de l'arcade ; cible = sonie momentanée maximale (EBU R128, 400 ms) par moment",
+  "rotation": "tirer parmi les fichiers du moment, sans rejouer celui qui vient de passer",
+  "hauteur": "variation aléatoire ±variationHauteurPct, et volume −2…0 dB",
+  "ambiance": "boucle sans couture (AudioBuffer loop), coupée par défaut, interrompue quand l'onglet est caché"
+ },
+ "moments": {
+  "trois-coups": {
+   "description": "Trois coups à la porte (accueil, « Frapper »)",
+   "cibleLufsM": -21,
+   "variationHauteurPct": 0,
+   "fichiers": [
+    {
+     "nom": "trois-coups",
+     "source": "fs237937-jankooiker",
+     "dureeS": 0.77,
+     "gainDb": 2.3,
+     "mesureLufsM": -23.3,
+     "fort100Db": -19.0,
+     "octetsOgg": 4337,
+     "octetsM4a": 7310
+    }
+   ]
+  },
+  "judas-ouvre": {
+   "description": "Le judas coulisse (accueil, lecture du mot)",
+   "cibleLufsM": -24,
+   "variationHauteurPct": 3,
+   "fichiers": [
+    {
+     "nom": "judas-ouvre",
+     "source": "fs119494-ingudios",
+     "dureeS": 1.08,
+     "gainDb": 2.3,
+     "mesureLufsM": -26.3,
+     "fort100Db": -22.5,
+     "octetsOgg": 6255,
+     "octetsM4a": 10107
+    }
+   ]
+  },
+  "judas-claque": {
+   "description": "Le judas se referme",
+   "cibleLufsM": -24,
+   "variationHauteurPct": 3,
+   "fichiers": [
+    {
+     "nom": "judas-claque",
+     "source": "fs429216-michaelgillighan",
+     "dureeS": 0.36,
+     "gainDb": 4.6,
+     "mesureLufsM": -28.6,
+     "fort100Db": -24.4,
+     "octetsOgg": 2228,
+     "octetsM4a": 4077
+    }
+   ]
+  },
+  "poincon": {
+   "description": "Coup de poinçon dans la carte (4 à 6 d'affilée à la révocation)",
+   "cibleLufsM": -25,
+   "variationHauteurPct": 5,
+   "fichiers": [
+    {
+     "nom": "poincon",
+     "source": "fs248034-sophiehall3535",
+     "dureeS": 0.4,
+     "gainDb": 4.5,
+     "mesureLufsM": -29.5,
+     "fort100Db": -25.3,
+     "octetsOgg": 2192,
+     "octetsM4a": 4532
+    }
+   ]
+  },
+  "porte-grince": {
+   "description": "La porte grince : le videur arrive",
+   "cibleLufsM": -23,
+   "variationHauteurPct": 0,
+   "fichiers": [
+    {
+     "nom": "porte-grince",
+     "source": "fs196148-brighella",
+     "dureeS": 1.51,
+     "gainDb": -0.8,
+     "mesureLufsM": -22.2,
+     "fort100Db": -20.7,
+     "octetsOgg": 9255,
+     "octetsM4a": 13463
+    }
+   ]
+  },
+  "porte-claque": {
+   "description": "La porte claque derrière l'éliminé",
+   "cibleLufsM": -21,
+   "variationHauteurPct": 0,
+   "fichiers": [
+    {
+     "nom": "porte-claque",
+     "source": "fs571797-nachtmahrtv",
+     "dureeS": 1.5,
+     "gainDb": -1.8,
+     "mesureLufsM": -19.2,
+     "fort100Db": -13.3,
+     "octetsOgg": 6934,
+     "octetsM4a": 13329
+    }
+   ]
+  },
+  "carte-retourne": {
+   "description": "La carte du membre se retourne",
+   "cibleLufsM": -24,
+   "variationHauteurPct": 3,
+   "fichiers": [
+    {
+     "nom": "carte-retourne",
+     "source": "fs84322-splashdust",
+     "dureeS": 0.6,
+     "gainDb": 1.4,
+     "mesureLufsM": -25.4,
+     "fort100Db": -22.7,
+     "octetsOgg": 3720,
+     "octetsM4a": 6055
+    }
+   ]
+  },
+  "taupe": {
+   "description": "Taupe démasquée : cuivres et cymbale",
+   "cibleLufsM": -17,
+   "variationHauteurPct": 0,
+   "fichiers": [
+    {
+     "nom": "taupe",
+     "source": "montage-tada-cymbale",
+     "dureeS": 3.0,
+     "gainDb": -2.9,
+     "mesureLufsM": -14.1,
+     "fort100Db": -14.6,
+     "octetsOgg": 21692,
+     "octetsM4a": 29494
+    }
+   ]
+  },
+  "civil": {
+   "description": "Un civil éliminé : sol puis mi bémol au piano",
+   "cibleLufsM": -19,
+   "variationHauteurPct": 0,
+   "fichiers": [
+    {
+     "nom": "civil",
+     "source": "montage-piano-sol-mib",
+     "dureeS": 2.2,
+     "gainDb": -4.4,
+     "mesureLufsM": -14.6,
+     "fort100Db": -10.9,
+     "octetsOgg": 14905,
+     "octetsM4a": 19210
+    }
+   ]
+  },
+  "ardoise-revelee": {
+   "description": "L'Ardoise est révélée : la salle retient son souffle",
+   "cibleLufsM": -21,
+   "variationHauteurPct": 0,
+   "fichiers": [
+    {
+     "nom": "ardoise-revelee",
+     "source": "fs181889-prdichlp",
+     "dureeS": 1.95,
+     "gainDb": -4.6,
+     "mesureLufsM": -16.4,
+     "fort100Db": -14.0,
+     "octetsOgg": 10862,
+     "octetsM4a": 17132
+    }
+   ]
+  },
+  "ardoise-trouve": {
+   "description": "L'Ardoise trouve le mot : fanfare",
+   "cibleLufsM": -17,
+   "variationHauteurPct": 0,
+   "fichiers": [
+    {
+     "nom": "ardoise-trouve",
+     "source": "fs397353-plasterbrain",
+     "dureeS": 1.69,
+     "gainDb": -1.1,
+     "mesureLufsM": -15.9,
+     "fort100Db": -15.2,
+     "octetsOgg": 12854,
+     "octetsM4a": 15014
+    }
+   ]
+  },
+  "ardoise-rate": {
+   "description": "L'Ardoise rate : trombone « wah wah »",
+   "cibleLufsM": -18,
+   "variationHauteurPct": 0,
+   "fichiers": [
+    {
+     "nom": "ardoise-rate",
+     "source": "fs175409-kirbydx",
+     "dureeS": 4.91,
+     "gainDb": -5.0,
+     "mesureLufsM": -13.0,
+     "fort100Db": -11.1,
+     "octetsOgg": 34647,
+     "octetsM4a": 41601
+    }
+   ]
+  },
+  "victoire-civils": {
+   "description": "Victoire des civils : piano et applaudissements",
+   "cibleLufsM": -17,
+   "variationHauteurPct": 0,
+   "fichiers": [
+    {
+     "nom": "victoire-civils",
+     "source": "montage-piano-applaudissements",
+     "dureeS": 4.5,
+     "gainDb": -1.4,
+     "mesureLufsM": -15.6,
+     "fort100Db": -12.5,
+     "octetsOgg": 28697,
+     "octetsM4a": 38189
+    }
+   ]
+  },
+  "victoire-infiltres": {
+   "description": "Victoire des intrus (taupes ou Ardoise) : jazz canaille",
+   "cibleLufsM": -17,
+   "variationHauteurPct": 0,
+   "fichiers": [
+    {
+     "nom": "victoire-infiltres",
+     "source": "fs659453-lilmati",
+     "dureeS": 4.5,
+     "gainDb": -5.2,
+     "mesureLufsM": -11.8,
+     "fort100Db": -11.3,
+     "octetsOgg": 32716,
+     "octetsM4a": 38054
+    }
+   ]
+  },
+  "jeton": {
+   "description": "Jeton dans le seau à glace (jusqu'à 20 d'affilée) : deux prises en alternance, hauteur ±7 %",
+   "cibleLufsM": -27,
+   "variationHauteurPct": 7,
+   "fichiers": [
+    {
+     "nom": "jeton-1",
+     "source": "fs837694-valerie-vivegnis",
+     "dureeS": 0.48,
+     "gainDb": -1.4,
+     "mesureLufsM": -25.6,
+     "fort100Db": -23.6,
+     "octetsOgg": 3447,
+     "octetsM4a": 5146
+    },
+    {
+     "nom": "jeton-2",
+     "source": "fs837692-valerie-vivegnis",
+     "dureeS": 0.48,
+     "gainDb": -1.6,
+     "mesureLufsM": -25.4,
+     "fort100Db": -22.1,
+     "octetsOgg": 3459,
+     "octetsM4a": 5167
+    }
+   ]
+  },
+  "tic-tac": {
+   "description": "Tic de pendule (5 dernières secondes, tirage au sort)",
+   "cibleLufsM": -34,
+   "variationHauteurPct": 2,
+   "fichiers": [
+    {
+     "nom": "tic-tac",
+     "source": "fs534094-pbimal",
+     "dureeS": 0.37,
+     "gainDb": -10.3,
+     "mesureLufsM": -23.7,
+     "fort100Db": -18.5,
+     "octetsOgg": 1732,
+     "octetsM4a": 2613
+    }
+   ]
+  },
+  "sonnette": {
+   "description": "Sonnette de comptoir : fin du temps de parole",
+   "cibleLufsM": -21,
+   "variationHauteurPct": 0,
+   "fichiers": [
+    {
+     "nom": "sonnette",
+     "source": "fs685111-tonmayster",
+     "dureeS": 2.09,
+     "gainDb": -5.1,
+     "mesureLufsM": -15.9,
+     "fort100Db": -13.7,
+     "octetsOgg": 14545,
+     "octetsM4a": 18495
+    }
+   ]
+  },
+  "toucher": {
+   "description": "Toucher discret d'un bouton (seulement si aucun autre son ne part)",
+   "cibleLufsM": -38,
+   "variationHauteurPct": 4,
+   "fichiers": [
+    {
+     "nom": "toucher",
+     "source": "kenney-ui-click2",
+     "dureeS": 0.05,
+     "gainDb": -9.4,
+     "mesureLufsM": -28.6,
+     "fort100Db": -17.6,
+     "octetsOgg": 435,
+     "octetsM4a": 1514
+    }
+   ]
+  },
+  "ambiance": {
+   "description": "Bar feutré : brouhaha, verres, piano dans la pièce d’à côté (boucle de 20 s, coupée par défaut)",
+   "boucle": true,
+   "parDefaut": false,
+   "variationHauteurPct": 0,
+   "fichiers": [
+    {
+     "nom": "ambiance",
+     "source": "montage-bar-grec-piano",
+     "dureeS": 20.0,
+     "gainDb": -13.0,
+     "loudnessLufsFichier": -30.3,
+     "octetsOgg": 72724,
+     "octetsM4a": 105573
+    }
+   ]
+  }
+ },
+ "poidsTotal": {
+  "oggKo": 280.9,
+  "m4aKo": 386.8,
+  "oggSansAmbianceKo": 209.9
+ }
+}

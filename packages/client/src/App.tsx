@@ -47,6 +47,7 @@ import {
   type EtatParole,
   type Palier,
 } from './lib/memoire.js';
+import { useAmbiance } from './lib/ambiance.js';
 import { SceneContexte, palierInitial, rythme, useDimensions, useMouvementReduit, type Scene } from './lib/scene.js';
 
 function partieNeuve(): Partie {
@@ -87,6 +88,8 @@ export function App() {
   const reduit = useMouvementReduit();
   const dims = useDimensions();
   rythme.reduit = reduit;
+  // Passé la porte, le bar bruisse (si on a allumé l'ambiance).
+  useAmbiance(ecran === 'jeu');
 
   // Chaque changement de la partie est rangé ; les noms du registre aussi.
   useEffect(() => {

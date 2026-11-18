@@ -42,7 +42,7 @@ export function Fin({ partie, instant, surMancheSuivante, surRegistre }: FinProp
 
   useEffect(() => {
     if (instant) return;
-    const id = window.setTimeout(() => jouer('victoire'), 450);
+    const id = window.setTimeout(() => jouer(r.camp === 'civils' ? 'victoireCivils' : 'victoireInfiltres'), 450);
     return () => window.clearTimeout(id);
   }, [instant]);
 

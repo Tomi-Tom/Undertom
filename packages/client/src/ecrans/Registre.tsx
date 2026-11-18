@@ -28,6 +28,7 @@ import {
 } from '@undertom/engine';
 
 import { Jeton } from '../composants/Insignes.js';
+import { useReglageAmbiance } from '../lib/ambiance.js';
 import { ARCADE_ID } from '../lib/identite.js';
 import type { Palier } from '../lib/memoire.js';
 import { useScene } from '../lib/scene.js';
@@ -99,6 +100,7 @@ export function Registre({ partie, agir, surDistribuer, palier, surPalier }: Reg
     if (ds.length === 0) return;
     setErreur(agir((p) => definirCategories(p, r.categories, ds)));
   };
+  const [ambianceBar, reglerAmbiance] = useReglageAmbiance();
   const minuteurSuivant = () => {
     const i = MINUTEURS.indexOf(r.minuteurParole);
     const suivant = MINUTEURS[(i + 1) % MINUTEURS.length] ?? null;
@@ -246,6 +248,10 @@ export function Registre({ partie, agir, surDistribuer, palier, surPalier }: Reg
         >
           <i />
           Vote secret
+        </button>
+        <button type="button" className="case" aria-pressed={ambianceBar} onClick={() => reglerAmbiance(!ambianceBar)}>
+          <i />
+          Ambiance du bar
         </button>
       </div>
       <div className="eclairage" role="group" aria-label="Éclairage de la salle">
