@@ -87,6 +87,14 @@ async function agir(j, opts) {
   if (ph === 'parole' && (await visible(champ)) && (await champ.isEnabled())) {
     j.n = (j.n ?? 0) + 1;
     await champ.fill(`${j.nom.slice(0, 3)}-indice-${j.n}`);
+    if (j.n === 2 && !j.carnet) {
+      j.carnet = true;
+      await capture(j, `mon-tour-${j.telephone ? '390' : 'pc'}-${j.nom.toLowerCase()}`);
+      await page.getByRole('button', { name: 'Le carnet' }).click();
+      await pause(300);
+      await capture(j, `carnet-${j.telephone ? '390' : 'pc'}-${j.nom.toLowerCase()}`);
+      await page.keyboard.press('Escape');
+    }
     await page.getByRole('button', { name: 'Le dire au comptoir' }).click();
     await pause(150);
     return 'indice';

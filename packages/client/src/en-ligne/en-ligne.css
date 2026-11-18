@@ -639,3 +639,11 @@
   text-transform: uppercase;
   color: #e0a33a;
 }
+
+/* Au salon, le numéro de place cède la largeur au nom et à la mention « patron ». */
+.salon-membres .membres .no {
+  display: none;
+}
+.pay .salon-membres .membres {
+  height: 520px;
+}

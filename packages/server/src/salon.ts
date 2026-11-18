@@ -292,8 +292,9 @@ export class Salon {
         // Un refus du moteur ne change rien, mais la vue du téléphone a pu prendre du retard.
         this.envoyerVue(cx);
       } else {
+        // Jamais d'exception vers le transport : elle abattrait le serveur Node.
+        console.error('Salon', this.etat.code, 'message en échec', e);
         c.envoyer({ t: 'erreur', code: 'message', message: 'Quelque chose a coincé. Réessayez.' });
-        throw e;
       }
     }
   }

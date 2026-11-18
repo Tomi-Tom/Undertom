@@ -307,13 +307,11 @@ export function AppEnLigne({ surQuitter }: { surQuitter: () => void }) {
         }
         case 'fin': {
           const cle = `${vue.code}-fin-${m?.numero}`;
-          const instant = dejaJoue(cle);
-          marquerJoue(cle);
           contenu = (
-            <Fin
-              key={m?.numero}
+            <FinEnLigne
+              key={cle}
+              cle={cle}
               partie={p}
-              instant={instant}
               surMancheSuivante={estHote ? () => envoyer({ t: 'manche-suivante' }) : undefined}
               surRegistre={() => envoyer({ t: 'au-salon' })}
               actions={estHote ? [{ libelle: 'Retour au salon', surClic: () => envoyer({ t: 'au-salon' }) }] : []}
@@ -367,6 +365,12 @@ export function AppEnLigne({ surQuitter }: { surQuitter: () => void }) {
       </div>
     </SceneContexte.Provider>
   );
+}
+
+function FinEnLigne({ cle, ...props }: { cle: string } & Omit<Parameters<typeof Fin>[0], 'instant'>) {
+  const [instant] = useState(() => dejaJoue(cle));
+  useEffect(() => marquerJoue(cle), [cle]);
+  return <Fin {...props} instant={instant} />;
 }
 
 function EliminationEnLigne({ cle, vue, attente, surContinuer }: { cle: string; vue: VueSalon; attente: string | null; surContinuer: () => void }) {
