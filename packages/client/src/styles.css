@@ -2613,8 +2613,8 @@ button {
   height: 220px;
 }
 .por .seau-coin {
-  right: 8px;
-  top: 6px;
+  left: 6px;
+  top: 4px;
   width: 64px;
   height: 70px;
 }
@@ -3288,7 +3288,8 @@ button {
   font-size: 11px;
 }
 .por .mots-fin b {
-  font-size: 24px;
+  font-size: 22px;
+  white-space: normal;
 }
 .cartes-fin {
   display: flex;
@@ -3466,4 +3467,15 @@ button {
 }
 .por .carte-maison .arcade-fin-actions > :last-child {
   grid-column: 1 / -1;
+}
+
+/* Les petites cartes gardent le trou du poinçon, sans la mention « ENTRÉ ». */
+.carte.menue .entre {
+  display: none;
+}
+.por .rangee.jetons .place.actif .jeton {
+  filter: drop-shadow(0 0 5px rgba(255, 214, 140, 0.95));
+}
+.por .rangee.jetons .place.actif .rang {
+  color: var(--laiton-clair);
 }

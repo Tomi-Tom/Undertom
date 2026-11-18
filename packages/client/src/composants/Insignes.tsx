@@ -6,7 +6,7 @@
  * les couleurs. La couleur ne fait que doubler l'insigne.
  */
 
-import type { CSSProperties, ReactNode } from 'react';
+import { memo, type CSSProperties, type ReactNode } from 'react';
 
 import type { Role } from '@undertom/engine';
 
@@ -192,7 +192,7 @@ export function DessinInsigne({ insigne, className = 'ins' }: { insigne: Insigne
 }
 
 /** Le jeton rond : la même couleur, le même insigne, pour les listes. */
-export function Jeton({ place, className = 'jeton' }: { place: number; className?: string }) {
+export const Jeton = memo(function Jeton({ place, className = 'jeton' }: { place: number; className?: string }) {
   const a = allure(place);
   return (
     <svg className={className} viewBox="0 0 48 48" aria-hidden="true" focusable="false">
@@ -201,7 +201,7 @@ export function Jeton({ place, className = 'jeton' }: { place: number; className
       <use href={`#i-${a.insigne}`} x="11" y="11" width="26" height="26" color="#14100c" />
     </svg>
   );
-}
+});
 
 export const ROLES: Record<Role, { nom: string; dit: string }> = {
   civil: { nom: 'Civil', dit: 'Le bon mot de passe.' },
@@ -230,7 +230,7 @@ export interface CarteProps {
 }
 
 /** La carte de membre : bandeau, médaillon de laiton, nom, numéro ; au dos, le rôle. */
-export function Carte({
+export const Carte = memo(function Carte({
   place,
   nom,
   w,
@@ -250,6 +250,7 @@ export function Carte({
   const classes = [
     'carte',
     w < 100 && 'petite',
+    w < 150 && 'menue',
     retournee && 'retournee',
     poinconnee && 'poinconnee',
     dehors && 'dehors',
@@ -306,4 +307,4 @@ export function Carte({
       {contenu}
     </div>
   );
-}
+});
