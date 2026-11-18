@@ -18,6 +18,7 @@ import type { MessageClient, ScrutinVue, VueSalon } from '@undertom/server/proto
 import { Carnet } from '../composants/Carnet.js';
 import { Atmosphere } from '../composants/Decor.js';
 import { DefinitionsSvg } from '../composants/Insignes.js';
+import { Regles } from '../ecrans/Accueil.js';
 import { Ardoise } from '../ecrans/Ardoise.js';
 import { Elimination } from '../ecrans/Elimination.js';
 import { Fin } from '../ecrans/Fin.js';
@@ -56,7 +57,7 @@ function versScrutin(s: ScrutinVue): Scrutin {
   return { voix: s.voix, enTete: s.enTete, tourDeVote: s.tourDeVote, suite: s.suite, designe: s.designe, mainLevee: false };
 }
 
-function Menu({ vue, surQuitter, surSalon, surFermer }: { vue: VueSalon; surQuitter: () => void; surSalon: () => void; surFermer: () => void }) {
+function Menu({ vue, surQuitter, surSalon, surFermer, surRegles }: { vue: VueSalon; surQuitter: () => void; surSalon: () => void; surFermer: () => void; surRegles: () => void }) {
   const [note, setNote] = useState<string | null>(null);
   const estHote = vue.hote === vue.moi;
   const enManche = vue.partie.phase !== 'reglages';
@@ -88,6 +89,9 @@ function Menu({ vue, surQuitter, surSalon, surFermer }: { vue: VueSalon; surQuit
             Tout le monde au salon
           </button>
         )}
+        <button type="button" className="filet" onClick={surRegles}>
+          Les règles
+        </button>
         <button type="button" className="filet" onClick={surQuitter}>
           Quitter le salon
         </button>
@@ -109,6 +113,7 @@ export function AppEnLigne({ surQuitter }: { surQuitter: () => void }) {
   const [menu, setMenu] = useState(false);
   const [revoir, setRevoir] = useState(false);
   const [carnet, setCarnet] = useState(false);
+  const [regles, setRegles] = useState(false);
   const [bandeau, setBandeau] = useState<string | null>(null);
   const [vuScrutin, setVuScrutin] = useState(0);
   const [palier] = useState<Palier>(palierInitial);
@@ -344,6 +349,10 @@ export function AppEnLigne({ surQuitter }: { surQuitter: () => void }) {
               <Menu
                 vue={vue}
                 surFermer={() => setMenu(false)}
+                surRegles={() => {
+                  setMenu(false);
+                  setRegles(true);
+                }}
                 surSalon={() => {
                   envoyer({ t: 'au-salon' });
                   setMenu(false);
@@ -355,6 +364,7 @@ export function AppEnLigne({ surQuitter }: { surQuitter: () => void }) {
                 }}
               />
             )}
+            {regles && <Regles surFermer={() => setRegles(false)} />}
             {bandeau && (
               <div className="bandeau-erreur" role="alert" onClick={() => setBandeau(null)}>
                 {bandeau}
