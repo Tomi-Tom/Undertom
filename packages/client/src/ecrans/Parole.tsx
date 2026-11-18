@@ -171,7 +171,7 @@ export function Parole({ partie, pos, surSuivant, surPrecedent, surTourSuivant, 
       </div>
       <Lampe gauche={lampe} />
       {!pay && (
-        <div className="vedette">
+        <div className="vedette" key={`${m.tour}-${actuel}`}>
           <Carte place={place(actuel)} nom={nomDe(actuel)} w={118} />
         </div>
       )}

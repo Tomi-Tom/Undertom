@@ -146,7 +146,7 @@ export function Comptoir({ vue, envoyer, enLigne, decalage, surRevoir, surCarnet
       </div>
       {pay && !debat && <Lampe gauche={lampe} />}
       {!pay && actuel && (
-        <div className="vedette">
+        <div className="vedette" key={actuel}>
           <Carte place={placeDe(actuel)} nom={nomDe(actuel)} w={92} />
         </div>
       )}

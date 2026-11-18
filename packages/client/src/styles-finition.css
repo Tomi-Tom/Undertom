@@ -357,3 +357,122 @@
 .por .ard-result .attente-patron {
   min-height: 0;
 }
+
+/* ===================== Le registre : libellés lisibles =====================
+   Poiret One, filiforme, devenait gris à 13 px sur l'ivoire : les libellés de
+   réglage passent en Josefin, plus sombres. Au téléphone, « Distribuer les mots
+   de passe » tient sur une ligne. */
+.tours-vote > span,
+.eclairage > span {
+  font: 500 17px/1.1 var(--texte);
+  letter-spacing: 0.02em;
+  color: #4e3d2a;
+}
+.por .tours-vote > span,
+.por .eclairage > span {
+  font-size: 12.5px;
+}
+.por .page.d .pied .laiton.grand {
+  font-size: 15px;
+  letter-spacing: 0.02em;
+  padding: 0 8px;
+}
+
+/* ===================== Le jus =====================
+   Trois gestes qui ont un sens dans la maison, tous coupés en mouvement réduit
+   et en éclairage Économie :
+   1. le laiton qui s'allume (« Tout le monde est entré », « Distribuer… ») attrape
+      un reflet de la suspension, une fois, au moment où il devient possible ;
+   2. au poinçon d'entrée, la pastille de carton tombe du trou ;
+   3. au comptoir, au téléphone, la carte de l'orateur arrive en glissant sur le
+      zinc, comme un verre qu'on pousse. */
+.v-distrib .pied-vue .laiton:not(:disabled)::after,
+.page.d .pied .laiton:not(:disabled)::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(105deg, transparent 35%, rgba(255, 250, 225, 0.85) 48%, transparent 60%);
+  transform: translateX(-110%);
+  animation: reflet-laiton 1.1s 0.15s cubic-bezier(0.4, 0, 0.2, 1) 1 both;
+}
+@keyframes reflet-laiton {
+  to { transform: translateX(110%); }
+}
+.carte.vient-entrer::before {
+  content: '';
+  position: absolute;
+  z-index: 3;
+  left: 84%;
+  top: 9%;
+  width: calc(var(--w, 190px) * 0.09);
+  height: calc(var(--w, 190px) * 0.09);
+  margin: calc(var(--w, 190px) * -0.045) 0 0 calc(var(--w, 190px) * -0.045);
+  border-radius: 50%;
+  background: var(--c);
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.35);
+  pointer-events: none;
+  animation: pastille 0.75s cubic-bezier(0.5, 0, 0.9, 0.6) forwards;
+}
+@keyframes pastille {
+  0% { transform: none; opacity: 1; }
+  100% { transform: translate(calc(var(--w, 190px) * 0.12), calc(var(--w, 190px) * 1.2)) rotate(220deg) scaleX(0.4); opacity: 0; }
+}
+.por .vedette .carte {
+  animation: glisse-zinc 0.42s cubic-bezier(0.2, 0.9, 0.3, 1.08);
+}
+@keyframes glisse-zinc {
+  from { transform: translateX(150px) rotate(4deg); }
+  to { transform: none; }
+}
+.eco .v-distrib .pied-vue .laiton::after,
+.eco .page.d .pied .laiton::after,
+.reduit .v-distrib .pied-vue .laiton::after,
+.reduit .page.d .pied .laiton::after,
+.eco .carte.vient-entrer::before,
+.reduit .carte.vient-entrer::before,
+.eco .por .vedette .carte,
+.reduit .vedette .carte {
+  animation: none;
+}
+.reduit .v-distrib .pied-vue .laiton::after,
+.reduit .page.d .pied .laiton::after,
+.eco .v-distrib .pied-vue .laiton::after,
+.eco .page.d .pied .laiton::after,
+.reduit .carte.vient-entrer::before,
+.eco .carte.vient-entrer::before {
+  content: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .laiton::after,
+  .carte.vient-entrer::before {
+    content: none !important;
+  }
+  .vedette .carte {
+    animation: none !important;
+  }
+}
+
+/* ===================== Focus sur le papier =====================
+   Le contour de focus, laiton clair, disparaissait sur l'ivoire (registre,
+   carton du salon privé, carnet, règles) : sur le papier, il passe à l'encre. */
+.registre :focus-visible,
+.carton :focus-visible,
+.carnet :focus-visible {
+  outline-color: #2a1e12;
+}
+
+/* ===================== Le seuil du salon privé =====================
+   Les petites capitales filiformes au-dessus de chaque bloc (un tic, et peu
+   lisibles) deviennent des libellés simples, d'encre. */
+.champ-nom span,
+.titre-porte {
+  font: 600 18px/1.2 var(--texte);
+  letter-spacing: 0.02em;
+  text-transform: none;
+  color: #4e3d2a;
+}
+.por .champ-nom span,
+.por .titre-porte {
+  font-size: 14px;
+}
