@@ -24,8 +24,10 @@ Règles complètes, telles que codées : [`docs/REGLES.md`](docs/REGLES.md).
   carte de la maison. Deux plateaux mis à l'échelle (1920 × 1080 et 390 × 844), trois
   éclairages (`?palier=eco|equi|splen`, ou dans le registre), mouvement réduit respecté
   (`?mouvement=reduit` pour l'imposer). La partie reprend après un rechargement,
-  jamais sur un écran qui montre un mot. Sons synthétisés derrière `src/lib/sons.ts`
-  (un nom par événement, `brancherFichier()` pour les vrais fichiers).
+  jamais sur un écran qui montre un mot. Vrais sons choisis par Tom (Kenney.nl et
+  contributeurs Freesound, tout en CC0 : `public/sons/LICENCES.md`), Opus avec repli AAC,
+  rien avant le premier geste, synthèse en repli si un fichier manque ; un nom par
+  événement dans `src/lib/sons.ts`. Ambiance de bar à allumer dans le registre.
 - Rien n'est publié (pas de dépôt distant).
 
 ## Lancer les contrôles
