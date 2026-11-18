@@ -112,9 +112,15 @@ export function Accueil({ membres, surEntrer, surEnLigne, enLigneBientot = false
             Frapper trois coups
           </button>
           {surEnLigne && (
-            <button type="button" className="filet porte-privee" onClick={surEnLigne}>
-              La petite porte du salon privé
-              <small>{enLigneBientot ? <span className="bientot-tag">Bientôt</span> : 'Chacun son téléphone, où qu’il soit'}</small>
+            <button type="button" className="cuivre porte-privee" onClick={surEnLigne} aria-label={`Le salon privé : chacun son téléphone${enLigneBientot ? ' (bientôt)' : ''}`}>
+              {/* Le téléphone chandelier de 1927 : on appelle le salon. */}
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M9 3h6l-1 3h-4z M12 6v11 M8 21h8l-1-4H9z M15 8c3 0 4 2 4 4" fill="none" stroke="currentColor" strokeWidth="1.6" />
+              </svg>
+              <span>
+                Le salon privé
+                <small>{enLigneBientot ? <span className="bientot-tag">Bientôt</span> : 'Chacun son téléphone'}</small>
+              </span>
             </button>
           )}
           <button type="button" className="cuivre" onClick={() => setRegles(true)}>

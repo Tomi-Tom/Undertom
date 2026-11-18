@@ -47,7 +47,7 @@ const phase = (j) => j.page.locator('.scene-racine').getAttribute('data-phase');
 /** `porte` : passer par la petite porte de l'accueil ; `code` : null pour créer, '' si déjà rempli (invitation). */
 async function entrerAuSalon(j, { porte, code }) {
   const { page } = j;
-  if (porte) await page.getByRole('button', { name: /petite porte du salon privé/ }).click();
+  if (porte) await page.getByRole('button', { name: /Le salon privé/ }).click();
   await page.getByPlaceholder('Ton nom').fill(j.nom);
   if (code === null) {
     await page.getByRole('button', { name: 'Réserver un salon' }).click();
@@ -171,6 +171,7 @@ async function main() {
   await entrerAuSalon(b, { porte: false, code: '' });
   for (const j of [c, d, ...(e ? [e] : [])]) {
     await j.page.goto(URL_CLIENT);
+    if (j === d) await capture(j, 'accueil-390');
     await entrerAuSalon(j, { porte: true, code });
   }
   await a.page.getByText(`${joueurs.length} membres`).waitFor();
