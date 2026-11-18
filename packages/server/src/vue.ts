@@ -11,11 +11,15 @@
  *    montrent le leur — et le joueur lui-même voit « ardoise » s'il l'est,
  *    puisqu'il le sait (une taupe, elle, se croit civile : « civil ») ;
  *  - le hasard (`rng`) et les paires déjà jouées sont retirés ;
- *  - en vote secret, aucun bulletin.
+ *  - en vote secret, aucun bulletin ;
+ *  - à l'aveugle (variante `devoilement: 'camp'`), un infiltré raccompagné
+ *    n'est écrit que « taupe » — c'est-à-dire « infiltré » — partout (rôles,
+ *    éliminations, journal), sauf l'Ardoise une fois sa dernière chance
+ *    ouverte, et sauf pour l'Ardoise elle-même, qui sait ce qu'elle est.
  * À la fin de manche, tout est dévoilé, sauf le hasard.
  */
 
-import { vueSecrete, type Partie, type Role } from '@undertom/engine';
+import { roleAnnonce, vueSecrete, type Partie, type Role } from '@undertom/engine';
 
 import type { MembreVue, VueSalon } from './protocole.js';
 import type { EtatSalon, Siege } from './salon.js';
@@ -35,13 +39,21 @@ export function partieMasquee(p: Partie, moi: string | null): Partie {
   m.categorie = q.reglages.categories[0] ?? m.categorie;
   m.difficulte = 1;
   const reveles = new Set(m.eliminations.map((e) => e.joueur));
+  /** Ce que la table sait d'un raccompagné ; à l'aveugle, « taupe » vaut « infiltré ». */
+  const connu = (id: string, role: Role): Role => {
+    if (id === moi && role === 'ardoise') return 'ardoise';
+    const annonce = roleAnnonce(p, id);
+    return annonce === 'infiltre' || annonce === null ? (role === 'civil' ? 'civil' : 'taupe') : annonce;
+  };
   const roles: Record<string, Role> = {};
   for (const [id, role] of Object.entries(m.roles)) {
-    if (reveles.has(id)) roles[id] = role;
+    if (reveles.has(id)) roles[id] = connu(id, role);
     else if (id === moi && role === 'ardoise') roles[id] = 'ardoise';
     else roles[id] = 'civil';
   }
   m.roles = roles;
+  for (const e of m.eliminations) e.role = roles[e.joueur] ?? 'civil';
+  for (const ev of m.journal) if (ev.type === 'elimination') ev.role = roles[ev.joueur] ?? 'civil';
   m.resultat = null;
   if (m.vote) {
     m.vote.bulletins = {};
@@ -101,7 +113,8 @@ export function vuePour(e: EtatSalon, siege: Siege, maintenant: number, absent: 
     const vivants = Object.entries(m.roles).filter(([id]) => !m.eliminations.some((x) => x.joueur === id));
     const infiltres = vivants.filter(([, r]) => r !== 'civil').length;
     const civils = vivants.filter(([, r]) => r === 'civil').length;
-    finApresElimination = elim?.role !== 'ardoise' && (infiltres === 0 || civils <= 1);
+    const chance = elim?.role === 'ardoise' && p.reglages.derniereChance;
+    finApresElimination = !chance && (infiltres === 0 || civils <= 1);
   } else if (p.phase === 'ardoise' && p.manche) {
     const m = p.manche;
     const vivants = Object.entries(m.roles).filter(([id]) => !m.eliminations.some((x) => x.joueur === id));

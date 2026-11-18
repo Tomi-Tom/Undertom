@@ -8,7 +8,7 @@
  * avant qu'il soit révélé, jamais le mot des civils à l'Ardoise.
  */
 
-import type { Composition, Difficulte, IdCategorie, ModeVote, Partie, VueSecrete } from '@undertom/engine';
+import type { Bareme, Composition, Devoilement, Difficulte, IdCategorie, ModeVote, Partie, VueSecrete } from '@undertom/engine';
 
 /** Le chemin du canal, sur le serveur local comme sur le Worker. */
 export const CHEMIN_CANAL = '/ws';
@@ -56,6 +56,11 @@ export interface ChangementReglages {
   modeVote?: ModeVote;
   minuteurParole?: number | null;
   toursAvantVote?: number;
+  bareme?: Bareme;
+  /** Les variantes de la maison (voir `definirVariantes` du moteur). */
+  devoilement?: Devoilement;
+  derniereChance?: boolean;
+  ardoiseEnPremier?: boolean;
 }
 
 export type MessageClient =
@@ -148,8 +153,9 @@ export interface VueSalon {
   membres: MembreVue[];
   /**
    * La partie telle que ce joueur a le droit de la voir : mots et rôles
-   * masqués (les rôles inconnus sont écrits « civil »), hasard retiré. À la
-   * fin de manche, tout est dévoilé.
+   * masqués (les rôles inconnus sont écrits « civil »), hasard retiré. À
+   * l'aveugle, un infiltré raccompagné est écrit « taupe » (lire avec
+   * `roleAnnonce`). À la fin de manche, tout est dévoilé.
    */
   partie: Partie;
   /** Mon mot (ou « tu es l'Ardoise »), seulement à moi, seulement pendant la manche. */

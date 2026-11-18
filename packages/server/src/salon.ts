@@ -34,6 +34,7 @@ import {
   commencerParole,
   continuer,
   definirCategories,
+  definirBareme,
   definirComposition,
   definirMinuteur,
   definirModeVote,
@@ -54,6 +55,7 @@ import {
   tourSuivant,
   toursRestants,
   definirToursAvantVote,
+  definirVariantes,
   type Partie,
   type ModeVote,
 } from '@undertom/engine';
@@ -506,7 +508,8 @@ export class Salon {
         if (p.phase !== 'elimination' && p.phase !== 'ardoise') return;
         const elim = p.manche?.eliminations[p.manche.eliminations.length - 1];
         // Le patron reprend la main ; l'Ardoise raccompagnée peut aussi ouvrir son culot.
-        const ardoiseQuiOuvre = p.phase === 'elimination' && elim?.role === 'ardoise' && elim.joueur === s.joueur;
+        const ardoiseQuiOuvre =
+          p.phase === 'elimination' && p.reglages.derniereChance && elim?.role === 'ardoise' && elim.joueur === s.joueur;
         if (!ardoiseQuiOuvre) this.exigerHote(s);
         if (p.phase === 'ardoise' && tentativeEnCours(p) === null) throw new Refus('pas-ton-tour', 'L’Ardoise n’a pas encore tenté sa chance.');
         this.etat.partie = continuer(p);
@@ -588,6 +591,21 @@ export class Salon {
     if (c.toursAvantVote !== undefined) {
       if (typeof c.toursAvantVote !== 'number') throw new Refus('message', 'Nombre de tours illisible.');
       p = definirToursAvantVote(p, c.toursAvantVote);
+    }
+    if (c.bareme !== undefined) {
+      const b = c.bareme as unknown;
+      if (!estObjet(b) || ![b.civil, b.taupe, b.ardoise].every((v) => typeof v === 'number')) {
+        throw new Refus('message', 'Barème illisible.');
+      }
+      p = definirBareme(p, { civil: b.civil as number, taupe: b.taupe as number, ardoise: b.ardoise as number });
+    }
+    if (c.devoilement !== undefined || c.derniereChance !== undefined || c.ardoiseEnPremier !== undefined) {
+      // Le moteur refuse ce qui n'a pas la bonne forme ; on ne lui passe que les trois clés.
+      p = definirVariantes(p, {
+        ...(c.devoilement !== undefined ? { devoilement: c.devoilement } : {}),
+        ...(c.derniereChance !== undefined ? { derniereChance: c.derniereChance } : {}),
+        ...(c.ardoiseEnPremier !== undefined ? { ardoiseEnPremier: c.ardoiseEnPremier } : {}),
+      });
     }
     this.etat.partie = p;
   }
