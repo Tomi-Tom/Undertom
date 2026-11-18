@@ -21,7 +21,10 @@ Règles complètes, telles que codées : [`docs/REGLES.md`](docs/REGLES.md).
 - **Client** (`packages/client`, React + Vite) : fait, direction « Le Mot de passe »
   (speakeasy 1927). La porte, le registre, le judas, le comptoir, la banquette et le
   seau à glace, le videur et la carte révoquée au poinçon, le culot de l'Ardoise, la
-  carte de la maison. Deux plateaux mis à l'échelle (1920 × 1080 et 390 × 844), trois
+  carte de la maison. À la porte, un bouton « Les règles » (lisibles en trente
+  secondes) ; le registre se referme (bouton ou Échap) et règle 1, 2 ou 3 tours de
+  parole avant le vote ; au comptoir, chacun peut noter le mot qu'il vient de dire, et
+  « Le carnet » montre à tout moment les mots de chacun, tour par tour. Deux plateaux mis à l'échelle (1920 × 1080 et 390 × 844), trois
   éclairages (`?palier=eco|equi|splen`, ou dans le registre), mouvement réduit respecté
   (`?mouvement=reduit` pour l'imposer). La partie reprend après un rechargement,
   jamais sur un écran qui montre un mot. Vrais sons choisis par Tom (Kenney.nl et

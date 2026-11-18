@@ -135,6 +135,22 @@ describe('plusieurs tours avant le vote', () => {
   });
 });
 
+describe('le vote secret', () => {
+  it('« ce n’est pas moi » rend le téléphone, et l’on revient au comptoir tant que le seau est vide', () => {
+    const p = ouvrirVote(auComptoir(1), 'secret');
+    ranger(p);
+    render(<App />);
+    fireEvent.click(bouton('C’est moi'));
+    fireEvent.click(bouton('Ce n’est pas moi'));
+    expect(bouton('C’est moi')).toBeInTheDocument();
+    fireEvent.click(bouton('C’est moi'));
+    echap();
+    expect(bouton('C’est moi')).toBeInTheDocument();
+    fireEvent.click(bouton('Retour au comptoir'));
+    expect(lirePartie().phase).toBe('parole');
+  });
+});
+
 describe('le carnet', () => {
   it('note le mot de chacun, refuse son propre mot, et le carnet le montre sans mot secret', () => {
     const p = auComptoir(2);
