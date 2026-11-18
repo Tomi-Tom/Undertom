@@ -1,0 +1,359 @@
+/* ===================== Undertom — passe de finition (nov.) =====================
+   Chaque règle ici corrige un défaut vu à la revue de design (rapport
+   « undertom-design ») : elle est chargée après styles.css pour l'emporter à
+   spécificité égale. Les plateaux restent .pay (1920 × 1080) et .por
+   (390 × 844) ; .reduit pour le mouvement réduit ; .eco / .equi / .splen. */
+
+/* ---------- États : le focus clavier se voit même sur le laiton ----------
+   Le laiton est découpé (clip-path) : un contour extérieur y serait rogné.
+   Le focus se grave donc à l'intérieur, en trait d'encre épais. */
+.laiton:focus-visible {
+  outline: none;
+  filter: brightness(1.1);
+}
+.laiton:focus-visible::before {
+  inset: 4px;
+  border: 3px solid #241808;
+}
+.cuivre:active,
+.plaquette:active {
+  transform: translateY(2px);
+  filter: brightness(0.9);
+}
+.cuivre:focus-visible,
+.plaquette:focus-visible {
+  outline-offset: 3px;
+}
+
+/* ===================== La porte : trois étages d'actions ===================== */
+/* Le catalogue dit encore « en chantier » et « un seul téléphone » : on dit vrai ici. */
+.dos-undertom .arcade-dos-statut--wip,
+.dos-undertom .arcade-dos-sous {
+  display: none;
+}
+.dos-undertom .arcade-dos-corps {
+  display: flex;
+  flex-direction: column;
+}
+.dos-undertom .arcade-dos-commandes {
+  display: contents;
+}
+.dos-undertom .arcade-dos-meta { order: 0; }
+.dos-undertom .sous-maison { order: 1; }
+.dos-undertom .arcade-dos-pitch { order: 2; }
+.dos-undertom .arcade-dos-specs { order: 3; }
+.dos-undertom .accroche { order: 4; }
+.dos-undertom .actions { order: 5; }
+.dos-undertom .ce-soir { order: 6; }
+.sous-maison {
+  margin: 14px 0 0;
+  font: italic 400 30px/1.2 var(--plume);
+  color: var(--ivoire);
+}
+.pay .dos-undertom .arcade-dos-corps {
+  top: 116px;
+}
+.pay .dos-undertom .accroche {
+  margin-top: 24px;
+}
+.pay .v-accueil .actions {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 14px;
+  width: 600px;
+}
+.laiton.frapper {
+  width: 100%;
+}
+.deux-lignes {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+.deux-lignes small {
+  font: italic 500 19px/1 var(--plume);
+  letter-spacing: 0;
+  color: #3d2a0b;
+  text-shadow: none;
+}
+.pay .laiton.frapper {
+  min-height: 100px;
+  font-size: 32px;
+}
+.pay .v-accueil .porte-privee {
+  width: 100%;
+  min-height: 80px;
+}
+/* Les plaquettes de la maison : les règles, et la place d'une seconde (réglages à venir). */
+.plaquettes {
+  display: flex;
+  gap: 12px;
+}
+.plaquette {
+  flex: 1 1 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 58px;
+  padding: 0 18px;
+  border: 1px solid rgba(201, 162, 74, 0.55);
+  background: rgba(12, 11, 10, 0.55);
+  font: 600 20px/1 var(--texte);
+  letter-spacing: 0.06em;
+  color: var(--laiton-clair);
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s;
+}
+.plaquette svg {
+  width: 22px;
+  height: 22px;
+  flex: none;
+}
+@media (hover: hover) {
+  .plaquette:hover {
+    border-color: var(--laiton);
+    background: rgba(201, 162, 74, 0.14);
+  }
+}
+.por .sous-maison {
+  font-size: 15px;
+  margin-top: 6px;
+}
+.por .dos-undertom .arcade-dos-corps {
+  top: 432px;
+}
+.por .v-accueil .actions {
+  margin-top: 14px;
+  gap: 8px;
+}
+.por .laiton.frapper {
+  min-height: 68px;
+  font-size: 20px;
+}
+.por .deux-lignes {
+  gap: 4px;
+}
+.por .deux-lignes small {
+  font-size: 13px;
+}
+.por .v-accueil .porte-privee {
+  min-height: 56px;
+}
+.por .plaquettes {
+  gap: 8px;
+  width: 100%;
+}
+.por .plaquette {
+  min-height: 46px;
+  font-size: 15px;
+  padding: 0 10px;
+  gap: 7px;
+}
+.por .plaquette svg {
+  width: 18px;
+  height: 18px;
+}
+
+/* ===================== Le videur, au téléphone =====================
+   Avant : la carte et le verdict dans les deux tiers du haut, la porte « LA RUE »
+   mordait le coin de la carte, et rien sous le pouce. Maintenant la porte est
+   l'encadrement derrière la carte (on la raccompagne par là), le verdict suit,
+   et l'action est posée en bas. */
+.por .porte-sortie {
+  left: 55px;
+  top: 92px;
+  width: 280px;
+  height: 430px;
+  box-shadow: inset 0 0 0 3px #3a2c1a, 0 0 0 10px #1e1813, 0 30px 60px rgba(0, 0, 0, 0.8);
+}
+.por .porte-sortie .plaque-sortie {
+  top: 14px;
+  font-size: 16px;
+  padding: 5px 10px 3px;
+  border: 1px solid rgba(201, 162, 74, 0.55);
+}
+.por .v-carte {
+  left: 85px;
+  top: 150px;
+}
+.por .rayons-elim {
+  top: 300px;
+}
+.por .legende-elim {
+  top: 30px;
+}
+.por .verdict {
+  top: 552px;
+  bottom: 20px;
+  display: flex;
+  flex-direction: column;
+}
+.por .verdict h2 {
+  font-size: 38px;
+}
+.por .verdict .actions {
+  margin-top: auto;
+}
+.por .verdict .laiton {
+  min-height: 64px;
+}
+
+/* ===================== Le seau à glace, au téléphone =====================
+   Avant : posé en haut à gauche, il mordait le titre. Il descend au pied de la
+   banquette, à droite, juste au-dessus du geste « glisser le jeton » : le jeton
+   tombe dedans depuis la carte choisie. */
+.por .seau-coin {
+  left: auto;
+  top: auto;
+  right: 10px;
+  bottom: 128px;
+  width: 58px;
+  height: 64px;
+}
+.por .v-vote .tablee.choix:has(~ .seau-coin) {
+  bottom: 200px;
+}
+.por .ont-vote {
+  padding: 0 76px;
+}
+@keyframes chute-por {
+  0% { transform: translateY(-150px) rotateX(0); opacity: 1; }
+  85% { transform: translateY(14px) rotateX(540deg); opacity: 1; }
+  100% { transform: translateY(22px) rotateX(600deg); opacity: 0; }
+}
+
+/* ===================== Fin de manche, au téléphone =====================
+   La carte de la maison descend sous la rangée du haut : « Le carnet » et la
+   plaque du salon ne mordent plus le fronton. */
+.por .v-fin .menu {
+  top: 62px;
+}
+/* La dernière action ne prend toute la largeur que si elle resterait seule sur sa ligne. */
+.por .carte-maison .arcade-fin-actions > :last-child {
+  grid-column: auto;
+}
+.por .carte-maison .arcade-fin-actions > .est-premiere ~ :last-child:nth-child(even),
+.por .carte-maison .arcade-fin-actions > :first-child:not(.est-premiere) ~ :last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+}
+.por .carte-maison .arcade-fin-actions {
+  align-self: stretch;
+}
+.por .carte-maison .arcade-fin-actions > * {
+  width: 100%;
+}
+/* Au PC, les actions de la carte de la maison étaient menues pour un écran de salon. */
+.pay .carte-maison .arcade-fin-action,
+.pay .carte-maison .arcade-fin-actions .arcade-lien {
+  min-height: 64px;
+  padding: 0 26px;
+  font-size: 19px;
+}
+.pay .carte-maison .arcade-fin-action.est-premiere {
+  padding: 0 48px;
+  font-size: 22px;
+}
+.pay .carte-maison .arcade-fin-libre {
+  justify-content: space-evenly;
+}
+.carte-maison .arcade-fin-chiffre {
+  color: #c9bb9a;
+}
+.mots-fin span {
+  color: #c9bb9a;
+}
+
+/* ===================== Le carnet du barman =====================
+   Au téléphone : posé au pouce (en bas), trois tours visibles au lieu de deux,
+   des lignes d'une seule hauteur à vingt (un mot long ne gonfle plus la ligne). */
+.por .carnet {
+  top: auto;
+  bottom: 10px;
+}
+.por .defile-carnet {
+  --col-min: 82;
+}
+.por .defile-carnet .col-qui {
+  width: 98px;
+  min-width: 98px;
+  max-width: 98px;
+}
+.por .defile-carnet td,
+.por .carnet.serre .defile-carnet td {
+  font-size: 14px;
+  padding-left: 5px;
+  padding-right: 5px;
+}
+.por .carnet.serre .defile-carnet td {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.por .carnet.serre .defile-carnet tbody th,
+.por .carnet.serre .defile-carnet td {
+  padding-top: 2px;
+  padding-bottom: 2px;
+  height: 30px;
+}
+.por .carnet.serre .defile-carnet .jeton {
+  width: 18px;
+  height: 18px;
+}
+.por .carnet.serre .defile-carnet .n {
+  font-size: 12px;
+}
+.por .carnet.serre .defile-carnet .nr {
+  gap: 1px;
+}
+.por .carnet.serre .defile-carnet .role {
+  font-size: 7.5px;
+}
+.defile-carnet thead th {
+  color: #5a4834;
+}
+
+/* ===================== Le comptoir =====================
+   Le compteur de tour passait sur les bouteilles (surtout en ligne) : il a sa
+   petite plaque. Le libellé « Pour le carnet » gagne en lisibilité. */
+.parle .tour {
+  display: inline-block;
+  padding: 6px 14px 4px;
+  background: rgba(10, 8, 7, 0.86);
+  box-shadow: 0 0 0 1px rgba(201, 162, 74, 0.35);
+}
+.por .parle .tour {
+  padding: 4px 9px 3px;
+  font: 600 12px/1 var(--texte);
+  letter-spacing: 0.12em;
+}
+.por .parle .indice label {
+  font: 600 12px/1.1 var(--texte);
+  letter-spacing: 0.04em;
+  color: #d9c69c;
+  max-width: 64px;
+  text-align: right;
+}
+.rangee .place .rang {
+  color: #b9ab90;
+}
+.pay .v-comptoir .parle.a-moi {
+  top: 262px;
+}
+
+/* ===================== Le culot, au téléphone =====================
+   Le verdict reste au milieu ; l'action descend au pouce. (Le champ, lui,
+   reste dans la moitié haute : le clavier virtuel prend le bas.) */
+.por .ard-result .laiton,
+.por .ard-result .attente-patron {
+  position: absolute;
+  left: 16px;
+  right: 16px;
+  bottom: 24px;
+  width: auto;
+  min-height: 64px;
+}
+.por .ard-result .attente-patron {
+  min-height: 0;
+}
