@@ -8,10 +8,11 @@
  * sauvegardés, on revient à la liste des cartes.
  */
 
-import { useCallback, useEffect, useMemo, useState, type CSSProperties, type ReactNode } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 
 import {
   ErreurUndertom,
+  annulerVote,
   commencerParole,
   continuer,
   departagerAuSort,
@@ -20,14 +21,17 @@ import {
   lancerManche,
   mancheSuivante,
   marquerVu,
+  noterIndice,
   nouvellePartie,
   ordreDeParole,
   ouvrirVote,
   revenirAuxReglages,
   tenterMot,
+  tourSuivant,
   type Partie,
 } from '@undertom/engine';
 
+import { BoutonCarnet, Carnet } from './composants/Carnet.js';
 import { Atmosphere } from './composants/Decor.js';
 import { DefinitionsSvg } from './composants/Insignes.js';
 import { Accueil } from './ecrans/Accueil.js';
@@ -77,6 +81,9 @@ function depart(): Depart {
 export function App() {
   const [init] = useState(depart);
   const [partie, setPartie] = useState<Partie>(init.partie);
+  /** La partie la plus récente, même entre deux rendus : noter un mot puis passer au vote dans le même geste. */
+  const derniere = useRef(partie);
+  derniere.current = partie;
   const [parole, setParole] = useState<EtatParole | null>(init.parole);
   const [ecran, setEcran] = useState<'accueil' | 'jeu'>(init.ecran);
   /** Vrai tant qu'on montre l'état repris d'une sauvegarde (pas d'animation rejouée). */
@@ -84,6 +91,9 @@ export function App() {
   const [revoir, setRevoir] = useState(false);
   const [scrutin, setScrutin] = useState<Scrutin | null>(null);
   const [erreur, setErreur] = useState<string | null>(null);
+  const [carnetOuvert, setCarnetOuvert] = useState(false);
+  /** L'élimination dont le verdict est affiché : avant, le carnet ne doit pas vendre la mèche. */
+  const [verdictVu, setVerdictVu] = useState<string | null>(null);
   const [palier, setPalier] = useState<Palier>(palierInitial);
   const reduit = useMouvementReduit();
   const dims = useDimensions();
@@ -105,7 +115,8 @@ export function App() {
   const faire = useCallback(
     (f: (p: Partie) => Partie): Partie | null => {
       try {
-        const q = f(partie);
+        const q = f(derniere.current);
+        derniere.current = q;
         setPartie(q);
         setRepris(false);
         setErreur(null);
@@ -115,7 +126,7 @@ export function App() {
         return null;
       }
     },
-    [partie],
+    [],
   );
 
   /** Pour le registre : la transition, ou le message d'erreur à afficher sur la page. */
@@ -130,6 +141,7 @@ export function App() {
   };
 
   const m = partie.manche;
+  const cleElimination = `${m?.numero}-${m?.eliminations.length}`;
   // La position dans le tour de parole : remise à zéro à chaque nouveau tour.
   const pos = m && parole && parole.manche === m.numero && parole.tour === m.tour ? parole.pos : 0;
   const allerAuRegistre = () => {
@@ -187,6 +199,7 @@ export function App() {
         surRevoir={() => undefined}
         surRaccompagner={() => setScrutin(null)}
         surRevote={() => setScrutin(null)}
+        surComptoir={() => undefined}
       />
     );
   } else {
@@ -205,6 +218,7 @@ export function App() {
               setParole(null);
               faire(lancerManche);
             }}
+            surFermer={() => setEcran('accueil')}
           />
         );
         break;
@@ -220,6 +234,7 @@ export function App() {
               if (q?.manche) setParole({ manche: q.manche.numero, tour: q.manche.tour, pos: 0 });
             }}
             surRetour={() => undefined}
+            surRegistre={allerAuRegistre}
           />
         );
         break;
@@ -229,6 +244,12 @@ export function App() {
             partie={partie}
             pos={pos}
             surSuivant={() => setParole({ manche: m.numero, tour: m.tour, pos: Math.min(pos + 1, ordreDeParole(partie).length - 1) })}
+            surPrecedent={() => setParole({ manche: m.numero, tour: m.tour, pos: Math.max(0, pos - 1) })}
+            surTourSuivant={() => {
+              const q = faire(tourSuivant);
+              if (q?.manche) setParole({ manche: q.manche.numero, tour: q.manche.tour, pos: 0 });
+            }}
+            surIndice={(id, mot) => faire((p) => noterIndice(p, id, mot)) !== null}
             surVote={() => faire((p) => ouvrirVote(p))}
             surRevoir={() => setRevoir(true)}
             surRegistre={allerAuRegistre}
@@ -247,6 +268,7 @@ export function App() {
             surRevoir={() => setRevoir(true)}
             surRaccompagner={() => setScrutin(null)}
             surRevote={() => setScrutin(null)}
+            surComptoir={() => faire(annulerVote)}
           />
         );
         break;
@@ -256,6 +278,7 @@ export function App() {
             key={`${m?.numero}-${m?.eliminations.length}`}
             partie={partie}
             instant={repris}
+            surVerdict={() => setVerdictVu(cleElimination)}
             surContinuer={() => {
               const q = faire(continuer);
               if (q?.phase === 'parole' && q.manche) setParole({ manche: q.manche.numero, tour: q.manche.tour, pos: 0 });
@@ -294,6 +317,14 @@ export function App() {
     }
   }
 
+  // Le carnet : consultable à tout moment de la manche, jamais au judas.
+  const avecCarnet =
+    ecran === 'jeu' &&
+    !revoir &&
+    m !== null &&
+    ['parole', 'vote', 'elimination', 'ardoise', 'fin'].includes(partie.phase) &&
+    (partie.phase !== 'elimination' || verdictVu === cleElimination);
+
   const scene: Scene = useMemo(() => ({ ...dims, palier, reduit }), [dims, palier, reduit]);
   const decalX = (window.innerWidth - dims.W * dims.k) / 2;
   const decalY = (window.innerHeight - dims.H * dims.k) / 2;
@@ -306,6 +337,8 @@ export function App() {
         <div id="stage">
           <div id="scene" style={{ transform: transformation, '--t0': transformation } as CSSProperties}>
             {contenu}
+            {avecCarnet && <BoutonCarnet surOuvrir={() => setCarnetOuvert(true)} />}
+            {avecCarnet && carnetOuvert && <Carnet partie={partie} surFermer={() => setCarnetOuvert(false)} />}
             <Atmosphere />
             {erreur && (
               <div className="bandeau-erreur" role="alert" onClick={() => setErreur(null)}>

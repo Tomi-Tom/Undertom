@@ -9,10 +9,12 @@
  */
 
 import { BoutonSon } from '@tombp/arcade';
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type FormEvent } from 'react';
 
-import { ordreDeParole, survivants, type Partie } from '@undertom/engine';
+import { INDICE_LONGUEUR_MAX, indiceDuTour, ordreDeParole, survivants, toursRestants, type Partie } from '@undertom/engine';
 
+import { useEchap } from '../composants/Dialogue.js';
+import { QuitterManche } from '../composants/Quitter.js';
 import { ArriereBar } from '../composants/Decor.js';
 import { Carte, Jeton } from '../composants/Insignes.js';
 import { useScene } from '../lib/scene.js';
@@ -22,7 +24,13 @@ export interface ParoleProps {
   partie: Partie;
   pos: number;
   surSuivant: () => void;
+  /** Revenir à l'orateur d'avant (un « suivant » touché trop vite). */
+  surPrecedent: () => void;
+  /** Le tour est fini et les réglages en prévoient un autre avant le vote. */
+  surTourSuivant: () => void;
   surVote: () => void;
+  /** Note au carnet le mot que ce joueur vient de dire ; rend vrai si c'est noté. */
+  surIndice: (joueur: string, mot: string) => boolean;
   surRevoir: () => void;
   surRegistre: () => void;
 }
@@ -87,12 +95,22 @@ export function Lampe({ gauche }: { gauche: number | null }) {
   );
 }
 
-export function Parole({ partie, pos, surSuivant, surVote, surRevoir, surRegistre }: ParoleProps) {
+/** Un appareil tactile : on n'ouvre pas le clavier virtuel de soi-même. */
+function tactile(): boolean {
+  try {
+    return window.matchMedia('(pointer: coarse)').matches;
+  } catch {
+    return false;
+  }
+}
+
+export function Parole({ partie, pos, surSuivant, surPrecedent, surTourSuivant, surVote, surIndice, surRevoir, surRegistre }: ParoleProps) {
   const { mode, W } = useScene();
   const pay = mode === 'pay';
   const rangee = useRef<HTMLDivElement>(null);
   const [lampe, setLampe] = useState<number | null>(null);
-  const [quitter, setQuitter] = useState(false);
+  const [brouillon, setBrouillon] = useState('');
+  const champ = useRef<HTMLInputElement>(null);
   const m = partie.manche;
   const ordre = ordreDeParole(partie);
   const vivants = new Set(survivants(partie));
@@ -104,6 +122,28 @@ export function Parole({ partie, pos, surSuivant, surVote, surRevoir, surRegistr
   const nomDe = (id: string) => partie.joueurs.find((j) => j.id === id)?.nom ?? '';
   const dernier = i >= n - 1;
   const total = n + sortis.length;
+  const restants = toursRestants(partie);
+  const tav = partie.reglages.toursAvantVote;
+  const note = indiceDuTour(partie, actuel) ?? '';
+
+  // Chaque orateur trouve le champ avec ce qu'il a déjà noté (rien, d'ordinaire).
+  useEffect(() => {
+    setBrouillon(note);
+    if (!tactile()) champ.current?.focus({ preventScroll: true });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [actuel, m?.tour, m?.numero]);
+
+  /** Note le mot (s'il a changé), puis passe à la suite. */
+  const puis = (suite: () => void) => {
+    if (brouillon.trim() !== note && !surIndice(actuel, brouillon)) return;
+    suite();
+  };
+  const principal = !dernier ? surSuivant : restants > 0 ? surTourSuivant : surVote;
+  const valider = (e: FormEvent) => {
+    e.preventDefault();
+    puis(principal);
+  };
+  useEchap(i > 0 ? surPrecedent : null);
 
   // Taille des cartes sur le zinc.
   const w = pay ? Math.min(176, Math.floor(1760 / total) - 18) : total <= 6 ? 54 : total <= 12 ? 50 : 0;
@@ -137,7 +177,7 @@ export function Parole({ partie, pos, surSuivant, surVote, surRevoir, surRegistr
       )}
       <div className="parle">
         <div className="tour">
-          TOUR {m.tour} · {i + 1} SUR {n}
+          {tav > 1 ? `TOUR ${m.tourEntreVotes} SUR ${tav}` : `TOUR ${m.tour}`} · {i + 1} SUR {n}
         </div>
         <h2 aria-live="polite">{nomDe(actuel)}</h2>
         <p>
@@ -145,6 +185,25 @@ export function Parole({ partie, pos, surSuivant, surVote, surRevoir, surRegistr
             ? 'Commence. Un seul mot, ou une courte expression, en rapport avec le tien.'
             : 'Un seul mot, ou une courte expression. À voix basse, comme au comptoir.'}
         </p>
+        <form className="indice" onSubmit={valider} autoComplete="off">
+          <label htmlFor="champ-indice">Pour le carnet</label>
+          <input
+            id="champ-indice"
+            ref={champ}
+            value={brouillon}
+            onChange={(e) => setBrouillon(e.target.value)}
+            maxLength={INDICE_LONGUEUR_MAX}
+            placeholder="le mot dit, si la table veut"
+            enterKeyHint={dernier ? 'done' : 'next'}
+            autoCapitalize="none"
+            autoCorrect="off"
+            spellCheck={false}
+            aria-describedby="aide-indice"
+          />
+          <span id="aide-indice" className="sr">
+            Facultatif. Le mot que {nomDe(actuel)} vient de dire, jamais son mot de passe. Entrée pour passer à la suite.
+          </span>
+        </form>
       </div>
       {partie.reglages.minuteurParole !== null && (
         <Minuteur duree={partie.reglages.minuteurParole} cle={`${m.numero}-${m.tour}-${i}`} />
@@ -153,12 +212,21 @@ export function Parole({ partie, pos, surSuivant, surVote, surRevoir, surRegistr
         <button type="button" className="filet" onClick={surRevoir}>
           Revoir mon mot
         </button>
-        <button type="button" className="laiton grand" onClick={dernier ? surVote : surSuivant}>
-          {dernier ? 'Passer au vote' : `Suivant : ${nomDe(ordre[i + 1] ?? '')}`}
+        {i > 0 && (
+          <button type="button" className="filet" onClick={surPrecedent} aria-label={`Revenir à ${nomDe(ordre[i - 1] ?? '')}`}>
+            Précédent
+          </button>
+        )}
+        <button type="button" className="laiton grand" onClick={() => puis(principal)}>
+          {!dernier
+            ? `Suivant : ${nomDe(ordre[i + 1] ?? '')}`
+            : restants > 0
+              ? `Tour suivant (${m.tourEntreVotes + 1} sur ${tav})`
+              : 'Passer au vote'}
         </button>
-        {!dernier && (
-          <button type="button" className="filet" onClick={surVote}>
-            Passer au vote
+        {(!dernier || restants > 0) && (
+          <button type="button" className="filet" onClick={() => puis(surVote)}>
+            {restants > 0 ? 'Voter tout de suite' : 'Passer au vote'}
           </button>
         )}
       </div>
@@ -174,27 +242,10 @@ export function Parole({ partie, pos, surSuivant, surVote, surRevoir, surRegistr
           );
         })}
       </div>
-      <div className="coin">
-        <button type="button" className="filet petit" onClick={() => setQuitter(true)}>
-          Le registre
-        </button>
-      </div>
+      <QuitterManche surRegistre={surRegistre} rester="Rester au comptoir" />
       <div className="coin-son">
         <BoutonSon />
       </div>
-      {quitter && (
-        <div className="confirmation" role="dialog" aria-modal="true" aria-label="Quitter la manche">
-          <p>Retourner au registre ? La manche s’arrête là et personne ne marque.</p>
-          <div className="actions">
-            <button type="button" className="laiton" onClick={surRegistre}>
-              Retourner au registre
-            </button>
-            <button type="button" className="filet" onClick={() => setQuitter(false)} autoFocus>
-              Rester au comptoir
-            </button>
-          </div>
-        </div>
-      )}
     </section>
   );
 }

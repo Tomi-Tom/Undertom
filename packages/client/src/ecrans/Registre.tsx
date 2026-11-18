@@ -19,6 +19,9 @@ import {
   definirComposition,
   definirMinuteur,
   definirModeVote,
+  definirToursAvantVote,
+  TOURS_AVANT_VOTE_MAX,
+  TOURS_AVANT_VOTE_MIN,
   problemeComposition,
   remettreScoresAZero,
   retirerJoueur,
@@ -27,6 +30,7 @@ import {
   type Partie,
 } from '@undertom/engine';
 
+import { useEchap } from '../composants/Dialogue.js';
 import { Jeton } from '../composants/Insignes.js';
 import { useReglageAmbiance } from '../lib/ambiance.js';
 import { ARCADE_ID } from '../lib/identite.js';
@@ -52,19 +56,26 @@ export interface RegistreProps {
   surDistribuer: () => void;
   palier: Palier;
   surPalier: (p: Palier) => void;
+  /** Refermer le registre et revenir à la porte. */
+  surFermer: () => void;
 }
 
 function pluriel(n: number, mot: string): string {
   return `${n} ${mot}${n > 1 ? 's' : ''}`;
 }
 
-export function Registre({ partie, agir, surDistribuer, palier, surPalier }: RegistreProps) {
+const TOURS = Array.from({ length: TOURS_AVANT_VOTE_MAX - TOURS_AVANT_VOTE_MIN + 1 }, (_, k) => TOURS_AVANT_VOTE_MIN + k);
+const CHIFFRES = ['', 'I', 'II', 'III', 'IV', 'V'];
+
+export function Registre({ partie, agir, surDistribuer, palier, surPalier, surFermer }: RegistreProps) {
   const { mode } = useScene();
   const portrait = mode === 'por';
   const [page, setPage] = useState<'membres' | 'soiree'>('membres');
   const [nouveau, setNouveau] = useState('');
   const [erreur, setErreur] = useState<string | null>(null);
   const champ = useRef<HTMLInputElement>(null);
+  // Échap : au téléphone, la page de la soirée revient d'abord aux membres ; sinon on referme.
+  useEchap(portrait && page === 'soiree' ? () => setPage('membres') : surFermer);
 
   const r = partie.reglages;
   const n = partie.joueurs.length;
@@ -254,6 +265,22 @@ export function Registre({ partie, agir, surDistribuer, palier, surPalier }: Reg
           Ambiance du bar
         </button>
       </div>
+      <div className="tours-vote" role="group" aria-label="Tours de parole avant le vote">
+        <span>Tours avant le vote</span>
+        <div className="crans">
+          {TOURS.map((t) => (
+            <button
+              key={t}
+              type="button"
+              aria-pressed={r.toursAvantVote === t}
+              aria-label={`${t} tour${t > 1 ? 's' : ''}`}
+              onClick={() => setErreur(agir((p) => definirToursAvantVote(p, t)))}
+            >
+              <b>{CHIFFRES[t]}</b>
+            </button>
+          ))}
+        </div>
+      </div>
       <div className="eclairage" role="group" aria-label="Éclairage de la salle">
         <span>Éclairage</span>
         {PALIERS.map((x) => (
@@ -280,7 +307,12 @@ export function Registre({ partie, agir, surDistribuer, palier, surPalier }: Reg
       <div className="capiton" />
       <div className="barre-cadre">
         <LienArcade id={ARCADE_ID} />
-        <BoutonSon />
+        <div className="droite-cadre">
+          <button type="button" className="fermer-registre" onClick={surFermer} aria-label="Fermer le registre et revenir à la porte">
+            <span aria-hidden="true">×</span> Fermer le registre
+          </button>
+          <BoutonSon />
+        </div>
       </div>
       <div className="registre">
         {portrait ? (page === 'membres' ? membres : soiree) : (

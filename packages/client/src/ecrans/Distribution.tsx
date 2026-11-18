@@ -13,7 +13,9 @@ import { useState } from 'react';
 
 import { restentAVoir, survivants, vueSecrete, type Partie } from '@undertom/engine';
 
+import { useEchap } from '../composants/Dialogue.js';
 import { Guichet } from '../composants/Guichet.js';
+import { QuitterManche } from '../composants/Quitter.js';
 import { Carte } from '../composants/Insignes.js';
 import { Marqueterie } from '../composants/Decor.js';
 import { useScene, type Mode } from '../lib/scene.js';
@@ -30,13 +32,18 @@ export interface DistributionProps {
   surVu: (id: string) => void;
   surCommencer: () => void;
   surRetour: () => void;
+  /** Abandonner la distribution pour revenir au registre (hors « revoir mon mot »). */
+  surRegistre?: () => void;
 }
 
-export function Distribution({ partie, revoir, surVu, surCommencer, surRetour }: DistributionProps) {
+export function Distribution({ partie, revoir, surVu, surCommencer, surRetour, surRegistre }: DistributionProps) {
   const { mode } = useScene();
   const [qui, setQui] = useState<string | null>(null);
   const [etape, setEtape] = useState<'qui' | 'secret'>('qui');
   const [dernier, setDernier] = useState<string | null>(null);
+  // Échap : « ce n'est pas moi » à la question, retour depuis « revoir mon mot ».
+  // Jamais pendant la lecture du mot : le judas se referme au relâcher.
+  useEchap(qui !== null && etape === 'qui' ? () => setQui(null) : qui === null && revoir ? surRetour : null);
   const m = partie.manche;
   if (!m) return null;
 
@@ -97,6 +104,7 @@ export function Distribution({ partie, revoir, surVu, surCommencer, surRetour }:
   return (
     <section className="vue v-distrib" aria-label="Distribution des mots de passe">
       <div className="lambris" />
+      {!revoir && surRegistre && <QuitterManche surRegistre={surRegistre} rester="Rester à la porte" />}
       <div className="coin-son">
         <BoutonSon />
       </div>

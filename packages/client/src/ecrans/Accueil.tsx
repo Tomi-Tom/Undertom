@@ -17,6 +17,7 @@ import { Judas, Marqueterie, RayonsImposte } from '../composants/Decor.js';
 import { ARCADE_ID } from '../lib/identite.js';
 import { attendre } from '../lib/scene.js';
 import { jouer } from '../lib/sons.js';
+import { Dialogue } from '../composants/Dialogue.js';
 
 export interface AccueilProps {
   membres: readonly string[];
@@ -106,8 +107,11 @@ export function Accueil({ membres, surEntrer }: AccueilProps) {
           <button type="button" className="laiton grand" onClick={() => void frapper()}>
             Frapper trois coups
           </button>
-          <button type="button" className="filet" onClick={() => setRegles(true)}>
-            Les règles de la maison
+          <button type="button" className="cuivre" onClick={() => setRegles(true)}>
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M5 3h11l3 3v15H5z M8 9h8 M8 13h8 M8 17h5" fill="none" stroke="currentColor" strokeWidth="1.6" />
+            </svg>
+            Les règles
           </button>
         </div>
         {membres.length > 0 && (
@@ -130,46 +134,52 @@ export function Accueil({ membres, surEntrer }: AccueilProps) {
   );
 }
 
+/** Les règles, lisibles en trente secondes : qui est qui, le déroulé, qui gagne, les points. */
 export function Regles({ surFermer }: { surFermer: () => void }) {
-  const bouton = useRef<HTMLButtonElement>(null);
-  useEffect(() => {
-    bouton.current?.focus({ preventScroll: true });
-    const surTouche = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') surFermer();
-    };
-    document.addEventListener('keydown', surTouche);
-    return () => document.removeEventListener('keydown', surTouche);
-  }, [surFermer]);
   return (
-    <div className="regles" role="dialog" aria-modal="true" aria-label="Les règles de la maison">
-      <h2>Les règles de la maison</h2>
-      <ol>
+    <Dialogue
+      titre="Les règles de la maison"
+      entete={<h2>Les règles de la maison</h2>}
+      className="regles"
+      surFermer={surFermer}
+    >
+      <ul className="roles-regles" aria-label="Qui est qui">
         <li>
-          Chacun vient à la porte à son tour et lit son <b>mot de passe</b> au judas. Les <b>civils</b> ont tous le même.
+          <b>Les civils</b>
+          <span>ont tous le même mot de passe. Ils sont les plus nombreux.</span>
         </li>
         <li>
-          La <b>taupe</b> a un mot presque pareil, et ne sait pas qu’elle est la taupe.
+          <b>La taupe</b>
+          <span>a un mot presque pareil, et ne sait pas qu’elle est la taupe.</span>
         </li>
         <li>
-          L’<b>Ardoise</b> n’a aucun mot. Elle le sait : elle écoute et elle bluffe.
+          <b>L’Ardoise</b>
+          <span>n’a aucun mot, et le sait. Elle écoute, et elle bluffe.</span>
+        </li>
+      </ul>
+      <ol className="deroule">
+        <li>Chacun lit son mot au judas, en secret.</li>
+        <li>
+          Au comptoir, chacun dit <b>un seul mot</b> en rapport avec le sien, sans jamais dire le sien. Un, deux ou trois tours, selon le registre.
         </li>
         <li>
-          Tour du comptoir : chacun dit <b>un seul mot</b> en rapport avec le sien.
+          La table vote : le videur raccompagne celui qui <b>n’a rien à faire ici</b>, et son rôle est dévoilé.
         </li>
-        <li>
-          On débat, puis on désigne qui <b>n’a rien à faire ici</b>. Le videur le raccompagne et sa carte est révoquée.
-        </li>
-        <li>
-          Une Ardoise raccompagnée a une chance : si elle devine le mot des civils, <b>elle gagne seule</b>.
-        </li>
-        <li>
-          Les civils gagnent quand il n’y a plus d’intrus. Les intrus gagnent s’il ne reste qu’<b>un seul civil</b>.
-        </li>
+        <li>On recommence jusqu’à la victoire.</li>
       </ol>
-      <p className="bareme">Civils gagnants : +2 chacun · Taupe : +10 · Ardoise : +6.</p>
-      <button ref={bouton} type="button" className="laiton fermer" onClick={surFermer}>
+      <div className="gagner">
+        <p>
+          <b>Les civils gagnent</b> quand il ne reste plus d’intrus. <b>Les intrus gagnent</b> s’il ne reste qu’un civil.
+          Une <b>Ardoise raccompagnée</b> qui devine le mot des civils gagne seule.
+        </p>
+      </div>
+      <p className="bareme">Civils gagnants : +2 chacun · Taupe : +10 · Ardoise : +6</p>
+      <button type="button" className="laiton fermer" onClick={surFermer} data-focus-initial>
         Compris
       </button>
-    </div>
+      <button type="button" className="fermer-x" aria-label="Fermer les règles" onClick={surFermer}>
+        ×
+      </button>
+    </Dialogue>
   );
 }

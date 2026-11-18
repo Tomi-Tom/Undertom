@@ -18,6 +18,7 @@ import { useEffect, useRef, useState } from 'react';
 import { choixPossibles, survivants, votantsRestants, type Partie } from '@undertom/engine';
 
 import { SeauAGlace } from '../composants/Decor.js';
+import { useEchap } from '../composants/Dialogue.js';
 import { Carte } from '../composants/Insignes.js';
 import { attendre, useScene } from '../lib/scene.js';
 import { jouer } from '../lib/sons.js';
@@ -42,11 +43,13 @@ export interface VoteProps {
   surSort: (ids: string[]) => void;
   surBulletin: (votant: string, cible: string) => void;
   surRevoir: () => void;
+  /** Refermer le vote et retourner au comptoir (tant que personne n'a voté). */
+  surComptoir: () => void;
   surRaccompagner: () => void;
   surRevote: () => void;
 }
 
-export function Vote({ partie, scrutin, surDesigner, surSort, surBulletin, surRevoir, surRaccompagner, surRevote }: VoteProps) {
+export function Vote({ partie, scrutin, surDesigner, surSort, surBulletin, surRevoir, surRaccompagner, surRevote, surComptoir }: VoteProps) {
   const { mode } = useScene();
   const portrait = mode === 'por';
   const [vise, setVise] = useState<string | null>(null);
@@ -69,6 +72,20 @@ export function Vote({ partie, scrutin, surDesigner, surSort, surBulletin, surRe
   const w = tailleCartes(survivants(partie).length, mode);
   const secret = scrutin ? !scrutin.mainLevee : v?.mode === 'secret';
   const jetonsDansLeSeau = v ? Object.keys(v.bulletins).length : 0;
+  // Échap : on défait le dernier geste (carte visée, hésitation, « c'est moi »), sinon retour au comptoir.
+  useEchap(
+    scrutin || envoi || !v
+      ? null
+      : vise
+        ? () => setVise(null)
+        : hesite
+          ? () => setHesite(null)
+          : secret && etape === 'choix'
+            ? () => setEtape('passe')
+            : v.tourDeVote === 1 && jetonsDansLeSeau === 0
+              ? surComptoir
+              : null,
+  );
 
   if (scrutin) {
     return (
@@ -90,6 +107,8 @@ export function Vote({ partie, scrutin, surDesigner, surSort, surBulletin, surRe
 
   const votant = secret ? (votantsRestants(partie)[0] ?? null) : null;
   const revote = v.tourDeVote === 2;
+  // Retour au comptoir : tant que personne n'a rien décidé (le moteur le vérifie aussi).
+  const retourPossible = !revote && jetonsDansLeSeau === 0;
 
   // ---------------------------------------------------------------- Secret : « c'est toi ? »
   if (secret && votant && etape === 'passe') {
@@ -124,6 +143,11 @@ export function Vote({ partie, scrutin, surDesigner, surSort, surBulletin, surRe
           >
             C’est moi
           </button>
+          {retourPossible && (
+            <button type="button" className="filet" onClick={surComptoir}>
+              Retour au comptoir
+            </button>
+          )}
         </div>
       </section>
     );
@@ -217,8 +241,20 @@ export function Vote({ partie, scrutin, surDesigner, surSort, surBulletin, surRe
           </button>
         </div>
       )}
+      {secret && votant && !vise && (
+        <div className="pied-vue">
+          <button type="button" className="filet" onClick={() => setEtape('passe')}>
+            Ce n’est pas moi
+          </button>
+        </div>
+      )}
       {!secret && !vise && !hesite && (
         <div className="pied-vue">
+          {retourPossible && (
+            <button type="button" className="filet" onClick={surComptoir}>
+              Retour au comptoir
+            </button>
+          )}
           <button type="button" className="filet" onClick={surRevoir}>
             Revoir mon mot
           </button>

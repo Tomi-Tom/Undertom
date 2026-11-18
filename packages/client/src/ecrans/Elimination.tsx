@@ -32,6 +32,8 @@ export interface EliminationProps {
   /** Reprise après rechargement : tout est montré d'un coup, sans bruit. */
   instant: boolean;
   surContinuer: () => void;
+  /** Le verdict est affiché (le carnet peut alors montrer le rôle sans rien gâcher). */
+  surVerdict?: () => void;
 }
 
 const TEXTES: Record<Role, { titre: string; dit: (nom: string) => string }> = {
@@ -40,7 +42,7 @@ const TEXTES: Record<Role, { titre: string; dit: (nom: string) => string }> = {
   ardoise: { titre: 'L’Ardoise !', dit: (n) => `${n} n’avait aucun mot. Il lui reste une chance : deviner celui des civils.` },
 };
 
-export function Elimination({ partie, instant, surContinuer }: EliminationProps) {
+export function Elimination({ partie, instant, surContinuer, surVerdict }: EliminationProps) {
   const { mode, palier, reduit, W, H } = useScene();
   const portrait = mode === 'por';
   const elim = derniereElimination(partie);
@@ -51,6 +53,10 @@ export function Elimination({ partie, instant, surContinuer }: EliminationProps)
   const carte = useRef<HTMLDivElement>(null);
   const bouton = useRef<HTMLButtonElement>(null);
   const role = elim?.role ?? 'civil';
+  useEffect(() => {
+    if (etape === 'verdict') surVerdict?.();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [etape]);
   const course = reduit || palier === 'eco' ? 0 : role === 'taupe' ? 900 : 520;
 
   useEffect(() => {
