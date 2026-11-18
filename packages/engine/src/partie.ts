@@ -1,0 +1,743 @@
+/**
+ * Le moteur de Taupetom : une suite de transitions pures.
+ *
+ * Chaque fonction prend une `Partie` et rend une **nouvelle** partie (l'ancienne
+ * n'est jamais modifiée), ou lève une `ErreurTaupetom` si l'action n'a pas de
+ * sens à cette étape. Le hasard vient de `Partie.rng` : même graine, mêmes
+ * actions, même partie.
+ *
+ * Cycle d'une manche :
+ *   reglages → lancerManche → distribution → (marquerVu ×n) → commencerParole
+ *   → parole → ouvrirVote → vote → (designer | departagerAuSort | deposerBulletin ×n)
+ *   → elimination → continuer → [ardoise → tenterMot → continuer] → parole… ou fin
+ *   fin → mancheSuivante → distribution…   (ou revenirAuxReglages)
+ */
+
+import {
+  compositionSuggeree,
+  JOUEURS_MAX,
+  JOUEURS_MIN,
+  problemeComposition,
+  verifierComposition,
+  type Composition,
+} from './composition.js';
+import { ErreurTaupetom } from './erreurs.js';
+import {
+  CATEGORIES,
+  estIdCategorie,
+  pairesDisponibles,
+  type Difficulte,
+  type IdCategorie,
+} from './mots.js';
+import { cleNom, memeMot, nettoyerNom, NOM_LONGUEUR_MAX } from './normalisation.js';
+import { Hasard } from './rng.js';
+import type {
+  Bareme,
+  Camp,
+  Elimination,
+  Evenement,
+  Joueur,
+  Manche,
+  ModeElimination,
+  ModeVote,
+  Partie,
+  Phase,
+  Role,
+  Vote,
+  VueSecrete,
+} from './types.js';
+
+/** Points d'un civil quand les civils gagnent. */
+export const POINTS_CIVIL = 2;
+/** Points d'une taupe quand les infiltrés gagnent. */
+export const POINTS_TAUPE = 10;
+/** Points d'une Ardoise gagnante (avec les infiltrés, ou seule en trouvant le mot). */
+export const POINTS_ARDOISE = 6;
+
+export const BAREME_PAR_DEFAUT: Readonly<Bareme> = {
+  civil: POINTS_CIVIL,
+  taupe: POINTS_TAUPE,
+  ardoise: POINTS_ARDOISE,
+};
+
+// ---------------------------------------------------------------------------
+// Outils internes
+
+function cloner<T>(valeur: T): T {
+  return JSON.parse(JSON.stringify(valeur)) as T;
+}
+
+function exigerPhase(p: Partie, ...phases: Phase[]): void {
+  if (!phases.includes(p.phase)) {
+    throw new ErreurTaupetom(
+      'phase',
+      `Action impossible à l’étape « ${p.phase} » (attendu : ${phases.join(' ou ')}).`,
+    );
+  }
+}
+
+function exigerManche(p: Partie): Manche {
+  if (p.manche === null) throw new ErreurTaupetom('phase', 'Aucune manche en cours.');
+  return p.manche;
+}
+
+function exigerJoueur(p: Partie, id: string): Joueur {
+  const j = p.joueurs.find((x) => x.id === id);
+  if (!j) throw new ErreurTaupetom('joueur-inconnu', `Joueur inconnu : ${id}.`);
+  return j;
+}
+
+function estVivant(m: Manche, id: string): boolean {
+  return id in m.roles && !m.eliminations.some((e) => e.joueur === id);
+}
+
+function exigerVivant(p: Partie, m: Manche, id: string): void {
+  exigerJoueur(p, id);
+  if (!estVivant(m, id)) throw new ErreurTaupetom('joueur-elimine', `${nomDe(p, id)} est déjà éliminé.`);
+}
+
+function nomDe(p: Partie, id: string): string {
+  return p.joueurs.find((j) => j.id === id)?.nom ?? id;
+}
+
+function noter(m: Manche, e: Evenement): void {
+  m.journal.push(e);
+}
+
+/** Nettoie et valide une liste de noms ; lève si un nom est vide, trop long ou en double. */
+function nomsValides(noms: readonly string[]): string[] {
+  if (noms.length > JOUEURS_MAX) {
+    throw new ErreurTaupetom('nombre-joueurs', `Pas plus de ${JOUEURS_MAX} joueurs.`);
+  }
+  const vus = new Set<string>();
+  return noms.map((brut) => {
+    const nom = nettoyerNom(brut);
+    if (nom.length === 0) throw new ErreurTaupetom('nom-vide', 'Un joueur n’a pas de nom.');
+    if ([...nom].length > NOM_LONGUEUR_MAX) {
+      throw new ErreurTaupetom('nom-trop-long', `« ${nom} » : ${NOM_LONGUEUR_MAX} caractères au plus.`);
+    }
+    const cle = cleNom(nom);
+    if (vus.has(cle)) throw new ErreurTaupetom('nom-en-double', `Deux joueurs s’appellent « ${nom} ».`);
+    vus.add(cle);
+    return nom;
+  });
+}
+
+/** La suggestion, bornée pour qu'une table encore incomplète ait une composition affichable. */
+function suggestionBornee(n: number): Composition {
+  return compositionSuggeree(Math.min(JOUEURS_MAX, Math.max(JOUEURS_MIN, n)));
+}
+
+/** Après un changement de joueurs : suit la suggestion, ou y revient si la composition manuelle ne tient plus. */
+function recalerComposition(p: Partie): void {
+  const n = p.joueurs.length;
+  if (!p.reglages.compositionManuelle || (n >= JOUEURS_MIN && problemeComposition(n, p.reglages.composition) !== null)) {
+    p.reglages.composition = suggestionBornee(n);
+    p.reglages.compositionManuelle = false;
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Création et réglages
+
+export interface OptionsPartie {
+  /** Graine du hasard (par exemple `Date.now()` côté client). */
+  graine: number;
+  noms?: readonly string[];
+  composition?: Composition;
+  categories?: readonly IdCategorie[];
+  difficultes?: readonly Difficulte[];
+  modeVote?: ModeVote;
+  minuteurParole?: number | null;
+  bareme?: Bareme;
+}
+
+/** Une nouvelle soirée, à l'étape des réglages. */
+export function nouvellePartie(options: OptionsPartie): Partie {
+  let p: Partie = {
+    version: 1,
+    rng: options.graine >>> 0,
+    phase: 'reglages',
+    joueurs: [],
+    prochainId: 1,
+    reglages: {
+      composition: suggestionBornee(0),
+      compositionManuelle: false,
+      categories: CATEGORIES.map((c) => c.id),
+      difficultes: [1, 2, 3],
+      modeVote: 'main-levee',
+      minuteurParole: null,
+      bareme: { ...BAREME_PAR_DEFAUT },
+    },
+    pairesJouees: [],
+    manchesJouees: 0,
+    manche: null,
+  };
+  if (options.noms) p = definirJoueurs(p, options.noms);
+  if (options.categories || options.difficultes) {
+    p = definirCategories(p, options.categories ?? p.reglages.categories, options.difficultes);
+  }
+  if (options.composition) p = definirComposition(p, options.composition);
+  if (options.modeVote) p = definirModeVote(p, options.modeVote);
+  if (options.minuteurParole !== undefined) p = definirMinuteur(p, options.minuteurParole);
+  if (options.bareme) p = definirBareme(p, options.bareme);
+  return p;
+}
+
+/**
+ * Remplace la liste des joueurs (dans l'ordre de la table). Un nom déjà
+ * présent (même clé : majuscules et accents ignorés) garde son identifiant et
+ * ses points.
+ */
+export function definirJoueurs(p: Partie, noms: readonly string[]): Partie {
+  exigerPhase(p, 'reglages');
+  const propres = nomsValides(noms);
+  const q = cloner(p);
+  const anciens = new Map(q.joueurs.map((j) => [cleNom(j.nom), j]));
+  q.joueurs = propres.map((nom) => {
+    const ancien = anciens.get(cleNom(nom));
+    if (ancien) return { ...ancien, nom };
+    return { id: `j${q.prochainId++}`, nom, points: 0 };
+  });
+  recalerComposition(q);
+  return q;
+}
+
+export function ajouterJoueur(p: Partie, nom: string): Partie {
+  return definirJoueurs(p, [...p.joueurs.map((j) => j.nom), nom]);
+}
+
+export function retirerJoueur(p: Partie, id: string): Partie {
+  exigerJoueur(p, id);
+  return definirJoueurs(
+    p,
+    p.joueurs.filter((j) => j.id !== id).map((j) => j.nom),
+  );
+}
+
+/** Renomme un joueur sans toucher à son identifiant ni à ses points. */
+export function renommerJoueur(p: Partie, id: string, nom: string): Partie {
+  exigerPhase(p, 'reglages');
+  exigerJoueur(p, id);
+  const noms = p.joueurs.map((j) => (j.id === id ? nom : j.nom));
+  const propres = nomsValides(noms);
+  const q = cloner(p);
+  q.joueurs.forEach((j, i) => {
+    j.nom = propres[i] as string;
+  });
+  return q;
+}
+
+/** Change la place d'un joueur autour de la table (utile au sens de parole). */
+export function deplacerJoueur(p: Partie, id: string, position: number): Partie {
+  exigerPhase(p, 'reglages');
+  exigerJoueur(p, id);
+  const q = cloner(p);
+  const i = q.joueurs.findIndex((j) => j.id === id);
+  const [j] = q.joueurs.splice(i, 1);
+  const cible = Math.max(0, Math.min(q.joueurs.length, Math.trunc(position)));
+  q.joueurs.splice(cible, 0, j as Joueur);
+  return q;
+}
+
+/** Fixe la composition (validée), ou `null` pour revenir à la suggestion. */
+export function definirComposition(p: Partie, composition: Composition | null): Partie {
+  exigerPhase(p, 'reglages');
+  const q = cloner(p);
+  if (composition === null) {
+    q.reglages.composition = suggestionBornee(q.joueurs.length);
+    q.reglages.compositionManuelle = false;
+    return q;
+  }
+  verifierComposition(q.joueurs.length, composition);
+  q.reglages.composition = { taupes: composition.taupes, ardoises: composition.ardoises };
+  q.reglages.compositionManuelle = true;
+  return q;
+}
+
+/** Choisit les catégories (au moins une) et, si besoin, les difficultés. */
+export function definirCategories(
+  p: Partie,
+  categories: readonly IdCategorie[],
+  difficultes: readonly Difficulte[] = p.reglages.difficultes,
+): Partie {
+  exigerPhase(p, 'reglages');
+  const cats = [...new Set(categories)];
+  if (cats.length === 0 || !cats.every(estIdCategorie)) {
+    throw new ErreurTaupetom('categories', 'Choisissez au moins une catégorie.');
+  }
+  const diffs = [...new Set(difficultes)].sort();
+  if (diffs.length === 0 || !diffs.every((d) => d === 1 || d === 2 || d === 3)) {
+    throw new ErreurTaupetom('categories', 'Choisissez au moins une difficulté.');
+  }
+  if (pairesDisponibles(cats, diffs).length === 0) {
+    throw new ErreurTaupetom('categories', 'Aucune paire de mots ne correspond à ce choix.');
+  }
+  const q = cloner(p);
+  q.reglages.categories = CATEGORIES.map((c) => c.id).filter((id) => cats.includes(id));
+  q.reglages.difficultes = diffs;
+  return q;
+}
+
+export function definirModeVote(p: Partie, mode: ModeVote): Partie {
+  exigerPhase(p, 'reglages');
+  if (mode !== 'main-levee' && mode !== 'secret') throw new ErreurTaupetom('vote', `Mode de vote inconnu : ${String(mode)}.`);
+  const q = cloner(p);
+  q.reglages.modeVote = mode;
+  return q;
+}
+
+export function definirMinuteur(p: Partie, secondes: number | null): Partie {
+  exigerPhase(p, 'reglages');
+  if (secondes !== null && (!Number.isInteger(secondes) || secondes <= 0)) {
+    throw new ErreurTaupetom('phase', 'Le minuteur se compte en secondes entières, ou rien.');
+  }
+  const q = cloner(p);
+  q.reglages.minuteurParole = secondes;
+  return q;
+}
+
+export function definirBareme(p: Partie, bareme: Bareme): Partie {
+  exigerPhase(p, 'reglages');
+  for (const v of [bareme.civil, bareme.taupe, bareme.ardoise]) {
+    if (!Number.isInteger(v) || v < 0) throw new ErreurTaupetom('phase', 'Les points sont des entiers positifs.');
+  }
+  const q = cloner(p);
+  q.reglages.bareme = { civil: bareme.civil, taupe: bareme.taupe, ardoise: bareme.ardoise };
+  return q;
+}
+
+/** Remet les points de tout le monde à zéro (nouvelle soirée, mêmes joueurs). */
+export function remettreScoresAZero(p: Partie): Partie {
+  exigerPhase(p, 'reglages', 'fin');
+  const q = cloner(p);
+  for (const j of q.joueurs) j.points = 0;
+  return q;
+}
+
+// ---------------------------------------------------------------------------
+// Manche : tirage, distribution
+
+/** Lance une manche depuis les réglages (ou la fin de la précédente). */
+export function lancerManche(p: Partie): Partie {
+  exigerPhase(p, 'reglages', 'fin');
+  const n = p.joueurs.length;
+  if (n < JOUEURS_MIN) {
+    throw new ErreurTaupetom('nombre-joueurs', `Il faut au moins ${JOUEURS_MIN} joueurs (ici ${n}).`);
+  }
+  verifierComposition(n, p.reglages.composition);
+  const q = cloner(p);
+  const h = new Hasard(q.rng);
+
+  // La paire : jamais déjà jouée ce soir tant qu'il en reste, sinon on rouvre
+  // la réserve de ces catégories (en évitant la toute dernière paire).
+  const reserve = pairesDisponibles(q.reglages.categories, q.reglages.difficultes);
+  if (reserve.length === 0) throw new ErreurTaupetom('categories', 'Aucune paire de mots ne correspond à ce choix.');
+  let neuves = reserve.filter((x) => !q.pairesJouees.includes(x.id));
+  if (neuves.length === 0) {
+    const derniere = q.pairesJouees[q.pairesJouees.length - 1];
+    const ids = new Set(reserve.map((x) => x.id));
+    q.pairesJouees = q.pairesJouees.filter((id) => !ids.has(id));
+    neuves = reserve.length > 1 ? reserve.filter((x) => x.id !== derniere) : reserve;
+  }
+  const paire = h.choisir(neuves);
+  const civilsPrennentA = h.pile();
+  const motCivils = civilsPrennentA ? paire.mots[0] : paire.mots[1];
+  const motTaupes = civilsPrennentA ? paire.mots[1] : paire.mots[0];
+  q.pairesJouees = [...q.pairesJouees.filter((id) => id !== paire.id), paire.id];
+
+  // Les rôles.
+  const { taupes, ardoises } = q.reglages.composition;
+  const melange = h.melanger(q.joueurs.map((j) => j.id));
+  const roles: Record<string, Role> = {};
+  melange.forEach((id, i) => {
+    roles[id] = i < taupes ? 'taupe' : i < taupes + ardoises ? 'ardoise' : 'civil';
+  });
+
+  const numero = q.manchesJouees + 1;
+  q.manche = {
+    numero,
+    paireId: paire.id,
+    categorie: paire.categorie,
+    difficulte: paire.difficulte,
+    motCivils,
+    motTaupes,
+    roles,
+    vus: [],
+    eliminations: [],
+    tour: 0,
+    sens: h.pile() ? 'horaire' : 'antihoraire',
+    ordre: [],
+    vote: null,
+    tentatives: [],
+    resultat: null,
+    journal: [{ type: 'distribution', manche: numero }],
+  };
+  q.phase = 'distribution';
+  q.rng = h.etat();
+  return q;
+}
+
+/** Garde les joueurs et les réglages, change les mots et les rôles. */
+export function mancheSuivante(p: Partie): Partie {
+  exigerPhase(p, 'fin');
+  return lancerManche(p);
+}
+
+/** Retour aux réglages. Une manche non terminée est abandonnée sans points. */
+export function revenirAuxReglages(p: Partie): Partie {
+  const q = cloner(p);
+  q.phase = 'reglages';
+  q.manche = null;
+  return q;
+}
+
+/**
+ * Ce que le joueur a le droit de voir : son mot, ou qu'il est l'Ardoise.
+ * Jamais « civil » ni « taupe » : la taupe ne se sait pas taupe.
+ * Disponible pendant toute la manche (« revoir mon mot »), pas à la fin
+ * (tout est alors dévoilé par `revelation`).
+ */
+export function vueSecrete(p: Partie, id: string): VueSecrete {
+  exigerPhase(p, 'distribution', 'parole', 'vote', 'elimination', 'ardoise');
+  const m = exigerManche(p);
+  const j = exigerJoueur(p, id);
+  const role = m.roles[id];
+  if (role === undefined) throw new ErreurTaupetom('joueur-inconnu', `${j.nom} ne joue pas cette manche.`);
+  if (role === 'ardoise') return { joueur: id, nom: j.nom, type: 'ardoise' };
+  return { joueur: id, nom: j.nom, type: 'mot', mot: role === 'taupe' ? m.motTaupes : m.motCivils };
+}
+
+/** Le joueur a vu son mot et rendu l'appareil. */
+export function marquerVu(p: Partie, id: string): Partie {
+  exigerPhase(p, 'distribution');
+  const m = exigerManche(p);
+  exigerJoueur(p, id);
+  if (m.vus.includes(id)) return p;
+  const q = cloner(p);
+  (q.manche as Manche).vus.push(id);
+  return q;
+}
+
+/** Les joueurs qui n'ont pas encore vu leur mot, dans l'ordre de la table. */
+export function restentAVoir(p: Partie): string[] {
+  const m = exigerManche(p);
+  return p.joueurs.filter((j) => !m.vus.includes(j.id)).map((j) => j.id);
+}
+
+// ---------------------------------------------------------------------------
+// Parole
+
+/** Ordre de parole : premier tiré parmi les survivants non-Ardoise, puis le sens du tour. */
+function nouveauTour(q: Partie, h: Hasard): void {
+  const m = q.manche as Manche;
+  const vivants = q.joueurs.map((j) => j.id).filter((id) => estVivant(m, id));
+  const eligibles = vivants.filter((id) => m.roles[id] !== 'ardoise');
+  const premier = h.choisir(eligibles);
+  const tableau = m.sens === 'horaire' ? vivants : [...vivants].reverse();
+  const i = tableau.indexOf(premier);
+  m.tour += 1;
+  m.ordre = [...tableau.slice(i), ...tableau.slice(0, i)];
+  m.vote = null;
+  noter(m, { type: 'tour-de-parole', tour: m.tour, premier, sens: m.sens });
+  q.phase = 'parole';
+}
+
+/** Tout le monde a vu son mot : premier tour de parole. */
+export function commencerParole(p: Partie): Partie {
+  exigerPhase(p, 'distribution');
+  if (restentAVoir(p).length > 0) {
+    throw new ErreurTaupetom('distribution-incomplete', 'Tout le monde n’a pas encore vu son mot.');
+  }
+  const q = cloner(p);
+  const h = new Hasard(q.rng);
+  nouveauTour(q, h);
+  q.rng = h.etat();
+  return q;
+}
+
+// ---------------------------------------------------------------------------
+// Vote
+
+/** Fin de la parole : on passe au vote (mode des réglages, ou celui demandé). */
+export function ouvrirVote(p: Partie, mode: ModeVote = p.reglages.modeVote): Partie {
+  exigerPhase(p, 'parole');
+  if (mode !== 'main-levee' && mode !== 'secret') throw new ErreurTaupetom('vote', `Mode de vote inconnu : ${String(mode)}.`);
+  const q = cloner(p);
+  const m = q.manche as Manche;
+  m.vote = {
+    mode,
+    tourDeVote: 1,
+    candidats: [...m.ordre],
+    votants: [...m.ordre],
+    bulletins: {},
+    decomptes: [],
+  };
+  noter(m, { type: 'vote-ouvert', tour: m.tour, mode });
+  q.phase = 'vote';
+  return q;
+}
+
+function exigerVote(p: Partie, mode: ModeVote): Vote {
+  exigerPhase(p, 'vote');
+  const v = exigerManche(p).vote;
+  if (v === null) throw new ErreurTaupetom('vote', 'Aucun vote ouvert.');
+  if (v.mode !== mode) throw new ErreurTaupetom('vote', `Le vote en cours est ${v.mode === 'secret' ? 'secret' : 'à main levée'}.`);
+  return v;
+}
+
+function eliminer(q: Partie, id: string, par: ModeElimination): void {
+  const m = q.manche as Manche;
+  const role = m.roles[id] as Role;
+  const e: Elimination = { joueur: id, role, tour: m.tour, par };
+  m.eliminations.push(e);
+  noter(m, { type: 'elimination', joueur: id, role, par });
+  q.phase = 'elimination';
+}
+
+/** Vote à main levée : la table a désigné ce joueur. */
+export function designer(p: Partie, id: string): Partie {
+  exigerVote(p, 'main-levee');
+  const m = exigerManche(p);
+  exigerVivant(p, m, id);
+  const q = cloner(p);
+  eliminer(q, id, 'main-levee');
+  return q;
+}
+
+/** Vote à main levée, la table ne se décide pas : tirage au sort parmi les ex-aequo. */
+export function departagerAuSort(p: Partie, exAequo: readonly string[]): Partie {
+  exigerVote(p, 'main-levee');
+  const m = exigerManche(p);
+  const parmi = [...new Set(exAequo)];
+  if (parmi.length < 2) throw new ErreurTaupetom('vote', 'Il faut au moins deux joueurs à départager.');
+  for (const id of parmi) exigerVivant(p, m, id);
+  const q = cloner(p);
+  const h = new Hasard(q.rng);
+  const designe = h.choisir(parmi);
+  q.rng = h.etat();
+  noter(q.manche as Manche, { type: 'tirage', parmi, designe });
+  eliminer(q, designe, 'tirage');
+  return q;
+}
+
+/** Vote secret : les votants qui n'ont pas encore glissé leur bulletin, dans l'ordre. */
+export function votantsRestants(p: Partie): string[] {
+  const v = exigerManche(p).vote;
+  if (v === null || v.mode !== 'secret') return [];
+  return v.votants.filter((id) => !(id in v.bulletins));
+}
+
+/** Pour qui ce votant peut voter : les candidats, sauf lui-même. */
+export function choixPossibles(p: Partie, votant: string): string[] {
+  const v = exigerManche(p).vote;
+  if (v === null) return [];
+  return v.candidats.filter((id) => id !== votant);
+}
+
+/**
+ * Vote secret : un bulletin. Quand le dernier est déposé, on dépouille :
+ * une tête → éliminée ; égalité au premier tour → revote entre les ex-aequo ;
+ * égalité au second → tirage au sort entre eux.
+ */
+export function deposerBulletin(p: Partie, votant: string, cible: string): Partie {
+  const v0 = exigerVote(p, 'secret');
+  if (!v0.votants.includes(votant)) throw new ErreurTaupetom('vote', `${nomDe(p, votant)} ne vote pas.`);
+  if (votant in v0.bulletins) throw new ErreurTaupetom('vote', `${nomDe(p, votant)} a déjà voté.`);
+  if (votant === cible) throw new ErreurTaupetom('vote', 'On ne vote pas contre soi-même.');
+  if (!v0.candidats.includes(cible)) throw new ErreurTaupetom('vote', `${nomDe(p, cible)} ne peut pas être désigné.`);
+
+  const q = cloner(p);
+  const m = q.manche as Manche;
+  const v = m.vote as Vote;
+  v.bulletins[votant] = cible;
+  if (v.votants.some((id) => !(id in v.bulletins))) return q;
+
+  // Dépouillement.
+  const voix: Record<string, number> = {};
+  for (const c of v.candidats) voix[c] = 0;
+  for (const c of Object.values(v.bulletins)) voix[c] = (voix[c] ?? 0) + 1;
+  const max = Math.max(...Object.values(voix));
+  const enTete = v.candidats.filter((c) => voix[c] === max);
+  v.decomptes.push({ tourDeVote: v.tourDeVote, voix, enTete });
+
+  if (enTete.length === 1) {
+    eliminer(q, enTete[0] as string, 'secret');
+  } else if (v.tourDeVote === 1) {
+    noter(m, { type: 'egalite', exAequo: enTete, suite: 'revote' });
+    v.tourDeVote = 2;
+    v.candidats = enTete;
+    v.bulletins = {};
+  } else {
+    noter(m, { type: 'egalite', exAequo: enTete, suite: 'tirage' });
+    const h = new Hasard(q.rng);
+    const designe = h.choisir(enTete);
+    q.rng = h.etat();
+    noter(m, { type: 'tirage', parmi: enTete, designe });
+    eliminer(q, designe, 'tirage');
+  }
+  return q;
+}
+
+// ---------------------------------------------------------------------------
+// Élimination, Ardoise, victoire
+
+/** Les survivants d'un rôle donné. */
+function vivantsDeRole(m: Manche, role: Role): number {
+  return Object.entries(m.roles).filter(([id, r]) => r === role && estVivant(m, id)).length;
+}
+
+/**
+ * Le camp vainqueur d'après les survivants, ou `null` si la manche continue.
+ *  - Civils : plus aucune taupe ni ardoise en jeu.
+ *  - Infiltrés : il ne reste qu'un seul civil (ou aucun).
+ */
+export function campVainqueur(m: Manche): Exclude<Camp, 'ardoise'> | null {
+  const infiltres = vivantsDeRole(m, 'taupe') + vivantsDeRole(m, 'ardoise');
+  const civils = vivantsDeRole(m, 'civil');
+  if (infiltres === 0) return 'civils';
+  if (civils <= 1) return 'infiltres';
+  return null;
+}
+
+function terminer(q: Partie, camp: Camp, ardoiseGagnante?: string): void {
+  const m = q.manche as Manche;
+  const b = q.reglages.bareme;
+  const gagnants =
+    camp === 'ardoise'
+      ? [ardoiseGagnante as string]
+      : q.joueurs
+          .map((j) => j.id)
+          .filter((id) => (camp === 'civils' ? m.roles[id] === 'civil' : m.roles[id] !== 'civil'));
+  const points: Record<string, number> = {};
+  for (const j of q.joueurs) {
+    const role = m.roles[j.id] as Role;
+    const gagne = gagnants.includes(j.id);
+    const pts = !gagne ? 0 : role === 'civil' ? b.civil : role === 'taupe' ? b.taupe : b.ardoise;
+    points[j.id] = pts;
+    j.points += pts;
+  }
+  m.resultat = { camp, gagnants, points };
+  m.vote = null;
+  noter(m, { type: 'victoire', camp, gagnants });
+  q.manchesJouees += 1;
+  q.phase = 'fin';
+}
+
+/** Victoire, ou tour de parole suivant. */
+function suite(q: Partie, h: Hasard): void {
+  const m = q.manche as Manche;
+  const camp = campVainqueur(m);
+  if (camp !== null) terminer(q, camp);
+  else nouveauTour(q, h);
+}
+
+/** La dernière élimination de la manche (ou `null`). */
+export function derniereElimination(p: Partie): Elimination | null {
+  const m = p.manche;
+  if (m === null) return null;
+  return m.eliminations[m.eliminations.length - 1] ?? null;
+}
+
+/**
+ * Après la révélation (ou après la tentative de l'Ardoise) : l'Ardoise
+ * éliminée tente sa chance, sinon on vérifie la victoire, sinon nouveau tour.
+ */
+export function continuer(p: Partie): Partie {
+  exigerPhase(p, 'elimination', 'ardoise');
+  const q = cloner(p);
+  const m = q.manche as Manche;
+  const h = new Hasard(q.rng);
+  const elim = m.eliminations[m.eliminations.length - 1] as Elimination;
+
+  if (q.phase === 'elimination') {
+    if (elim.role === 'ardoise') {
+      q.phase = 'ardoise';
+      return q;
+    }
+    suite(q, h);
+  } else {
+    const tentative = m.tentatives.find((t) => t.joueur === elim.joueur);
+    if (!tentative) throw new ErreurTaupetom('phase', 'L’Ardoise n’a pas encore proposé de mot.');
+    if (tentative.reussie) terminer(q, 'ardoise', elim.joueur);
+    else suite(q, h);
+  }
+  q.rng = h.etat();
+  return q;
+}
+
+/**
+ * L'Ardoise éliminée propose le mot des civils (une seule fois). Une chaîne
+ * vide vaut abandon. Le résultat est rangé dans `manche.tentatives` ; on
+ * reste à l'étape `ardoise` pour l'afficher, puis `continuer`.
+ */
+export function tenterMot(p: Partie, proposition: string): Partie {
+  exigerPhase(p, 'ardoise');
+  const m = exigerManche(p);
+  const elim = m.eliminations[m.eliminations.length - 1] as Elimination;
+  if (m.tentatives.some((t) => t.joueur === elim.joueur)) {
+    throw new ErreurTaupetom('phase', 'L’Ardoise a déjà tenté sa chance.');
+  }
+  const q = cloner(p);
+  const mq = q.manche as Manche;
+  const propre = proposition.replace(/\s+/g, ' ').trim();
+  const reussie = memeMot(propre, mq.motCivils);
+  mq.tentatives.push({ joueur: elim.joueur, proposition: propre, reussie });
+  noter(mq, { type: 'tentative', joueur: elim.joueur, proposition: propre, reussie });
+  return q;
+}
+
+/** La tentative de l'Ardoise en cours d'affichage (étape `ardoise`), ou `null`. */
+export function tentativeEnCours(p: Partie): { joueur: string; proposition: string; reussie: boolean } | null {
+  if (p.phase !== 'ardoise' || p.manche === null) return null;
+  const elim = derniereElimination(p);
+  return p.manche.tentatives.find((t) => t.joueur === elim?.joueur) ?? null;
+}
+
+// ---------------------------------------------------------------------------
+// Lectures pour le client
+
+/** Les survivants, dans l'ordre de la table. */
+export function survivants(p: Partie): string[] {
+  const m = p.manche;
+  if (m === null) return p.joueurs.map((j) => j.id);
+  return p.joueurs.map((j) => j.id).filter((id) => estVivant(m, id));
+}
+
+/** L'ordre de parole du tour en cours. */
+export function ordreDeParole(p: Partie): string[] {
+  return p.manche ? [...p.manche.ordre] : [];
+}
+
+/** Tout ce qu'on dévoile en fin de manche. */
+export interface Revelation {
+  camp: Camp;
+  motCivils: string;
+  motTaupes: string;
+  joueurs: { id: string; nom: string; role: Role; elimine: boolean; gagnant: boolean; pointsManche: number; pointsTotal: number }[];
+}
+
+export function revelation(p: Partie): Revelation {
+  exigerPhase(p, 'fin');
+  const m = exigerManche(p);
+  const r = m.resultat as NonNullable<Manche['resultat']>;
+  return {
+    camp: r.camp,
+    motCivils: m.motCivils,
+    motTaupes: m.motTaupes,
+    joueurs: p.joueurs.map((j) => ({
+      id: j.id,
+      nom: j.nom,
+      role: m.roles[j.id] as Role,
+      elimine: !estVivant(m, j.id),
+      gagnant: r.gagnants.includes(j.id),
+      pointsManche: r.points[j.id] ?? 0,
+      pointsTotal: j.points,
+    })),
+  };
+}
+
+/** Le classement de la soirée, du plus de points au moins (à égalité : ordre de la table). */
+export function classement(p: Partie): Joueur[] {
+  return p.joueurs.map((j, i) => ({ j, i })).sort((a, b) => b.j.points - a.j.points || a.i - b.i).map(({ j }) => ({ ...j }));
+}
