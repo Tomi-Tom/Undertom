@@ -13,7 +13,16 @@ import { rythme } from '../lib/scene.js';
 
 const lirePartie = (): Partie => (JSON.parse(localStorage.getItem('undertom.partie') ?? '{}') as { partie: Partie }).partie;
 const bouton = (nom: string | RegExp) => screen.getByRole('button', { name: nom });
-const pageContient = (mot: string) => new RegExp(`\\b${mot}\\b`, 'i').test(document.body.outerHTML);
+/** Ce que la table peut lire : textes, libellés et valeurs (pas les noms de classes du décor). */
+function lisible(): string {
+  const morceaux: string[] = [document.body.textContent ?? ''];
+  for (const el of document.body.querySelectorAll('*')) {
+    for (const a of el.attributes) if (!['class', 'id', 'href', 'style', 'd', 'viewBox'].includes(a.name)) morceaux.push(a.value);
+  }
+  return morceaux.join(' | ');
+}
+const compter = (mot: string) => (lisible().match(new RegExp(`(^|[^\\p{L}])${mot}(?=[^\\p{L}]|$)`, 'giu')) ?? []).length;
+const pageContient = (mot: string) => compter(mot) > 0;
 
 beforeEach(() => {
   rythme.instantane = true;
@@ -41,19 +50,23 @@ describe('une manche à trois', () => {
     const m = p.manche!;
     expect(bouton('Tout le monde est entré')).toBeDisabled();
 
+    // Un mot de la réserve peut aussi être un mot du décor (« Porte », « Téléphone ») :
+    // on vérifie qu'il n'apparaît jamais plus souvent qu'avant l'appui.
     for (const j of p.joueurs) {
+      const role = m.roles[j.id];
+      const mot = role === 'taupe' ? m.motTaupes : m.motCivils;
+      const auVestibule = compter(mot);
       fireEvent.click(bouton(`${j.nom} : venir lire son mot`));
       fireEvent.click(bouton('C’est moi'));
       const judas = screen.getByTestId('judas');
-      const role = m.roles[j.id];
-      const mot = role === 'taupe' ? m.motTaupes : m.motCivils;
+      const avant = [compter(m.motCivils), compter(m.motTaupes)];
       fireEvent.pointerDown(judas, { pointerId: 1 });
       expect(judas.textContent).toContain(role === 'ardoise' ? 'Aucun mot' : mot);
       fireEvent.pointerUp(judas, { pointerId: 1 });
-      expect(pageContient(m.motCivils)).toBe(false);
-      expect(pageContient(m.motTaupes)).toBe(false);
+      expect(judas.querySelector('.derriere')?.textContent).toBe('');
+      expect([compter(m.motCivils), compter(m.motTaupes)]).toEqual(avant);
       fireEvent.click(bouton(/C’est retenu/));
-      expect(pageContient(mot)).toBe(false);
+      expect(compter(mot)).toBe(auVestibule);
     }
     fireEvent.click(bouton('Tout le monde est entré'));
 
@@ -99,6 +112,7 @@ describe('la reprise après rechargement', () => {
     expect(screen.getByText('À la porte, un par un')).toBeInTheDocument();
     expect(document.querySelectorAll('.carte.poinconnee')).toHaveLength(1);
     expect(screen.queryByTestId('judas')).toBeNull();
+    // Graine fixe : ni « Porte » ni « Téléphone », le mot ne peut venir que d'une fuite.
     expect(pageContient(p.manche!.motCivils)).toBe(false);
     expect(pageContient(p.manche!.motTaupes)).toBe(false);
   });
