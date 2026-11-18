@@ -5,12 +5,14 @@
   "description": "Undertom — l'infiltré par les mots, de 3 à 20 joueurs autour d'un seul appareil",
   "type": "module",
   "workspaces": [
-    "packages/engine"
+    "packages/engine",
+    "packages/client"
   ],
   "scripts": {
-    "build": "npm run build -w @undertom/engine",
-    "test": "npm run test -w @undertom/engine",
-    "typecheck": "npm run typecheck -w @undertom/engine"
+    "dev": "npm run dev -w @undertom/client",
+    "build": "npm run build -w @undertom/engine && npm run build -w @undertom/client",
+    "test": "npm run test -w @undertom/engine && npm run test -w @undertom/client",
+    "typecheck": "npm run typecheck -w @undertom/engine && npm run typecheck -w @undertom/client"
   },
   "devDependencies": {
     "typescript": "^5.7.3"
@@ -19,6 +21,7 @@
     "node": ">=20"
   },
   "allowScripts": {
-    "esbuild@0.28.2": true
+    "esbuild@0.28.2": true,
+    "esbuild@0.25.12": true
   }
 }

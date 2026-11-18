@@ -1,0 +1,317 @@
+/**
+ * Undertom — le bar clandestin. L'application tient la partie du moteur et
+ * choisit l'écran d'après `partie.phase` ; elle ne réimplémente aucune règle.
+ *
+ * Reprise : après chaque action, la partie est rangée dans le navigateur. Au
+ * rechargement, on reprend où l'on était — mais jamais sur un écran qui
+ * montrerait un mot : le judas et « revoir mon mot » ne sont jamais
+ * sauvegardés, on revient à la liste des cartes.
+ */
+
+import { useCallback, useEffect, useMemo, useState, type CSSProperties, type ReactNode } from 'react';
+
+import {
+  ErreurUndertom,
+  commencerParole,
+  continuer,
+  departagerAuSort,
+  deposerBulletin,
+  designer,
+  lancerManche,
+  mancheSuivante,
+  marquerVu,
+  nouvellePartie,
+  ordreDeParole,
+  ouvrirVote,
+  revenirAuxReglages,
+  tenterMot,
+  type Partie,
+} from '@undertom/engine';
+
+import { Atmosphere } from './composants/Decor.js';
+import { DefinitionsSvg } from './composants/Insignes.js';
+import { Accueil } from './ecrans/Accueil.js';
+import { Ardoise } from './ecrans/Ardoise.js';
+import { Distribution } from './ecrans/Distribution.js';
+import { Elimination } from './ecrans/Elimination.js';
+import { Fin } from './ecrans/Fin.js';
+import { Parole } from './ecrans/Parole.js';
+import { Registre } from './ecrans/Registre.js';
+import { Vote, type Scrutin } from './ecrans/Vote.js';
+import {
+  ecrireMembres,
+  ecrirePalier,
+  ecrireSauvegarde,
+  lireMembres,
+  lireSauvegarde,
+  type EtatParole,
+  type Palier,
+} from './lib/memoire.js';
+import { SceneContexte, palierInitial, rythme, useDimensions, useMouvementReduit, type Scene } from './lib/scene.js';
+
+function partieNeuve(): Partie {
+  const graine = (Date.now() ^ Math.floor(Math.random() * 0x7fffffff)) >>> 0;
+  try {
+    return nouvellePartie({ graine, noms: lireMembres() });
+  } catch {
+    return nouvellePartie({ graine });
+  }
+}
+
+interface Depart {
+  partie: Partie;
+  parole: EtatParole | null;
+  ecran: 'accueil' | 'jeu';
+  repris: boolean;
+}
+
+function depart(): Depart {
+  const s = lireSauvegarde();
+  if (s) {
+    return { partie: s.partie, parole: s.parole, ecran: s.partie.phase === 'reglages' ? 'accueil' : 'jeu', repris: s.partie.phase !== 'reglages' };
+  }
+  return { partie: partieNeuve(), parole: null, ecran: 'accueil', repris: false };
+}
+
+export function App() {
+  const [init] = useState(depart);
+  const [partie, setPartie] = useState<Partie>(init.partie);
+  const [parole, setParole] = useState<EtatParole | null>(init.parole);
+  const [ecran, setEcran] = useState<'accueil' | 'jeu'>(init.ecran);
+  /** Vrai tant qu'on montre l'état repris d'une sauvegarde (pas d'animation rejouée). */
+  const [repris, setRepris] = useState(init.repris);
+  const [revoir, setRevoir] = useState(false);
+  const [scrutin, setScrutin] = useState<Scrutin | null>(null);
+  const [erreur, setErreur] = useState<string | null>(null);
+  const [palier, setPalier] = useState<Palier>(palierInitial);
+  const reduit = useMouvementReduit();
+  const dims = useDimensions();
+  rythme.reduit = reduit;
+
+  // Chaque changement de la partie est rangé ; les noms du registre aussi.
+  useEffect(() => {
+    ecrireSauvegarde({ partie, parole });
+  }, [partie, parole]);
+  const noms = partie.joueurs.map((j) => j.nom).join('\u0000');
+  useEffect(() => {
+    if (partie.joueurs.length > 0 || noms === '') ecrireMembres(partie.joueurs.map((j) => j.nom));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [noms]);
+
+  /** Variante synchrone : calcule la suite à partir de la partie affichée. */
+  const faire = useCallback(
+    (f: (p: Partie) => Partie): Partie | null => {
+      try {
+        const q = f(partie);
+        setPartie(q);
+        setRepris(false);
+        setErreur(null);
+        return q;
+      } catch (e) {
+        setErreur(e instanceof ErreurUndertom ? e.message : 'Quelque chose a coincé. Réessayez.');
+        return null;
+      }
+    },
+    [partie],
+  );
+
+  /** Pour le registre : la transition, ou le message d'erreur à afficher sur la page. */
+  const agir = (f: (p: Partie) => Partie): string | null => {
+    try {
+      setPartie(f(partie));
+      setRepris(false);
+      return null;
+    } catch (e) {
+      return e instanceof ErreurUndertom ? e.message : 'Quelque chose a coincé. Réessayez.';
+    }
+  };
+
+  const m = partie.manche;
+  // La position dans le tour de parole : remise à zéro à chaque nouveau tour.
+  const pos = m && parole && parole.manche === m.numero && parole.tour === m.tour ? parole.pos : 0;
+  const allerAuRegistre = () => {
+    faire(revenirAuxReglages);
+    setScrutin(null);
+    setRevoir(false);
+    setParole(null);
+    setEcran('jeu');
+  };
+
+  const surBulletin = (votant: string, cible: string) => {
+    const avant = partie.manche?.vote?.decomptes.length ?? 0;
+    const q = faire((p) => deposerBulletin(p, votant, cible));
+    const v = q?.manche?.vote;
+    if (!q || !v || v.decomptes.length === avant) return;
+    const d = v.decomptes[v.decomptes.length - 1];
+    if (!d) return;
+    const journal = q.manche?.journal ?? [];
+    const dernier = journal[journal.length - 1];
+    const suite: Scrutin['suite'] = q.phase === 'vote' ? 'revote' : d.enTete.length > 1 ? 'tirage' : 'elimine';
+    const designe = q.phase === 'elimination' && dernier?.type === 'elimination' ? dernier.joueur : null;
+    setScrutin({ voix: d.voix, enTete: d.enTete, tourDeVote: d.tourDeVote, suite, designe, mainLevee: false });
+  };
+
+  const surSort = (ids: string[]) => {
+    const q = faire((p) => departagerAuSort(p, ids));
+    const j = q?.manche?.journal ?? [];
+    const tirage = [...j].reverse().find((e) => e.type === 'tirage');
+    if (q && tirage?.type === 'tirage') {
+      setScrutin({ voix: {}, enTete: tirage.parmi, tourDeVote: 1, suite: 'tirage', designe: tirage.designe, mainLevee: true });
+    }
+  };
+
+  let contenu: ReactNode = null;
+  if (ecran === 'accueil') {
+    contenu = (
+      <Accueil
+        membres={partie.joueurs.map((j) => j.nom)}
+        surEntrer={() => {
+          if (partie.phase !== 'reglages') faire(revenirAuxReglages);
+          setEcran('jeu');
+        }}
+      />
+    );
+  } else if (revoir && m && (partie.phase === 'parole' || partie.phase === 'vote')) {
+    contenu = <Distribution partie={partie} revoir surVu={() => undefined} surCommencer={() => undefined} surRetour={() => setRevoir(false)} />;
+  } else if (scrutin && (partie.phase === 'vote' || partie.phase === 'elimination')) {
+    contenu = (
+      <Vote
+        partie={partie}
+        scrutin={scrutin}
+        surDesigner={() => undefined}
+        surSort={() => undefined}
+        surBulletin={() => undefined}
+        surRevoir={() => undefined}
+        surRaccompagner={() => setScrutin(null)}
+        surRevote={() => setScrutin(null)}
+      />
+    );
+  } else {
+    switch (partie.phase) {
+      case 'reglages':
+        contenu = (
+          <Registre
+            partie={partie}
+            agir={agir}
+            palier={palier}
+            surPalier={(p) => {
+              setPalier(p);
+              ecrirePalier(p);
+            }}
+            surDistribuer={() => {
+              setParole(null);
+              faire(lancerManche);
+            }}
+          />
+        );
+        break;
+      case 'distribution':
+        contenu = (
+          <Distribution
+            key={m?.numero}
+            partie={partie}
+            revoir={false}
+            surVu={(id) => faire((p) => marquerVu(p, id))}
+            surCommencer={() => {
+              const q = faire(commencerParole);
+              if (q?.manche) setParole({ manche: q.manche.numero, tour: q.manche.tour, pos: 0 });
+            }}
+            surRetour={() => undefined}
+          />
+        );
+        break;
+      case 'parole':
+        contenu = m && (
+          <Parole
+            partie={partie}
+            pos={pos}
+            surSuivant={() => setParole({ manche: m.numero, tour: m.tour, pos: Math.min(pos + 1, ordreDeParole(partie).length - 1) })}
+            surVote={() => faire((p) => ouvrirVote(p))}
+            surRevoir={() => setRevoir(true)}
+            surRegistre={allerAuRegistre}
+          />
+        );
+        break;
+      case 'vote':
+        contenu = (
+          <Vote
+            key={`${m?.numero}-${m?.tour}-${m?.vote?.tourDeVote}`}
+            partie={partie}
+            scrutin={null}
+            surDesigner={(id) => faire((p) => designer(p, id))}
+            surSort={surSort}
+            surBulletin={surBulletin}
+            surRevoir={() => setRevoir(true)}
+            surRaccompagner={() => setScrutin(null)}
+            surRevote={() => setScrutin(null)}
+          />
+        );
+        break;
+      case 'elimination':
+        contenu = (
+          <Elimination
+            key={`${m?.numero}-${m?.eliminations.length}`}
+            partie={partie}
+            instant={repris}
+            surContinuer={() => {
+              const q = faire(continuer);
+              if (q?.phase === 'parole' && q.manche) setParole({ manche: q.manche.numero, tour: q.manche.tour, pos: 0 });
+            }}
+          />
+        );
+        break;
+      case 'ardoise':
+        contenu = (
+          <Ardoise
+            key={`${m?.numero}-${m?.eliminations.length}`}
+            partie={partie}
+            instant={repris}
+            surTenter={(mot) => faire((p) => tenterMot(p, mot))}
+            surContinuer={() => {
+              const q = faire(continuer);
+              if (q?.phase === 'parole' && q.manche) setParole({ manche: q.manche.numero, tour: q.manche.tour, pos: 0 });
+            }}
+          />
+        );
+        break;
+      case 'fin':
+        contenu = (
+          <Fin
+            key={m?.numero}
+            partie={partie}
+            instant={repris}
+            surMancheSuivante={() => {
+              setParole(null);
+              faire(mancheSuivante);
+            }}
+            surRegistre={allerAuRegistre}
+          />
+        );
+        break;
+    }
+  }
+
+  const scene: Scene = useMemo(() => ({ ...dims, palier, reduit }), [dims, palier, reduit]);
+  const decalX = (window.innerWidth - dims.W * dims.k) / 2;
+  const decalY = (window.innerHeight - dims.H * dims.k) / 2;
+  const transformation = `translate(${decalX}px, ${decalY}px) scale(${dims.k})`;
+
+  return (
+    <SceneContexte.Provider value={scene}>
+      <div className={`scene-racine ${dims.mode} ${palier}${reduit ? ' reduit' : ''}`} data-phase={ecran === 'accueil' ? 'accueil' : partie.phase}>
+        <DefinitionsSvg />
+        <div id="stage">
+          <div id="scene" style={{ transform: transformation, '--t0': transformation } as CSSProperties}>
+            {contenu}
+            <Atmosphere />
+            {erreur && (
+              <div className="bandeau-erreur" role="alert" onClick={() => setErreur(null)}>
+                {erreur}
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
+    </SceneContexte.Provider>
+  );
+}

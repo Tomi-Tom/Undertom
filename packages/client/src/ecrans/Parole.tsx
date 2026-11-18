@@ -1,0 +1,200 @@
+/**
+ * Le tour de parole, au comptoir. Derrière : le miroir à redans et l'étagère.
+ * Devant : les cartes posées sur le zinc, dans l'ordre de parole, et la
+ * suspension de verre pressé qui glisse au-dessus de celui qui parle.
+ *
+ * L'ordre vient du moteur (jamais une Ardoise en premier) ; l'écran ne fait
+ * qu'avancer le doigt. Minuteur facultatif : un anneau de laiton qui se vide,
+ * un tic-tac sur les cinq dernières secondes, la sonnette à la fin.
+ */
+
+import { BoutonSon } from '@tombp/arcade';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+
+import { ordreDeParole, survivants, type Partie } from '@undertom/engine';
+
+import { ArriereBar } from '../composants/Decor.js';
+import { Carte, Jeton } from '../composants/Insignes.js';
+import { useScene } from '../lib/scene.js';
+import { jouer } from '../lib/sons.js';
+
+export interface ParoleProps {
+  partie: Partie;
+  pos: number;
+  surSuivant: () => void;
+  surVote: () => void;
+  surRevoir: () => void;
+  surRegistre: () => void;
+}
+
+function Minuteur({ duree, cle }: { duree: number; cle: string }) {
+  const [reste, setReste] = useState(duree);
+  useEffect(() => {
+    setReste(duree);
+    let r = duree;
+    const id = window.setInterval(() => {
+      r -= 1;
+      if (r <= 0) {
+        setReste(0);
+        jouer('sonnette');
+        window.clearInterval(id);
+        return;
+      }
+      if (r <= 5) jouer('ticTac');
+      setReste(r);
+    }, 1000);
+    return () => window.clearInterval(id);
+  }, [duree, cle]);
+  const fini = reste <= 0;
+  return (
+    <div className={`minuteur${fini ? ' fini' : ''}`} role="timer" aria-label={`${reste} secondes`}>
+      <svg viewBox="0 0 100 100" aria-hidden="true">
+        <circle className="fond-m" cx="50" cy="50" r="44" fill="none" strokeWidth="7" />
+        <circle
+          className="reste"
+          cx="50"
+          cy="50"
+          r="44"
+          fill="none"
+          strokeWidth="7"
+          strokeDasharray="276.5"
+          style={{ strokeDashoffset: String(276.5 * (1 - reste / duree)) }}
+        />
+      </svg>
+      <div className="chiffre">{reste}</div>
+    </div>
+  );
+}
+
+export function Lampe({ gauche }: { gauche: number | null }) {
+  return (
+    <div className="lampe" style={gauche === null ? undefined : { left: `${gauche}px` }} aria-hidden="true">
+      <div className="balance">
+        <div className="tige" />
+        <svg className="globe" viewBox="0 0 100 80">
+          <rect x="44" y="0" width="12" height="10" fill="url(#g-laiton-h)" />
+          <path d="M50 8 C24 10 10 34 6 64 H94 C90 34 76 10 50 8 Z" fill="url(#g-globe)" />
+          <g stroke="rgba(150,90,30,.45)" strokeWidth="1.2">
+            <path d="M50 9 V64 M38 11 L30 64 M62 11 L70 64 M27 18 L16 64 M73 18 L84 64" />
+            <path d="M14 40 H86 M9 54 H91" stroke="rgba(255,255,255,.4)" />
+          </g>
+          <rect x="4" y="62" width="92" height="5" fill="url(#g-laiton-h)" />
+        </svg>
+        <div className="cone" />
+      </div>
+      <div className="tache" />
+    </div>
+  );
+}
+
+export function Parole({ partie, pos, surSuivant, surVote, surRevoir, surRegistre }: ParoleProps) {
+  const { mode, W } = useScene();
+  const pay = mode === 'pay';
+  const rangee = useRef<HTMLDivElement>(null);
+  const [lampe, setLampe] = useState<number | null>(null);
+  const [quitter, setQuitter] = useState(false);
+  const m = partie.manche;
+  const ordre = ordreDeParole(partie);
+  const vivants = new Set(survivants(partie));
+  const sortis = partie.joueurs.map((j) => j.id).filter((id) => !vivants.has(id));
+  const n = ordre.length;
+  const i = Math.min(pos, n - 1);
+  const actuel = ordre[i] ?? '';
+  const place = (id: string) => partie.joueurs.findIndex((j) => j.id === id);
+  const nomDe = (id: string) => partie.joueurs.find((j) => j.id === id)?.nom ?? '';
+  const dernier = i >= n - 1;
+  const total = n + sortis.length;
+
+  // Taille des cartes sur le zinc.
+  const w = pay ? Math.min(176, Math.floor(1760 / total) - 18) : total <= 6 ? 54 : total <= 12 ? 50 : 0;
+
+  useLayoutEffect(() => {
+    if (!pay) {
+      setLampe(null);
+      return;
+    }
+    const r = rangee.current;
+    const el = r?.children[i] as HTMLElement | undefined;
+    if (!r || !el) return;
+    setLampe(r.offsetLeft + el.offsetLeft + el.offsetWidth / 2);
+  }, [i, pay, total, W]);
+
+  if (!m) return null;
+
+  return (
+    <section className="vue v-parole" aria-label="Le tour du comptoir">
+      <div className="arriere-bar">
+        <ArriereBar W={W} H={pay ? 700 : 520} graine={9} />
+      </div>
+      <div className="comptoir">
+        <div className="rampe" />
+      </div>
+      <Lampe gauche={lampe} />
+      {!pay && (
+        <div className="vedette">
+          <Carte place={place(actuel)} nom={nomDe(actuel)} w={118} />
+        </div>
+      )}
+      <div className="parle">
+        <div className="tour">
+          TOUR {m.tour} · {i + 1} SUR {n}
+        </div>
+        <h2 aria-live="polite">{nomDe(actuel)}</h2>
+        <p>
+          {i === 0
+            ? 'Commence. Un seul mot, ou une courte expression, en rapport avec le tien.'
+            : 'Un seul mot, ou une courte expression. À voix basse, comme au comptoir.'}
+        </p>
+      </div>
+      {partie.reglages.minuteurParole !== null && (
+        <Minuteur duree={partie.reglages.minuteurParole} cle={`${m.numero}-${m.tour}-${i}`} />
+      )}
+      <div className="actions-parole">
+        <button type="button" className="filet" onClick={surRevoir}>
+          Revoir mon mot
+        </button>
+        <button type="button" className="laiton grand" onClick={dernier ? surVote : surSuivant}>
+          {dernier ? 'Passer au vote' : `Suivant : ${nomDe(ordre[i + 1] ?? '')}`}
+        </button>
+        {!dernier && (
+          <button type="button" className="filet" onClick={surVote}>
+            Passer au vote
+          </button>
+        )}
+      </div>
+      <div className={`rangee${w === 0 ? ' jetons' : ''}`} ref={rangee} aria-label="L'ordre de parole">
+        {[...ordre, ...sortis].map((id, k) => {
+          const dehors = k >= n;
+          const cls = ['place', !dehors && k < i && 'passe', !dehors && k === i && 'actif', dehors && 'dehors'].filter(Boolean).join(' ');
+          return (
+            <div className={cls} key={id}>
+              {w === 0 ? <Jeton place={place(id)} /> : <Carte place={place(id)} nom={nomDe(id)} w={w} dehors={dehors} />}
+              <div className="rang">{dehors ? 'dehors' : String(k + 1)}</div>
+            </div>
+          );
+        })}
+      </div>
+      <div className="coin">
+        <button type="button" className="filet petit" onClick={() => setQuitter(true)}>
+          Le registre
+        </button>
+      </div>
+      <div className="coin-son">
+        <BoutonSon />
+      </div>
+      {quitter && (
+        <div className="confirmation" role="dialog" aria-modal="true" aria-label="Quitter la manche">
+          <p>Retourner au registre ? La manche s’arrête là et personne ne marque.</p>
+          <div className="actions">
+            <button type="button" className="laiton" onClick={surRegistre}>
+              Retourner au registre
+            </button>
+            <button type="button" className="filet" onClick={() => setQuitter(false)} autoFocus>
+              Rester au comptoir
+            </button>
+          </div>
+        </div>
+      )}
+    </section>
+  );
+}
