@@ -6,7 +6,8 @@
     "noEmit": true,
     "types": ["vite/client", "vitest/globals", "@testing-library/jest-dom/vitest"],
     "paths": {
-      "@undertom/engine": ["../engine/src/index.ts"]
+      "@undertom/engine": ["../engine/src/index.ts"],
+      "@undertom/server/protocole": ["../server/src/protocole.ts"]
     }
   },
   "include": ["src", "vite.config.ts"]

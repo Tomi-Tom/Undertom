@@ -22,6 +22,10 @@ import { Dialogue } from '../composants/Dialogue.js';
 export interface AccueilProps {
   membres: readonly string[];
   surEntrer: () => void;
+  /** La petite porte du salon privé : chacun son téléphone. */
+  surEnLigne?: (() => void) | undefined;
+  /** Le salon privé n'est pas encore joignable (pas de Worker déployé). */
+  enLigneBientot?: boolean;
 }
 
 function Porte({ frappe, judasOuvert, surFrapper }: { frappe: number; judasOuvert: boolean; surFrapper: () => void }) {
@@ -57,7 +61,7 @@ function Porte({ frappe, judasOuvert, surFrapper }: { frappe: number; judasOuver
   );
 }
 
-export function Accueil({ membres, surEntrer }: AccueilProps) {
+export function Accueil({ membres, surEntrer, surEnLigne, enLigneBientot = false }: AccueilProps) {
   const [frappe, setFrappe] = useState(0);
   const [judas, setJudas] = useState(false);
   const [regles, setRegles] = useState(false);
@@ -107,6 +111,12 @@ export function Accueil({ membres, surEntrer }: AccueilProps) {
           <button type="button" className="laiton grand" onClick={() => void frapper()}>
             Frapper trois coups
           </button>
+          {surEnLigne && (
+            <button type="button" className="filet porte-privee" onClick={surEnLigne}>
+              La petite porte du salon privé
+              <small>{enLigneBientot ? <span className="bientot-tag">Bientôt</span> : 'Chacun son téléphone, où qu’il soit'}</small>
+            </button>
+          )}
           <button type="button" className="cuivre" onClick={() => setRegles(true)}>
             <svg viewBox="0 0 24 24" aria-hidden="true">
               <path d="M5 3h11l3 3v15H5z M8 9h8 M8 13h8 M8 17h5" fill="none" stroke="currentColor" strokeWidth="1.6" />

@@ -14,10 +14,12 @@ export default defineConfig(
     resolve: {
       alias: {
         '@undertom/engine': resoudre('../engine/src/index.ts'),
+        '@undertom/server/protocole': resoudre('../server/src/protocole.ts'),
       },
     },
     test: { setupFiles: ['./src/tests/preparation.ts'] },
-    server: { host: true, port: 5191 },
+    // En développement, `/ws` est relayé jusqu'au salon local (`npm run dev:salon`, port 3013).
+    server: { host: true, port: 5191, proxy: { '/ws': { target: 'ws://localhost:3013', ws: true } } },
     preview: { host: true, port: 5191 },
   }),
 );

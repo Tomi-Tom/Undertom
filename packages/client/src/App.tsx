@@ -78,7 +78,7 @@ function depart(): Depart {
   return { partie: partieNeuve(), parole: null, ecran: 'accueil', repris: false };
 }
 
-export function App() {
+export function App({ surEnLigne, enLigneBientot = false }: { surEnLigne?: () => void; enLigneBientot?: boolean } = {}) {
   const [init] = useState(depart);
   const [partie, setPartie] = useState<Partie>(init.partie);
   /** La partie la plus récente, même entre deux rendus : noter un mot puis passer au vote dans le même geste. */
@@ -180,6 +180,8 @@ export function App() {
     contenu = (
       <Accueil
         membres={partie.joueurs.map((j) => j.nom)}
+        surEnLigne={surEnLigne}
+        enLigneBientot={enLigneBientot}
         surEntrer={() => {
           if (partie.phase !== 'reglages') faire(revenirAuxReglages);
           setEcran('jeu');

@@ -22,8 +22,13 @@ import { jouer } from '../lib/sons.js';
 export interface FinProps {
   partie: Partie;
   instant: boolean;
-  surMancheSuivante: () => void;
+  /** Absent en ligne pour qui n'est pas le patron : la suite ne se décide pas ici. */
+  surMancheSuivante?: (() => void) | undefined;
   surRegistre: () => void;
+  /** En ligne : les actions de ce téléphone, à la place de « Changer les membres ». */
+  actions?: { libelle: string; surClic: () => void }[];
+  /** En ligne : une ligne pour qui attend le patron. */
+  attente?: string | null;
 }
 
 const TITRES = {
@@ -32,7 +37,7 @@ const TITRES = {
   ardoise: 'Entrée au culot',
 } as const;
 
-export function Fin({ partie, instant, surMancheSuivante, surRegistre }: FinProps) {
+export function Fin({ partie, instant, surMancheSuivante, surRegistre, actions, attente = null }: FinProps) {
   const { mode, W, reduit } = useScene();
   const pay = mode === 'pay';
   const r = revelation(partie);
@@ -110,8 +115,9 @@ export function Fin({ partie, instant, surMancheSuivante, surRegistre }: FinProp
           lignes={lignes}
           couleur="gagne"
           surRejouer={surMancheSuivante}
-          actions={[{ libelle: 'Changer les membres', surClic: surRegistre }]}
+          actions={actions ?? [{ libelle: 'Changer les membres', surClic: surRegistre }]}
         >
+          {attente && <p className="attente-patron">{attente}</p>}
           <div className="mots-fin">
             <div>
               <span>LE MOT DES CIVILS</span>

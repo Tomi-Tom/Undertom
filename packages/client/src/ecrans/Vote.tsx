@@ -269,7 +269,7 @@ export function Vote({ partie, scrutin, surDesigner, surSort, surBulletin, surRe
 
 // ---------------------------------------------------------------- Dépouillement et sort
 
-function Depouillement({
+export function Depouillement({
   scrutin,
   nomDe,
   place,

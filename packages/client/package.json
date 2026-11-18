@@ -19,7 +19,8 @@
     "@tombp/arcade": "file:../../vendor/tombp-arcade-0.1.3.tgz",
     "@undertom/engine": "*",
     "react": "^19.0.0",
-    "react-dom": "^19.0.0"
+    "react-dom": "^19.0.0",
+    "@undertom/server": "*"
   },
   "devDependencies": {
     "@testing-library/jest-dom": "^6.6.3",

@@ -34,6 +34,10 @@ export interface EliminationProps {
   surContinuer: () => void;
   /** Le verdict est affiché (le carnet peut alors montrer le rôle sans rien gâcher). */
   surVerdict?: () => void;
+  /** En ligne : la fin de manche, dite par le salon (les rôles des autres ne sont pas connus ici). */
+  fin?: boolean;
+  /** En ligne : ce n'est pas à ce téléphone de reprendre la main ; on l'écrit à la place du bouton. */
+  attente?: string | null;
 }
 
 const TEXTES: Record<Role, { titre: string; dit: (nom: string) => string }> = {
@@ -42,7 +46,7 @@ const TEXTES: Record<Role, { titre: string; dit: (nom: string) => string }> = {
   ardoise: { titre: 'L’Ardoise !', dit: (n) => `${n} n’avait aucun mot. Il lui reste une chance : deviner celui des civils.` },
 };
 
-export function Elimination({ partie, instant, surContinuer, surVerdict }: EliminationProps) {
+export function Elimination({ partie, instant, surContinuer, surVerdict, fin: finImposee, attente = null }: EliminationProps) {
   const { mode, palier, reduit, W, H } = useScene();
   const portrait = mode === 'por';
   const elim = derniereElimination(partie);
@@ -164,7 +168,7 @@ export function Elimination({ partie, instant, surContinuer, surVerdict }: Elimi
   const nom = partie.joueurs.find((j) => j.id === elim.joueur)?.nom ?? '';
   const place = partie.joueurs.findIndex((j) => j.id === elim.joueur);
   const atteinte = (e: Etape) => ORDRE.indexOf(etape) >= ORDRE.indexOf(e);
-  const fin = campVainqueur(m) !== null;
+  const fin = finImposee ?? campVainqueur(m) !== null;
   const etapeRevocation = atteinte('perfore') ? 'perfore' : atteinte('coin') ? 'coin' : 'rien';
 
   return (
@@ -210,9 +214,13 @@ export function Elimination({ partie, instant, surContinuer, surVerdict }: Elimi
             <h2 role="status">{TEXTES[role].titre}</h2>
             <p>{TEXTES[role].dit(nom)}</p>
             <div className="actions">
-              <button ref={bouton} type="button" className="laiton grand" onClick={surContinuer}>
-                {role === 'ardoise' ? 'Tenter le culot' : fin ? 'Voir la fin de manche' : 'Reprendre le tour'}
-              </button>
+              {attente ? (
+                <p className="attente-patron">{attente}</p>
+              ) : (
+                <button ref={bouton} type="button" className="laiton grand" onClick={surContinuer}>
+                  {role === 'ardoise' ? 'Tenter le culot' : fin ? 'Voir la fin de manche' : 'Reprendre le tour'}
+                </button>
+              )}
             </div>
           </>
         )}

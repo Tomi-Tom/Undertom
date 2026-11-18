@@ -23,9 +23,15 @@ export interface ArdoiseProps {
   instant: boolean;
   surTenter: (proposition: string) => void;
   surContinuer: () => void;
+  /** En ligne : la fin de manche après un échec, dite par le salon. */
+  fin?: boolean;
+  /** En ligne : seule l'Ardoise raccompagnée tape ; les autres attendent son mot. */
+  peutTenter?: boolean;
+  /** En ligne : ce n'est pas à ce téléphone de reprendre la main. */
+  attente?: string | null;
 }
 
-export function Ardoise({ partie, instant, surTenter, surContinuer }: ArdoiseProps) {
+export function Ardoise({ partie, instant, surTenter, surContinuer, fin, peutTenter = true, attente = null }: ArdoiseProps) {
   const [mot, setMot] = useState('');
   const champ = useRef<HTMLInputElement>(null);
   const suite = useRef<HTMLButtonElement>(null);
@@ -36,6 +42,7 @@ export function Ardoise({ partie, instant, surTenter, surContinuer }: ArdoisePro
 
   useEffect(() => {
     if (!tentative) {
+      if (!peutTenter) return undefined;
       const id = window.setTimeout(() => champ.current?.focus({ preventScroll: true }), 50);
       return () => window.clearTimeout(id);
     }
@@ -65,7 +72,7 @@ export function Ardoise({ partie, instant, surTenter, surContinuer }: ArdoisePro
   };
 
   // Après une tentative ratée, la manche continue-t-elle ?
-  const finApresRate = campVainqueur(m) !== null;
+  const finApresRate = fin ?? campVainqueur(m) !== null;
   const ouvert = !tentative || tentative.reussie;
 
   return (
@@ -81,7 +88,13 @@ export function Ardoise({ partie, instant, surTenter, surContinuer }: ArdoisePro
       <div className="ard-judas">
         <Judas ouvert={ouvert} yeux={ouvert} />
       </div>
-      {!tentative && (
+      {!tentative && !peutTenter && (
+        <div className="ard-form ard-attente" role="status">
+          <label>« Le mot de passe ? »</label>
+          <p>{nom} cherche le mot des civils…</p>
+        </div>
+      )}
+      {!tentative && peutTenter && (
         <form className="ard-form" onSubmit={envoyer} autoComplete="off">
           <label htmlFor="ard-mot">« Le mot de passe ? »</label>
           <input
@@ -116,9 +129,13 @@ export function Ardoise({ partie, instant, surTenter, surContinuer }: ArdoisePro
                 ? `Ce n’était pas le mot. Le judas claque, ${nom} reste dehors.`
                 : `${nom} renonce. Le judas se referme.`}
           </p>
-          <button ref={suite} type="button" className="laiton grand" onClick={surContinuer}>
-            {tentative.reussie || finApresRate ? 'Voir la fin de manche' : 'Reprendre le tour'}
-          </button>
+          {attente ? (
+            <p className="attente-patron">{attente}</p>
+          ) : (
+            <button ref={suite} type="button" className="laiton grand" onClick={surContinuer}>
+              {tentative.reussie || finApresRate ? 'Voir la fin de manche' : 'Reprendre le tour'}
+            </button>
+          )}
         </div>
       )}
     </section>

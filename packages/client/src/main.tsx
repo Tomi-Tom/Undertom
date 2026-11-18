@@ -12,7 +12,7 @@ import '@fontsource/poiret-one/latin-400.css';
 import '@fontsource-variable/bodoni-moda/opsz-italic.css';
 import '@fontsource-variable/josefin-sans/wght.css';
 
-import { App } from './App.js';
+import { Racine } from './Racine.js';
 import { armerSons } from './lib/sons.js';
 import './styles.css';
 
@@ -24,6 +24,6 @@ armerSons();
 
 createRoot(racine).render(
   <StrictMode>
-    <App />
+    <Racine />
   </StrictMode>,
 );

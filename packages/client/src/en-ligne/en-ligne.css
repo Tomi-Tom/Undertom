@@ -1,0 +1,640 @@
+/* ===================== Le salon privé (en ligne) =====================
+   Les mêmes lieux que la grande salle ; ici seulement ce qui s'ajoute :
+   la petite porte, le code, la plaque du salon, le mot tapé au comptoir,
+   les jetons nommés du vote à découvert. */
+
+/* ---------- Le code du salon : quatre lettres de laiton ---------- */
+.code-salon {
+  display: inline-flex;
+  gap: 10px;
+  vertical-align: middle;
+}
+.code-salon b {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 74px;
+  height: 92px;
+  font: 400 64px/1 var(--titre);
+  color: #241808;
+  background: linear-gradient(180deg, #f6dd96 0%, #d4ad55 38%, #a87c2c 62%, #e3c06c 100%);
+  clip-path: polygon(10px 0, calc(100% - 10px) 0, 100% 10px, 100% calc(100% - 10px), calc(100% - 10px) 100%, 10px 100%, 0 calc(100% - 10px), 0 10px);
+  text-shadow: 0 1px 0 rgba(255, 240, 200, 0.6);
+}
+.por .code-salon b {
+  width: 46px;
+  height: 56px;
+  font-size: 38px;
+}
+.code-salon.petit {
+  gap: 3px;
+}
+.code-salon.petit b,
+.por .code-salon.petit b {
+  width: auto;
+  height: auto;
+  padding: 4px 6px 2px;
+  font-size: 20px;
+  clip-path: none;
+}
+.por .code-salon.petit b {
+  font-size: 13px;
+  padding: 2px 3px 1px;
+}
+
+/* ---------- La plaque du salon, dans le coin ---------- */
+.plaque-salon {
+  position: absolute;
+  z-index: 45;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border: 1px solid rgba(201, 162, 74, 0.55);
+  background: rgba(12, 11, 10, 0.82);
+  color: var(--laiton-clair);
+  font: 400 18px/1 var(--fin);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.pay .plaque-salon {
+  left: 28px;
+  bottom: 24px;
+  padding: 8px 14px;
+}
+.por .plaque-salon {
+  left: 8px;
+  top: 8px;
+  padding: 4px 8px;
+  gap: 5px;
+  font-size: 11px;
+}
+.plaque-salon i {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #4fbf7f;
+  box-shadow: 0 0 8px #4fbf7f;
+}
+.plaque-salon.coupe i {
+  background: #e0a33a;
+  box-shadow: 0 0 8px #e0a33a;
+  animation: gresille 0.9s steps(2) infinite;
+}
+.plaque-salon em {
+  font: italic 400 15px/1 var(--plume);
+  text-transform: none;
+  letter-spacing: 0;
+  color: #e0c48a;
+}
+.por .plaque-salon em {
+  font-size: 11px;
+}
+@keyframes gresille {
+  50% {
+    opacity: 0.3;
+  }
+}
+.reduit .plaque-salon.coupe i {
+  animation: none;
+}
+/* Au téléphone, la plaque ne doit pas couvrir le son ni les titres. */
+.por.en-ligne[data-phase='reglages'] .plaque-salon {
+  display: none;
+}
+
+/* ---------- Les attentes : « le patron reprend la main » ---------- */
+.attente-patron {
+  margin: 0;
+  font: italic 400 26px/1.3 var(--plume);
+  color: #d9c79f;
+  text-align: center;
+}
+.por .attente-patron {
+  font-size: 14px;
+}
+.page .attente-patron {
+  color: #6b5841;
+  flex: 1;
+}
+
+/* Carte ou jeton d'un membre dont la ligne est coupée. */
+.carte.hors-ligne,
+.hors-ligne .carte,
+.hors-ligne .jeton {
+  opacity: 0.5;
+  filter: grayscale(0.7);
+}
+
+/* ---------- Le seuil : la petite porte du fond ---------- */
+.v-seuil {
+  background: radial-gradient(ellipse 80% 70% at 50% 40%, #1a3f33, #08140f 80%);
+}
+.seuil-porte {
+  position: absolute;
+  background: linear-gradient(90deg, #120d0a, #1e1611 50%, #120d0a);
+  box-shadow: 0 0 0 10px #2b1d12, 0 30px 60px rgba(0, 0, 0, 0.7);
+}
+.pay .seuil-porte {
+  left: 170px;
+  top: 150px;
+  width: 420px;
+  height: 780px;
+}
+.por .seuil-porte {
+  display: none;
+}
+.seuil-porte .marqueterie {
+  position: absolute;
+  inset: 24px;
+  width: calc(100% - 48px);
+  height: calc(100% - 48px);
+}
+.seuil-judas {
+  position: absolute;
+  left: 50%;
+  top: 170px;
+  width: 220px;
+  transform: translateX(-50%);
+}
+.plaque-privee {
+  position: absolute;
+  left: 50%;
+  bottom: 160px;
+  transform: translateX(-50%);
+  padding: 8px 24px 4px;
+  border: 2px solid var(--laiton);
+  font: 400 34px/1 var(--titre);
+  letter-spacing: 0.2em;
+  color: var(--laiton-clair);
+}
+.carton {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  background: linear-gradient(90deg, #e9dcbc, #f3e9d1 12%, #efe3c6);
+  color: var(--encre);
+  box-shadow: 0 40px 70px rgba(0, 0, 0, 0.7), inset 0 0 0 3px #c9a24a, inset 0 0 0 9px #efe3c6, inset 0 0 0 10px rgba(122, 90, 30, 0.6);
+}
+.pay .carton {
+  left: 700px;
+  top: 150px;
+  width: 1050px;
+  height: 780px;
+  padding: 56px 72px;
+}
+.por .carton {
+  left: 10px;
+  right: 10px;
+  top: 64px;
+  bottom: 12px;
+  padding: 22px 18px;
+}
+.carton h2 {
+  margin: 0;
+  font: 400 64px/1 var(--titre);
+  color: #2a1e12;
+}
+.carton h2 small {
+  display: block;
+  margin-top: 12px;
+  font: italic 400 26px/1.25 var(--plume);
+  color: #6b5841;
+}
+.por .carton h2 {
+  font-size: 32px;
+}
+.por .carton h2 small {
+  font-size: 15px;
+  margin-top: 6px;
+}
+.carton input {
+  font: 600 30px/1.2 var(--texte);
+  color: var(--encre);
+  background: rgba(255, 255, 255, 0.5);
+  border: 0;
+  border-bottom: 2px solid #8e6a26;
+  padding: 10px 12px 6px;
+  min-width: 0;
+}
+.por .carton input {
+  font-size: 18px;
+  padding: 8px 8px 4px;
+}
+.carton input:focus-visible {
+  outline-offset: 2px;
+}
+.champ-nom {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 40px;
+}
+.por .champ-nom {
+  margin-top: 18px;
+  gap: 4px;
+}
+.champ-nom span,
+.titre-porte {
+  font: 400 20px/1 var(--fin);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #7a5a1e;
+}
+.por .champ-nom span,
+.por .titre-porte {
+  font-size: 13px;
+}
+.deux-portes {
+  display: flex;
+  gap: 40px;
+  margin-top: 44px;
+  align-items: stretch;
+}
+.por .deux-portes {
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 18px;
+}
+.deux-portes > form,
+.deux-portes > div:not(.ou) {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.por .deux-portes > form,
+.por .deux-portes > div:not(.ou) {
+  gap: 8px;
+}
+.deux-portes .ou {
+  align-self: center;
+  font: italic 400 26px/1 var(--plume);
+  color: #8a7351;
+}
+.por .deux-portes .ou {
+  font-size: 15px;
+}
+.carton .champ-code {
+  font: 400 54px/1 var(--titre);
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  text-align: center;
+}
+.por .carton .champ-code {
+  font-size: 32px;
+}
+.reserver p {
+  margin: 0;
+  font: italic 400 22px/1.3 var(--plume);
+  color: #5d4a33;
+  flex: 1;
+}
+.por .reserver p {
+  font-size: 14px;
+}
+.carton .filet {
+  color: #6e4f17;
+  text-decoration-color: rgba(110, 79, 23, 0.45);
+}
+.message-seuil {
+  min-height: 1.4em;
+  margin-top: auto;
+  padding-top: 18px;
+  font: 600 22px/1.3 var(--texte);
+  color: var(--sceau);
+}
+.por .message-seuil {
+  font-size: 14px;
+  padding-top: 10px;
+}
+.retour-seuil {
+  align-self: flex-start;
+}
+.bientot p {
+  margin: 34px 0 0;
+  font: italic 400 28px/1.35 var(--plume);
+  color: #4a3a26;
+}
+.bientot b {
+  font: 400 1.1em/1 var(--titre);
+  font-style: normal;
+  color: #8e2a1e;
+}
+.por .bientot p {
+  font-size: 16px;
+  margin-top: 18px;
+}
+
+/* ---------- Le salon (lobby) : l'invitation et les membres ---------- */
+.v-salon fieldset {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+}
+.invitation {
+  display: flex;
+  align-items: center;
+  gap: 28px;
+  margin-top: 22px;
+}
+.por .invitation {
+  gap: 10px;
+  margin-top: 10px;
+  flex-wrap: wrap;
+}
+.actions-invit {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.por .actions-invit {
+  flex-direction: row;
+  align-items: center;
+}
+.note-invit {
+  font: italic 400 19px/1.2 var(--plume);
+  color: #6b5841;
+}
+.por .note-invit {
+  font-size: 12px;
+}
+.membres .patron {
+  font: 400 15px/1 var(--fin);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #fff3d6;
+  background: #7a5a1e;
+  padding: 4px 8px 2px;
+}
+.por .membres .patron {
+  font-size: 10px;
+  padding: 2px 4px 1px;
+}
+.membres .etat-membre {
+  font: italic 400 16px/1 var(--plume);
+  color: #a2412f;
+}
+.por .membres .etat-membre {
+  font-size: 11px;
+}
+.membres li.hors-ligne .n {
+  opacity: 0.55;
+}
+.membres li.moi .n em {
+  font: italic 400 0.75em/1 var(--plume);
+  color: #8a7351;
+}
+.page.d.lecture .categories button:disabled,
+.page.d.lecture .options .case:disabled,
+.page.d.lecture .tours-vote button:disabled,
+.page.d.lecture .pas button:disabled {
+  cursor: default;
+  filter: none;
+  opacity: 0.85;
+}
+.v-salon .options .case:disabled {
+  cursor: default;
+}
+
+/* ---------- Le comptoir : le mot tapé, ce que chacun a dit ---------- */
+.mon-indice {
+  position: absolute;
+  z-index: 3;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 18px;
+}
+.pay .mon-indice {
+  left: 360px;
+  right: 360px;
+  top: 470px;
+}
+.por .mon-indice {
+  left: 12px;
+  right: 12px;
+  top: 418px;
+  flex-direction: column;
+  gap: 6px;
+}
+.mon-indice input {
+  flex: 1;
+  min-width: 0;
+  font: 400 44px/1.1 var(--titre);
+  text-align: center;
+  color: var(--encre);
+  background: linear-gradient(180deg, #f3e9d1, #e9dcbc);
+  border: 0;
+  border-bottom: 3px solid var(--laiton);
+  padding: 12px 16px 8px;
+}
+.por .mon-indice input {
+  width: 100%;
+  font-size: 24px;
+  padding: 8px 10px 6px;
+}
+.por .mon-indice .laiton {
+  width: 100%;
+}
+.pay .v-comptoir .parle.a-moi {
+  top: 230px;
+}
+.pay .v-comptoir .actions-parole {
+  top: 590px;
+}
+.por .v-comptoir .parle {
+  top: 236px;
+}
+.por .v-comptoir .parle.a-moi {
+  top: 226px;
+}
+.por .v-comptoir .vedette {
+  top: 54px;
+}
+.parle.a-moi h2 {
+  color: var(--laiton-clair);
+}
+.rangee-mots .place .rang {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  text-align: center;
+}
+.rangee-mots .place .rang.dit {
+  font: italic 400 24px/1.15 var(--plume);
+  color: #fff3d6;
+  letter-spacing: 0;
+}
+.zinc-mots {
+  position: absolute;
+  z-index: 2;
+  left: 10px;
+  right: 10px;
+  top: 548px;
+  bottom: 108px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  grid-template-columns: 1fr;
+  grid-auto-rows: minmax(0, 30px);
+  align-content: start;
+  gap: 2px 8px;
+  overflow: hidden;
+}
+.zinc-mots:has(li:nth-child(8)) {
+  grid-template-columns: 1fr 1fr;
+}
+.zinc-mots li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  font: 600 14px/1 var(--texte);
+  color: #e8dcc0;
+}
+.zinc-mots li .jeton {
+  width: 22px;
+  height: 22px;
+  flex: none;
+}
+.zinc-mots li .n {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 40%;
+}
+.zinc-mots li .dit {
+  font: italic 400 15px/1 var(--plume);
+  color: #fff3d6;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.zinc-mots li.actif .n {
+  color: var(--laiton-clair);
+}
+.zinc-mots li.actif {
+  background: rgba(201, 162, 74, 0.16);
+}
+.zinc-mots li.passe {
+  opacity: 0.85;
+}
+
+/* ---------- La banquette : qui a voté, les jetons nommés ---------- */
+.ont-vote {
+  position: absolute;
+  z-index: 3;
+  display: flex;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  justify-content: center;
+  left: 0;
+  right: 0;
+}
+.pay .ont-vote {
+  top: 184px;
+}
+.por .ont-vote {
+  top: 128px;
+  gap: 3px;
+  flex-wrap: wrap;
+  padding: 0 10px;
+}
+.ont-vote .jeton {
+  width: 34px;
+  height: 34px;
+  opacity: 0.3;
+  filter: grayscale(1);
+  transition: opacity 0.3s, filter 0.3s;
+}
+.por .ont-vote .jeton {
+  width: 20px;
+  height: 20px;
+}
+.ont-vote li.oui .jeton {
+  opacity: 1;
+  filter: none;
+}
+.jetons-nommes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px;
+  justify-content: center;
+  margin-top: 8px;
+  min-height: 30px;
+}
+.jetons-nommes .jeton {
+  width: 28px;
+  height: 28px;
+}
+.por .jetons-nommes {
+  min-height: 16px;
+  margin-top: 4px;
+}
+.por .jetons-nommes .jeton {
+  width: 15px;
+  height: 15px;
+}
+.v-banquette .tablee {
+  z-index: 2;
+}
+.abstentions {
+  position: absolute;
+  left: 0;
+  right: 0;
+  margin: 0;
+  text-align: center;
+  font: italic 400 22px/1 var(--plume);
+  color: #bfb196;
+}
+.pay .abstentions {
+  top: 200px;
+}
+.por .abstentions {
+  top: 136px;
+  font-size: 13px;
+}
+
+/* ---------- Le culot vu des autres ---------- */
+.ard-attente p {
+  margin: 10px 0 0;
+  font: italic 400 30px/1.3 var(--plume);
+  color: #e3d3ae;
+  text-align: center;
+}
+.por .ard-attente p {
+  font-size: 16px;
+}
+.ard-result .attente-patron,
+.verdict .attente-patron {
+  margin-top: 14px;
+}
+
+/* ---------- Le menu du salon ---------- */
+.menu-salon .note-menu {
+  margin: 12px 0 0;
+  font: italic 400 20px/1.2 var(--plume);
+  color: #d9c79f;
+}
+
+/* ---------- L'accueil : la petite porte du salon privé ---------- */
+.porte-privee {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+}
+.porte-privee small {
+  font: italic 400 15px/1.2 var(--plume);
+  color: #cbb98f;
+  letter-spacing: 0;
+}
+.porte-privee .bientot-tag {
+  font: 400 13px/1 var(--fin);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #e0a33a;
+}
