@@ -1,0 +1,82 @@
+/**
+ * Comparaison tolérante des mots, et nettoyage des noms de joueurs.
+ *
+ * Quand l'Ardoise éliminée tape le mot des civils, on veut juger son idée,
+ * pas son orthographe au clavier d'un téléphone : « l'éclair », « Eclairs »,
+ * « ÉCLAIR » valent « Éclair ». La comparaison ignore donc :
+ *  - les accents, cédilles et ligatures (é → e, ç → c, œ → oe, æ → ae) ;
+ *  - les majuscules ;
+ *  - les espaces, tirets, apostrophes et la ponctuation (« pomme-de-terre »,
+ *    « pomme de terre » et « pommedeterre » se valent) ;
+ *  - un article en tête : le, la, les, l', un, une, des ;
+ *  - le pluriel simple : un s ou un x final sur chaque mot.
+ * Elle reste stricte sur tout le reste : pas de tolérance aux fautes de
+ * frappe, sinon « Thé » finirait par valoir « Té ».
+ */
+
+const ARTICLES = new Set(['le', 'la', 'les', 'l', 'un', 'une', 'des']);
+
+/** Minuscules, sans accents ni ligatures, ponctuation remplacée par des espaces. */
+function aplatir(texte: string): string {
+  return texte
+    .normalize('NFKD')
+    .replace(/[̀-ͯ]/g, '')
+    .toLowerCase()
+    .replace(/œ/g, 'oe')
+    .replace(/æ/g, 'ae')
+    .replace(/ß/g, 'ss')
+    .replace(/[^a-z0-9]+/g, ' ')
+    .trim();
+}
+
+/** Retire un s ou un x final (pluriel simple), sans jamais vider le mot. */
+function singulier(mot: string): string {
+  if (mot.length > 2 && (mot.endsWith('s') || mot.endsWith('x'))) return mot.slice(0, -1);
+  return mot;
+}
+
+/** Les mots d'une saisie, aplatis, sans l'article de tête. */
+function motsSansArticle(texte: string): string[] {
+  const mots = aplatir(texte).split(' ').filter((m) => m.length > 0);
+  if (mots.length > 1 && ARTICLES.has(mots[0] as string)) mots.shift();
+  return mots;
+}
+
+/**
+ * La forme canonique d'un mot : ce qui reste quand on a ôté tout ce que la
+ * comparaison ignore (pluriel ôté mot par mot). Sert à repérer les doublons.
+ */
+export function formeCanonique(texte: string): string {
+  return motsSansArticle(texte).map(singulier).join('');
+}
+
+/**
+ * Les formes sous lesquelles une saisie peut être reconnue : pluriel ôté mot
+ * par mot (« pains au chocolat »), ou seulement à la fin une fois les espaces
+ * retirés (« sousmarin » pour « sous-marin », dont le « sous » perdrait
+ * sinon son s).
+ */
+function formes(texte: string): string[] {
+  const mots = motsSansArticle(texte);
+  return [mots.map(singulier).join(''), singulier(mots.join(''))];
+}
+
+/** Vrai si la proposition désigne le même mot que la référence. */
+export function memeMot(proposition: string, reference: string): boolean {
+  const p = formes(proposition).filter((f) => f.length > 0);
+  const r = formes(reference);
+  return p.some((f) => r.includes(f));
+}
+
+/** Longueur maximale d'un nom de joueur, après nettoyage. */
+export const NOM_LONGUEUR_MAX = 20;
+
+/** Un nom de joueur nettoyé : espaces de bord ôtés, espaces internes réduits à un seul. */
+export function nettoyerNom(nom: string): string {
+  return nom.normalize('NFC').replace(/\s+/g, ' ').trim();
+}
+
+/** La clé d'unicité d'un nom : deux noms de même clé se confondraient à table (« Tom » et « tom »). */
+export function cleNom(nom: string): string {
+  return aplatir(nettoyerNom(nom)).replace(/ /g, '') || nettoyerNom(nom).toLowerCase();
+}
