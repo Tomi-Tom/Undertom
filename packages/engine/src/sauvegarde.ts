@@ -9,7 +9,7 @@
 
 import { JOUEURS_MAX, JOUEURS_MIN, problemeComposition } from './composition.js';
 import { ErreurUndertom } from './erreurs.js';
-import { campVainqueur } from './partie.js';
+import { campVainqueur, INDICE_LONGUEUR_MAX, TOURS_AVANT_VOTE_MAX, TOURS_AVANT_VOTE_MIN } from './partie.js';
 import { estIdCategorie, paireParId } from './mots.js';
 import { estEtatRng } from './rng.js';
 import type { Manche, Partie, Phase, Role } from './types.js';
@@ -31,6 +31,11 @@ export function restaurer(sauvegarde: string | unknown): Partie {
   if (typeof brut !== 'object' || brut === null || (brut as { version?: unknown }).version !== 1) {
     throw new ErreurUndertom('sauvegarde', 'Sauvegarde d’une version inconnue.');
   }
+  try {
+    completerAncienne(brut as Partie);
+  } catch {
+    // La vérification qui suit dira ce qui cloche.
+  }
   let problemes: string[];
   try {
     problemes = problemesPartie(brut as Partie);
@@ -41,6 +46,21 @@ export function restaurer(sauvegarde: string | unknown): Partie {
     throw new ErreurUndertom('sauvegarde', `Sauvegarde incohérente : ${problemes[0]}.`);
   }
   return brut as Partie;
+}
+
+/**
+ * Une sauvegarde d'avant les tours réglables et le carnet (même version 1) :
+ * un seul tour avant le vote, carnet vide. Les champs présents ne sont pas touchés.
+ */
+function completerAncienne(p: Partie): void {
+  if (p.reglages && (p.reglages as Partial<Partie['reglages']>).toursAvantVote === undefined) {
+    p.reglages.toursAvantVote = 1;
+  }
+  const m = p.manche as (Partial<Manche> & { tour: number }) | null;
+  if (m) {
+    if (m.indices === undefined) m.indices = [];
+    if (m.tourEntreVotes === undefined) m.tourEntreVotes = m.tour > 0 ? 1 : 0;
+  }
 }
 
 /**
@@ -64,6 +84,10 @@ export function problemesPartie(p: Partie): string[] {
   }
   if (!Array.isArray(p.pairesJouees) || !p.pairesJouees.every((id) => paireParId(id) !== undefined)) {
     pb.push('paire jouée inconnue');
+  }
+  const tav = p.reglages.toursAvantVote;
+  if (!Number.isInteger(tav) || tav < TOURS_AVANT_VOTE_MIN || tav > TOURS_AVANT_VOTE_MAX) {
+    pb.push('nombre de tours avant le vote invalide');
   }
   if (!Number.isInteger(p.manchesJouees) || p.manchesJouees < 0) pb.push('compte de manches invalide');
 
@@ -125,6 +149,38 @@ function problemesManche(p: Partie, m: Manche): string[] {
     if (m.roles[t.joueur] !== 'ardoise' || !elimines.includes(t.joueur)) pb.push('tentative d’un non-Ardoise');
   }
   if (new Set(m.tentatives.map((t) => t.joueur)).size !== m.tentatives.length) pb.push('Ardoise qui tente deux fois');
+
+  // Tours : le rang depuis le dernier vote ne dépasse ni le réglage ni le tour.
+  const tav = p.reglages.toursAvantVote;
+  if (!Number.isInteger(m.tourEntreVotes) || m.tourEntreVotes < 0 || m.tourEntreVotes > m.tour) {
+    pb.push('rang du tour invalide');
+  } else if ((p.phase === 'parole' || p.phase === 'vote') && (m.tourEntreVotes < 1 || m.tourEntreVotes > tav)) {
+    pb.push('plus de tours que prévu avant le vote');
+  }
+
+  // Carnet : des mots courts, d'un joueur à table à ce tour-là, une fois par tour.
+  if (!Array.isArray(m.indices)) pb.push('carnet invalide');
+  else {
+    const cles = new Set<string>();
+    for (const x of m.indices) {
+      const e = m.eliminations.find((y) => y.joueur === x.joueur);
+      if (
+        typeof x.mot !== 'string' ||
+        x.mot.trim() === '' ||
+        [...x.mot].length > INDICE_LONGUEUR_MAX ||
+        !ids.includes(x.joueur) ||
+        !Number.isInteger(x.tour) ||
+        x.tour < 1 ||
+        x.tour > m.tour ||
+        (e !== undefined && x.tour > e.tour)
+      ) {
+        pb.push('mot du carnet invalide');
+      }
+      const cle = `${x.joueur}:${x.tour}`;
+      if (cles.has(cle)) pb.push('deux mots au carnet pour un même tour');
+      cles.add(cle);
+    }
+  }
 
   const enCours = p.phase !== 'distribution' && p.phase !== 'fin';
   if (p.phase === 'distribution' && (m.eliminations.length > 0 || m.tour !== 0)) pb.push('élimination avant la parole');

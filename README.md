@@ -37,7 +37,7 @@ Node 20 ou plus.
 ```sh
 npm install
 npm run typecheck   # TypeScript strict
-npm test            # vitest : règles, votes, victoires, mots, reprise, 10 000 manches simulées (~30 s)
+npm test            # vitest : règles, votes, victoires, mots, reprise, 10 000 manches simulées (~1 min)
 npm run build       # compile le moteur et le client (packages/client/dist)
 npm run dev         # le jeu sur http://localhost:5191
 ```
@@ -85,12 +85,17 @@ import * as T from '@undertom/engine';
 let p = T.nouvellePartie({ graine: Date.now(), noms: ['Alice', 'Bruno', 'Chloé', 'David'] });
 // reglages : definirJoueurs, ajouterJoueur, retirerJoueur, renommerJoueur, deplacerJoueur,
 //            definirComposition (null = suggestion), definirCategories, definirModeVote,
-//            definirMinuteur, definirBareme, compositionSuggeree(n), problemeComposition(n, c)
+//            definirMinuteur, definirToursAvantVote(p, 1|2|3), definirBareme,
+//            compositionSuggeree(n), problemeComposition(n, c)
 p = T.lancerManche(p);                    // → distribution
 T.vueSecrete(p, id);                      // { type: 'mot', mot } | { type: 'ardoise' } — aussi « revoir mon mot »
 p = T.marquerVu(p, id);  T.restentAVoir(p);
 p = T.commencerParole(p);                 // → parole ; T.ordreDeParole(p), p.manche.sens
-p = T.ouvrirVote(p /*, 'secret' */);      // → vote
+p = T.noterIndice(p, id, 'serré');        // le mot qu'il vient de dire ('' efface) ; T.indiceDuTour(p, id)
+T.toursRestants(p);                       // > 0 : p = T.tourSuivant(p) (nouveau tour, même sens)
+T.carnet(p);                              // { tours, lignes: [{ id, nom, place, elimine, role|null, mots: [{ tour, mot|null }] }] }
+p = T.ouvrirVote(p /*, 'secret' */);      // → vote (permis aussi avant la fin des tours prévus)
+p = T.annulerVote(p);                    // ← parole, même tour, tant qu'aucun bulletin n'est déposé
 p = T.designer(p, id);                    // main levée → elimination   (ou T.departagerAuSort(p, ids))
 p = T.deposerBulletin(p, votant, cible);  // secret : T.votantsRestants(p), T.choixPossibles(p, votant)
 T.derniereElimination(p);                 // { joueur, role, par } : la révélation

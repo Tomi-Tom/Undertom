@@ -15,6 +15,8 @@ export type CodeErreur =
   | 'joueur-elimine'
   | 'distribution-incomplete'
   | 'vote'
+  | 'parole'
+  | 'indice'
   | 'sauvegarde';
 
 export class ErreurUndertom extends Error {

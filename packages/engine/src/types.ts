@@ -53,6 +53,8 @@ export interface Reglages {
   modeVote: ModeVote;
   /** Durée conseillée de la parole par joueur, en secondes (le moteur ne la décompte pas). */
   minuteurParole: number | null;
+  /** Tours de parole avant chaque vote (1 à 3) ; refaits après chaque élimination. */
+  toursAvantVote: number;
   bareme: Bareme;
 }
 
@@ -95,6 +97,17 @@ export interface Vote {
   decomptes: Decompte[];
 }
 
+/**
+ * Le mot qu'un joueur a dit à voix haute pendant un tour de parole, noté pour
+ * le carnet. Jamais un mot secret : seulement ce que la table a entendu.
+ */
+export interface Indice {
+  joueur: string;
+  /** Le tour de parole (1, 2…) où il l'a dit. */
+  tour: number;
+  mot: string;
+}
+
 export interface ResultatManche {
   camp: Camp;
   /** Tous les joueurs du camp gagnant, éliminés compris (l'Ardoise seule si elle a trouvé). */
@@ -108,6 +121,7 @@ export type Evenement =
   | { type: 'distribution'; manche: number }
   | { type: 'tour-de-parole'; tour: number; premier: string; sens: Sens }
   | { type: 'vote-ouvert'; tour: number; mode: ModeVote }
+  | { type: 'vote-annule'; tour: number }
   | { type: 'egalite'; exAequo: string[]; suite: 'revote' | 'tirage' }
   | { type: 'tirage'; parmi: string[]; designe: string }
   | { type: 'elimination'; joueur: string; role: Role; par: ModeElimination }
@@ -125,13 +139,17 @@ export interface Manche {
   /** Joueurs ayant déjà vu leur mot pendant la distribution. */
   vus: string[];
   eliminations: Elimination[];
-  /** Tour de parole en cours (1, 2…). */
+  /** Tour de parole en cours (1, 2…), compté depuis le début de la manche. */
   tour: number;
+  /** Rang du tour en cours depuis le dernier vote (1 à `toursAvantVote`). */
+  tourEntreVotes: number;
   sens: Sens;
   /** Survivants dans l'ordre de parole du tour (le premier n'est jamais une Ardoise). */
   ordre: string[];
   vote: Vote | null;
   tentatives: TentativeArdoise[];
+  /** Les mots notés au carnet, dans l'ordre où ils ont été notés. */
+  indices: Indice[];
   resultat: ResultatManche | null;
   journal: Evenement[];
 }

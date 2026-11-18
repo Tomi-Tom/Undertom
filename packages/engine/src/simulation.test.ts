@@ -8,6 +8,7 @@ import { describe, expect, it } from 'vitest';
 import { compositionValide, infiltresMax } from './composition.js';
 import { IDS_CATEGORIES } from './mots.js';
 import {
+  annulerVote,
   choixPossibles,
   commencerParole,
   continuer,
@@ -16,11 +17,15 @@ import {
   departagerAuSort,
   deposerBulletin,
   designer,
+  definirToursAvantVote,
   lancerManche,
   mancheSuivante,
   marquerVu,
+  noterIndice,
   nouvellePartie,
   ouvrirVote,
+  tourSuivant,
+  toursRestants,
   revelation,
   tenterMot,
   votantsRestants,
@@ -46,6 +51,8 @@ describe('simulation', () => {
     let egalites = 0;
     let manches = 0;
     let reprises = 0;
+    let tours = 0;
+    let annulations = 0;
 
     while (manches < MANCHES) {
       // Une soirée : réglages au hasard.
@@ -60,6 +67,7 @@ describe('simulation', () => {
         const cats = IDS_CATEGORIES.filter(() => h.pile());
         if (cats.length > 0) p = definirCategories(p, cats);
       }
+      p = definirToursAvantVote(p, 1 + h.entier(3));
       verifier(p);
       p = lancerManche(p);
       const mancheParSoiree = 1 + h.entier(6);
@@ -90,12 +98,21 @@ describe('simulation', () => {
           switch (p.phase) {
             case 'parole': {
               expect(p.manche!.roles[p.manche!.ordre[0]!]).not.toBe('ardoise');
-              p = ouvrirVote(p, h.pile() ? 'secret' : 'main-levee');
+              // Un mot noté au carnet de temps en temps (jamais le sien : refusé ailleurs).
+              if (h.pile()) p = noterIndice(p, h.choisir(p.manche!.ordre), `indice ${p.manche!.tour}`);
+              // Les tours prévus, ou le vote plus tôt une fois sur six.
+              if (toursRestants(p) > 0 && h.entier(6) > 0) {
+                p = tourSuivant(p);
+                tours++;
+              } else p = ouvrirVote(p, h.pile() ? 'secret' : 'main-levee');
               break;
             }
             case 'vote': {
               const v = p.manche!.vote!;
-              if (v.mode === 'main-levee') {
+              if (v.tourDeVote === 1 && Object.keys(v.bulletins).length === 0 && h.entier(30) === 0) {
+                p = annulerVote(p);
+                annulations++;
+              } else if (v.mode === 'main-levee') {
                 if (h.entier(6) === 0) {
                   const parmi = h.melanger(v.candidats).slice(0, 2 + h.entier(v.candidats.length - 1));
                   p = departagerAuSort(p, parmi);
@@ -151,5 +168,7 @@ describe('simulation', () => {
     expect(egalites).toBeGreaterThan(100);
     expect(parTirage.oui).toBeGreaterThan(100);
     expect(reprises).toBeGreaterThan(100);
+    expect(tours).toBeGreaterThan(1000);
+    expect(annulations).toBeGreaterThan(100);
   }, 300_000);
 });

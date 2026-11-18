@@ -53,6 +53,8 @@ qu'il est l'Ardoise. Jamais le mot « civil » ni « taupe ».
 - **Mode de vote** par défaut : à main levée ou secret.
 - **Minuteur** de parole : une durée conseillée en secondes, ou aucun (le moteur la
   garde pour le client, il ne la décompte pas).
+- **Tours de parole avant le vote** : 1, 2 ou 3 (1 par défaut), refaits à l'identique
+  après chaque élimination (`definirToursAvantVote`).
 - **Barème** : civil 2, taupe 10, Ardoise 6 par défaut (modifiable).
 
 ## Une manche
@@ -77,6 +79,21 @@ qu'il est l'Ardoise. Jamais le mot « civil » ni « taupe ».
   fois par manche et gardé à chaque tour. **Choix** : le premier, lui, est retiré à
   chaque tour.
 - Seuls les survivants parlent.
+- **Plusieurs tours avant le vote** : tant que les tours prévus ne sont pas faits,
+  `tourSuivant` relance un tour (mêmes survivants, même sens, premier retiré au sort).
+  Après le dernier, seul le vote est possible. **Choix** : la table peut passer au vote
+  plus tôt (`ouvrirVote` est permis à tout moment de la parole) — si elle est déjà sûre
+  d'elle, la retenir un tour de plus n'apporte rien, et chaque tour en plus donne des
+  indices aux infiltrés. Après une élimination, la série recommence : de nouveau
+  `toursAvantVote` tours.
+- **Le carnet** : chacun peut noter le mot qu'il vient de dire (`noterIndice`), pendant la
+  parole et pour le tour en cours seulement. Facultatif : un mot vide efface ce qui était
+  noté. 30 caractères au plus, espaces nettoyés. **Choix** : **son propre mot secret est
+  refusé** (on ne dit jamais son mot), avec la même comparaison tolérante que pour
+  l'Ardoise ; le mot de l'autre camp, lui, n'est **pas** refusé, sinon le refus
+  trahirait qu'on est la taupe. `carnet(p)` rend, pour chaque membre dans l'ordre de la
+  table, ses mots tour par tour (jusqu'à son élimination), et son rôle seulement s'il est
+  éliminé (ou à la fin de la manche). Le carnet repart vide à chaque manche.
 
 ### 3. Vote
 
@@ -90,6 +107,12 @@ qu'il est l'Ardoise. Jamais le mot « civil » ni « taupe ».
     survivants revotent, y compris les ex-aequo (qui ne peuvent voter que pour un autre
     ex-aequo) ;
   - égalité au revote : **tirage au sort** entre les ex-aequo du revote.
+
+- **Retour au comptoir** (`annulerVote`) : tant que personne n'a rien décidé (aucun
+  bulletin déposé, pas de revote), la table peut refermer le vote et reprendre la
+  parole au même tour, avec le même ordre et le carnet intact. **Choix** : c'est le
+  seul retour en arrière du moteur ; une élimination, un bulletin ou la tentative de
+  l'Ardoise ne se reprennent jamais.
 
 ### 4. Élimination
 
@@ -145,5 +168,6 @@ réglages pendant une manche l'abandonne sans points.
 ## Reprise
 
 L'état complet (hasard compris) est du JSON. `serialiser` puis `restaurer` rendent la
-même partie, qui continue exactement comme si rien ne s'était passé. Une sauvegarde
-incohérente est refusée.
+même partie, qui continue exactement comme si rien ne s'était passé, carnet et tours
+compris. Une sauvegarde incohérente est refusée. Une sauvegarde d'avant les tours
+réglables et le carnet est complétée : un tour avant le vote, carnet vide.

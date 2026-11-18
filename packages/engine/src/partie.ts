@@ -8,7 +8,7 @@
  *
  * Cycle d'une manche :
  *   reglages → lancerManche → distribution → (marquerVu ×n) → commencerParole
- *   → parole → ouvrirVote → vote → (designer | departagerAuSort | deposerBulletin ×n)
+ *   → parole → [tourSuivant ×(toursAvantVote − 1)] → ouvrirVote → vote → (designer | departagerAuSort | deposerBulletin ×n)
  *   → elimination → continuer → [ardoise → tenterMot → continuer] → parole… ou fin
  *   fin → mancheSuivante → distribution…   (ou revenirAuxReglages)
  */
@@ -36,6 +36,7 @@ import type {
   Camp,
   Elimination,
   Evenement,
+  Indice,
   Joueur,
   Manche,
   ModeElimination,
@@ -53,6 +54,14 @@ export const POINTS_CIVIL = 2;
 export const POINTS_TAUPE = 10;
 /** Points d'une Ardoise gagnante (avec les infiltrés, ou seule en trouvant le mot). */
 export const POINTS_ARDOISE = 6;
+
+/** Tours de parole avant chaque vote : 1 par défaut, 3 au plus. */
+export const TOURS_AVANT_VOTE_MIN = 1;
+export const TOURS_AVANT_VOTE_MAX = 3;
+export const TOURS_AVANT_VOTE_PAR_DEFAUT = 1;
+
+/** Longueur maximale d'un mot noté au carnet (en caractères). */
+export const INDICE_LONGUEUR_MAX = 30;
 
 export const BAREME_PAR_DEFAUT: Readonly<Bareme> = {
   civil: POINTS_CIVIL,
@@ -149,6 +158,7 @@ export interface OptionsPartie {
   difficultes?: readonly Difficulte[];
   modeVote?: ModeVote;
   minuteurParole?: number | null;
+  toursAvantVote?: number;
   bareme?: Bareme;
 }
 
@@ -167,6 +177,7 @@ export function nouvellePartie(options: OptionsPartie): Partie {
       difficultes: [1, 2, 3],
       modeVote: 'main-levee',
       minuteurParole: null,
+      toursAvantVote: TOURS_AVANT_VOTE_PAR_DEFAUT,
       bareme: { ...BAREME_PAR_DEFAUT },
     },
     pairesJouees: [],
@@ -180,6 +191,7 @@ export function nouvellePartie(options: OptionsPartie): Partie {
   if (options.composition) p = definirComposition(p, options.composition);
   if (options.modeVote) p = definirModeVote(p, options.modeVote);
   if (options.minuteurParole !== undefined) p = definirMinuteur(p, options.minuteurParole);
+  if (options.toursAvantVote !== undefined) p = definirToursAvantVote(p, options.toursAvantVote);
   if (options.bareme) p = definirBareme(p, options.bareme);
   return p;
 }
@@ -297,6 +309,17 @@ export function definirMinuteur(p: Partie, secondes: number | null): Partie {
   return q;
 }
 
+/** Combien de tours de parole avant chaque vote (1, 2 ou 3). */
+export function definirToursAvantVote(p: Partie, tours: number): Partie {
+  exigerPhase(p, 'reglages');
+  if (!Number.isInteger(tours) || tours < TOURS_AVANT_VOTE_MIN || tours > TOURS_AVANT_VOTE_MAX) {
+    throw new ErreurUndertom('parole', `De ${TOURS_AVANT_VOTE_MIN} à ${TOURS_AVANT_VOTE_MAX} tours de parole avant le vote.`);
+  }
+  const q = cloner(p);
+  q.reglages.toursAvantVote = tours;
+  return q;
+}
+
 export function definirBareme(p: Partie, bareme: Bareme): Partie {
   exigerPhase(p, 'reglages');
   for (const v of [bareme.civil, bareme.taupe, bareme.ardoise]) {
@@ -366,10 +389,12 @@ export function lancerManche(p: Partie): Partie {
     vus: [],
     eliminations: [],
     tour: 0,
+    tourEntreVotes: 0,
     sens: h.pile() ? 'horaire' : 'antihoraire',
     ordre: [],
     vote: null,
     tentatives: [],
+    indices: [],
     resultat: null,
     journal: [{ type: 'distribution', manche: numero }],
   };
@@ -428,8 +453,11 @@ export function restentAVoir(p: Partie): string[] {
 // ---------------------------------------------------------------------------
 // Parole
 
-/** Ordre de parole : premier tiré parmi les survivants non-Ardoise, puis le sens du tour. */
-function nouveauTour(q: Partie, h: Hasard): void {
+/**
+ * Ordre de parole : premier tiré parmi les survivants non-Ardoise, puis le sens du tour.
+ * `apresVote` : premier tour d'une série (début de manche ou après une élimination).
+ */
+function nouveauTour(q: Partie, h: Hasard, apresVote: boolean): void {
   const m = q.manche as Manche;
   const vivants = q.joueurs.map((j) => j.id).filter((id) => estVivant(m, id));
   const eligibles = vivants.filter((id) => m.roles[id] !== 'ardoise');
@@ -437,6 +465,7 @@ function nouveauTour(q: Partie, h: Hasard): void {
   const tableau = m.sens === 'horaire' ? vivants : [...vivants].reverse();
   const i = tableau.indexOf(premier);
   m.tour += 1;
+  m.tourEntreVotes = apresVote ? 1 : m.tourEntreVotes + 1;
   m.ordre = [...tableau.slice(i), ...tableau.slice(0, i)];
   m.vote = null;
   noter(m, { type: 'tour-de-parole', tour: m.tour, premier, sens: m.sens });
@@ -451,9 +480,68 @@ export function commencerParole(p: Partie): Partie {
   }
   const q = cloner(p);
   const h = new Hasard(q.rng);
-  nouveauTour(q, h);
+  nouveauTour(q, h, true);
   q.rng = h.etat();
   return q;
+}
+
+/** Les tours de parole qui restent avant le vote prévu (0 : place au vote). */
+export function toursRestants(p: Partie): number {
+  if (p.phase !== 'parole' || p.manche === null) return 0;
+  return Math.max(0, p.reglages.toursAvantVote - p.manche.tourEntreVotes);
+}
+
+/**
+ * Le tour de parole est fini et les réglages en prévoient un autre avant le
+ * vote : nouveau tour, mêmes survivants, même sens, premier retiré au sort.
+ */
+export function tourSuivant(p: Partie): Partie {
+  exigerPhase(p, 'parole');
+  if (toursRestants(p) === 0) {
+    throw new ErreurUndertom('parole', 'Les tours prévus sont faits : place au vote.');
+  }
+  const q = cloner(p);
+  const h = new Hasard(q.rng);
+  nouveauTour(q, h, false);
+  q.rng = h.etat();
+  return q;
+}
+
+/** Nettoie un mot noté au carnet : espaces de bord ôtés, espaces internes réduits. */
+export function nettoyerIndice(mot: string): string {
+  return mot.replace(/\s+/g, ' ').trim();
+}
+
+/**
+ * Note au carnet le mot que ce joueur vient de dire, pour le tour en cours.
+ * Un mot vide efface ce qu'il avait noté à ce tour (la table peut ne rien noter).
+ * Refusé : un mot trop long, ou son propre mot secret (on ne dit jamais son mot).
+ */
+export function noterIndice(p: Partie, joueur: string, mot: string): Partie {
+  exigerPhase(p, 'parole');
+  const m = exigerManche(p);
+  exigerVivant(p, m, joueur);
+  const propre = nettoyerIndice(mot);
+  if ([...propre].length > INDICE_LONGUEUR_MAX) {
+    throw new ErreurUndertom('indice', `Un mot ou une courte expression : ${INDICE_LONGUEUR_MAX} caractères au plus.`);
+  }
+  const role = m.roles[joueur];
+  const sien = role === 'civil' ? m.motCivils : role === 'taupe' ? m.motTaupes : null;
+  if (sien !== null && propre !== '' && memeMot(propre, sien)) {
+    throw new ErreurUndertom('indice', 'On ne dit jamais son propre mot. Notez celui que la table a entendu.');
+  }
+  const q = cloner(p);
+  const mq = q.manche as Manche;
+  mq.indices = mq.indices.filter((x) => !(x.joueur === joueur && x.tour === mq.tour));
+  if (propre !== '') mq.indices.push({ joueur, tour: mq.tour, mot: propre });
+  return q;
+}
+
+/** Le mot noté par ce joueur au tour en cours, ou `null`. */
+export function indiceDuTour(p: Partie, joueur: string): string | null {
+  const m = p.manche;
+  if (m === null) return null;
+  return m.indices.find((x) => x.joueur === joueur && x.tour === m.tour)?.mot ?? null;
 }
 
 // ---------------------------------------------------------------------------
@@ -475,6 +563,25 @@ export function ouvrirVote(p: Partie, mode: ModeVote = p.reglages.modeVote): Par
   };
   noter(m, { type: 'vote-ouvert', tour: m.tour, mode });
   q.phase = 'vote';
+  return q;
+}
+
+/**
+ * La table s'est trop pressée : on referme le vote et on retourne au comptoir,
+ * au même tour. Seulement tant que personne n'a rien décidé (aucun bulletin,
+ * pas de revote).
+ */
+export function annulerVote(p: Partie): Partie {
+  exigerPhase(p, 'vote');
+  const v = exigerManche(p).vote;
+  if (v === null || v.tourDeVote !== 1 || Object.keys(v.bulletins).length > 0) {
+    throw new ErreurUndertom('vote', 'Le vote a commencé : on va jusqu’au bout.');
+  }
+  const q = cloner(p);
+  const m = q.manche as Manche;
+  m.vote = null;
+  noter(m, { type: 'vote-annule', tour: m.tour });
+  q.phase = 'parole';
   return q;
 }
 
@@ -629,7 +736,7 @@ function suite(q: Partie, h: Hasard): void {
   const m = q.manche as Manche;
   const camp = campVainqueur(m);
   if (camp !== null) terminer(q, camp);
-  else nouveauTour(q, h);
+  else nouveauTour(q, h, true);
 }
 
 /** La dernière élimination de la manche (ou `null`). */
@@ -707,6 +814,56 @@ export function survivants(p: Partie): string[] {
 /** L'ordre de parole du tour en cours. */
 export function ordreDeParole(p: Partie): string[] {
   return p.manche ? [...p.manche.ordre] : [];
+}
+
+/** Une ligne du carnet : un membre et les mots qu'il a dits, tour par tour. */
+export interface LigneCarnet {
+  id: string;
+  nom: string;
+  /** Sa place autour de la table (0, 1…). */
+  place: number;
+  elimine: boolean;
+  /** Le rôle, seulement s'il est révélé (éliminé, ou fin de manche). */
+  role: Role | null;
+  /** Tour d'élimination, ou `null`. */
+  sortiAuTour: number | null;
+  /** Un élément par tour où il était à table (1 à `tours`) : son mot, ou `null` s'il n'a rien noté. */
+  mots: { tour: number; mot: string | null }[];
+}
+
+export interface Carnet {
+  /** Tours de parole joués ou en cours. */
+  tours: number;
+  lignes: LigneCarnet[];
+}
+
+/**
+ * Le carnet de la manche : pour chaque membre, dans l'ordre de la table, les
+ * mots notés tour par tour. Ne contient jamais de mot secret, seulement ce
+ * que chacun a dit ; le rôle n'apparaît que pour les éliminés (ou à la fin).
+ */
+export function carnet(p: Partie): Carnet {
+  const m = p.manche;
+  if (m === null) return { tours: 0, lignes: [] };
+  const fin = p.phase === 'fin';
+  const lignes = p.joueurs.map((j, place): LigneCarnet => {
+    const e = m.eliminations.find((x) => x.joueur === j.id) ?? null;
+    const dernierTour = e ? e.tour : m.tour;
+    const mots: LigneCarnet['mots'] = [];
+    for (let t = 1; t <= dernierTour; t++) {
+      mots.push({ tour: t, mot: m.indices.find((x: Indice) => x.joueur === j.id && x.tour === t)?.mot ?? null });
+    }
+    return {
+      id: j.id,
+      nom: j.nom,
+      place,
+      elimine: e !== null,
+      role: e !== null || fin ? (m.roles[j.id] as Role) : null,
+      sortiAuTour: e ? e.tour : null,
+      mots,
+    };
+  });
+  return { tours: m.tour, lignes };
 }
 
 /** Tout ce qu'on dévoile en fin de manche. */
