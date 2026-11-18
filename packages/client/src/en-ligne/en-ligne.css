@@ -62,8 +62,9 @@
   padding: 8px 14px;
 }
 .por .plaque-salon {
-  left: 8px;
-  top: 8px;
+  left: 50%;
+  top: 6px;
+  transform: translateX(-50%);
   padding: 4px 8px;
   gap: 5px;
   font-size: 11px;
@@ -470,7 +471,7 @@
   z-index: 2;
   left: 10px;
   right: 10px;
-  top: 548px;
+  top: 564px;
   bottom: 108px;
   margin: 0;
   padding: 0;
@@ -538,7 +539,7 @@
   top: 184px;
 }
 .por .ont-vote {
-  top: 128px;
+  bottom: 112px;
   gap: 3px;
   flex-wrap: wrap;
   padding: 0 10px;

@@ -216,6 +216,7 @@ async function main() {
     }
     let fait = false;
     for (const j of presents) {
+      if (j.parti) continue;
       const r = await agir(j, opts);
       if (r) {
         fait = true;
