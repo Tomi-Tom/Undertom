@@ -81,7 +81,11 @@ export function Accueil({ membres, surEntrer, surEnLigne, enLigneBientot = false
     };
   }, []);
 
-  const frapper = async () => {
+  // En principe on joue en ligne, chacun son téléphone : frapper mène au salon
+  // privé. Le téléphone qu'on se passe reste une option (et le seul choix tant
+  // que le salon n'est pas joignable).
+  const enLignePrincipal = surEnLigne !== undefined && !enLigneBientot;
+  const frapper = async (versLaTable = !enLignePrincipal) => {
     if (enCours.current) return;
     enCours.current = true;
     jouer('troisCoups');
@@ -95,7 +99,8 @@ export function Accueil({ membres, surEntrer, surEnLigne, enLigneBientot = false
     setJudas(false);
     jouer('judasClac');
     enCours.current = false;
-    surEntrer();
+    if (versLaTable || !surEnLigne) surEntrer();
+    else surEnLigne();
   };
 
   return (
@@ -114,7 +119,7 @@ export function Accueil({ membres, surEntrer, surEnLigne, enLigneBientot = false
         {/* Le sous-titre de la maison : le catalogue dit encore « un seul téléphone » (et « en chantier »),
             alors que le salon privé existe ; on le masque et on dit les deux façons d'entrer. */}
         <p className="sous-maison">
-          Undercover · 3 à 20 joueurs · {surEnLigne && !enLigneBientot ? 'un téléphone qu’on se passe, ou chacun le sien' : 'un téléphone qu’on se passe'}
+          Undercover · 3 à 20 joueurs · {enLignePrincipal ? 'en ligne, chacun son téléphone, ou un seul qu’on se passe' : 'un téléphone qu’on se passe'}
         </p>
         <p className="accroche">
           Ici, votre mot est <em>le mot de passe</em>. Presque tout le monde a le bon.
@@ -131,18 +136,38 @@ export function Accueil({ membres, surEntrer, surEnLigne, enLigneBientot = false
           >
             <span className="deux-lignes">
               Frapper trois coups
-              <small id="frapper-dit">Une table, un téléphone qu’on se passe</small>
+              <small id="frapper-dit">
+                {enLignePrincipal ? 'En ligne, chacun son téléphone' : 'Une table, un téléphone qu’on se passe'}
+              </small>
             </span>
           </button>
           {surEnLigne && (
-            <button type="button" className="cuivre porte-privee" onClick={surEnLigne} aria-label={`Le salon privé : chacun son téléphone${enLigneBientot ? ' (bientôt)' : ''}`}>
-              {/* Le téléphone chandelier de 1927 : on appelle le salon. */}
-              <svg viewBox="0 0 24 24" aria-hidden="true">
-                <path d="M9 3h6l-1 3h-4z M12 6v11 M8 21h8l-1-4H9z M15 8c3 0 4 2 4 4" fill="none" stroke="currentColor" strokeWidth="1.6" />
-              </svg>
+            <button
+              type="button"
+              className="cuivre porte-privee"
+              onClick={enLignePrincipal ? () => void frapper(true) : surEnLigne}
+              aria-label={
+                enLignePrincipal
+                  ? 'Un seul téléphone : on se le passe autour de la table'
+                  : 'Le salon privé : chacun son téléphone (bientôt)'
+              }
+            >
+              {enLignePrincipal ? (
+                // Le téléphone posé au milieu de la table, qu'on se passe.
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M3 18h18 M8 18l1-12h6l1 12 M11 9h2" fill="none" stroke="currentColor" strokeWidth="1.6" />
+                </svg>
+              ) : (
+                // Le téléphone chandelier de 1927 : on appelle le salon.
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M9 3h6l-1 3h-4z M12 6v11 M8 21h8l-1-4H9z M15 8c3 0 4 2 4 4" fill="none" stroke="currentColor" strokeWidth="1.6" />
+                </svg>
+              )}
               <span>
-                Le salon privé
-                <small>{enLigneBientot ? <span className="bientot-tag">Bientôt</span> : 'Chacun son téléphone'}</small>
+                {enLignePrincipal ? 'Un seul téléphone' : 'Le salon privé'}
+                <small>
+                  {enLignePrincipal ? 'On se le passe autour de la table' : <span className="bientot-tag">Bientôt</span>}
+                </small>
               </span>
             </button>
           )}

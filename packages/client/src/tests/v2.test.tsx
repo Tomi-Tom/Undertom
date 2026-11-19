@@ -2,8 +2,8 @@
  * La v2 : fermer le registre, revenir en arrière, plusieurs tours avant le
  * vote, le carnet des mots dits, et les règles à la porte.
  */
-import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import {
   commencerParole,
@@ -61,21 +61,26 @@ describe('les règles à la porte', () => {
     expect(screen.queryByRole('dialog')).toBeNull();
   });
 
-  it('la porte dit les deux façons d’entrer, et frapper reste le premier geste', () => {
-    const { unmount } = render(<App surEnLigne={() => undefined} />);
-    expect(screen.getByText(/un téléphone qu’on se passe, ou chacun le sien/)).toBeInTheDocument();
+  it('la porte mène d’abord en ligne ; le téléphone qu’on se passe reste une option', async () => {
+    const enLigne = vi.fn();
+    const { unmount } = render(<App surEnLigne={enLigne} />);
+    expect(screen.getByText(/en ligne, chacun son téléphone, ou un seul qu’on se passe/)).toBeInTheDocument();
     const frapper = bouton('Frapper trois coups');
-    expect(frapper).toHaveAccessibleDescription('Une table, un téléphone qu’on se passe');
-    // L'ordre au clavier suit la hiérarchie : frapper, le salon privé, puis les règles.
+    expect(frapper).toHaveAccessibleDescription('En ligne, chacun son téléphone');
+    // L'ordre au clavier suit la hiérarchie : frapper (en ligne), un seul téléphone, puis les règles.
     const ordre = screen.getAllByRole('button').map((b) => b.getAttribute('aria-label') ?? b.textContent);
     const i = (re: RegExp) => ordre.findIndex((t) => re.test(t ?? ''));
-    expect(i(/^Frapper/)).toBeLessThan(i(/salon privé/));
-    expect(i(/salon privé/)).toBeLessThan(i(/Les règles/));
+    expect(i(/^Frapper/)).toBeLessThan(i(/Un seul téléphone/));
+    expect(i(/Un seul téléphone/)).toBeLessThan(i(/Les règles/));
+    // Frapper ouvre le salon privé, pas le registre.
+    fireEvent.click(frapper);
+    await waitFor(() => expect(enLigne).toHaveBeenCalledTimes(1), { timeout: 4000 });
     unmount();
-    // Sans salon joignable, la porte ne promet pas « chacun le sien ».
+    // Sans salon joignable, frapper mène à la table et la porte ne promet pas le jeu en ligne.
     render(<App surEnLigne={() => undefined} enLigneBientot />);
-    expect(screen.queryByText(/chacun le sien/)).toBeNull();
+    expect(screen.queryByText(/chacun son téléphone, ou/)).toBeNull();
     expect(screen.getByText(/Undercover · 3 à 20 joueurs · un téléphone qu’on se passe$/)).toBeInTheDocument();
+    expect(bouton('Frapper trois coups')).toHaveAccessibleDescription('Une table, un téléphone qu’on se passe');
   });
 
   it('le focus reste piégé dans la fenêtre', () => {
