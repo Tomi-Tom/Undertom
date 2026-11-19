@@ -20,6 +20,7 @@ const PREFIXE = process.argv.find((a) => a.startsWith('--prefixe='))?.slice(10) 
 
 const erreurs = [];
 const pause = (ms) => new Promise((r) => setTimeout(r, ms));
+const DELAI_CLIC = 8000;
 
 async function ouvrir(browser, nom, vue) {
   const telephone = vue.width < 700;
@@ -31,11 +32,15 @@ async function ouvrir(browser, nom, vue) {
     reducedMotion: 'reduce',
   });
   const page = await ctx.newPage();
+  page.setDefaultTimeout(DELAI_CLIC);
   page.on('console', (m) => {
     if (m.type() === 'error') erreurs.push(`[${nom}] console : ${m.text()}`);
   });
   page.on('pageerror', (e) => erreurs.push(`[${nom}] page : ${e.message}`));
-  return { nom, ctx, page, telephone };
+  // Tout ce que le salon envoie à ce téléphone, pour vérifier qu'aucun mot d'un autre n'y passe.
+  const trames = [];
+  page.on('websocket', (ws) => ws.on('framereceived', (f) => trames.push(String(f.payload))));
+  return { nom, ctx, page, telephone, trames };
 }
 
 async function capture(j, nom) {
@@ -47,7 +52,8 @@ const phase = (j) => j.page.locator('.scene-racine').getAttribute('data-phase');
 /** `porte` : passer par la petite porte de l'accueil ; `code` : null pour créer, '' si déjà rempli (invitation). */
 async function entrerAuSalon(j, { porte, code }) {
   const { page } = j;
-  if (porte) await page.getByRole('button', { name: /Le salon privé/ }).click();
+  // En principe on joue en ligne : frapper trois coups mène au salon privé.
+  if (porte) await page.getByRole('button', { name: 'Frapper trois coups' }).click();
   await page.getByPlaceholder('Ton nom').fill(j.nom);
   if (code === null) {
     await page.getByRole('button', { name: 'Réserver un salon' }).click();
@@ -226,7 +232,12 @@ async function main() {
     let fait = false;
     for (const j of presents) {
       if (j.parti) continue;
-      const r = await agir(j, opts);
+      // En prod, la latence du réseau laisse parfois la partie avancer (minuteur) entre le
+      // moment où le bouton est vu et le clic : le bouton a disparu, on regarde à nouveau.
+      const r = await agir(j, opts).catch((e) => {
+        if (e?.name === 'TimeoutError') return null;
+        throw e;
+      });
       if (r) {
         fait = true;
         if (process.env.BAVARD) console.log(j.nom, r);
@@ -237,6 +248,20 @@ async function main() {
 
   for (const j of joueurs.filter((x) => !x.parti)) {
     if ((await phase(j)) !== 'fin') throw new Error(`${j.nom} n'est pas à la fin`);
+  }
+
+  // Le secret : avant le dévoilement de fin de manche, chaque téléphone n'a reçu
+  // au plus que SON mot (civil ou taupe), jamais celui de l'autre camp.
+  const champ = (t, k) => t.match(new RegExp(`"${k}":"([^"]+)"`))?.[1];
+  const revele = joueurs.flatMap((j) => j.trames).find((t) => champ(t, 'motCivils') && champ(t, 'motTaupes'));
+  if (!revele) throw new Error('Aucune trame de fin ne dévoile les deux mots');
+  const mots = [champ(revele, 'motCivils'), champ(revele, 'motTaupes')];
+  for (const j of joueurs) {
+    const fin = j.trames.findIndex((t) => champ(t, 'motCivils') && champ(t, 'motTaupes'));
+    const avant = fin < 0 ? j.trames : j.trames.slice(0, fin);
+    const vus = mots.filter((m) => avant.some((t) => t.includes(`"${m}"`)));
+    if (vus.length > 1) throw new Error(`Fuite : ${j.nom} a reçu les deux mots avant la fin (${vus.join(' / ')})`);
+    console.log(`Secret : ${j.nom} n'a reçu que ${vus.length ? `« ${vus[0]} »` : 'aucun mot (Ardoise)'} avant la fin (${avant.length} trames)`);
   }
   await pause(1500);
   await capture(a, 'fin-1440');
