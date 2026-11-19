@@ -24,7 +24,11 @@ packages/client   src/en-ligne/     les écrans du salon privé, le fil WebSocke
   de paire, ni de catégorie de la paire (elle soufflerait le thème à
   l'Ardoise) ; en vote secret, aucun bulletin. À la fin de manche, tout est
   dévoilé. Testé par `salon.test.ts` (« rien ne fuit », 8 parties complètes,
-  chaque message de chaque joueur inspecté).
+  chaque message de chaque joueur inspecté). À l'aveugle (variante
+  `devoilement: 'camp'`), un infiltré raccompagné n'est écrit que « taupe »
+  (= « infiltré ») dans les rôles, les éliminations et le journal, l'Ardoise
+  ne se dévoile qu'en ouvrant sa dernière chance, et `finApresElimination` se
+  tait quand il trahirait la taupe : testé par `variantes.test.ts`.
 - **Transport** : WebSocket natif, messages JSON (`server/src/protocole.ts`).
   `/ws?creer=1` ouvre un salon ; `/ws?code=KZQB` le rejoint. Premier message :
   `entrer` (un nom, ou le jeton de reprise).
@@ -51,7 +55,8 @@ packages/client   src/en-ligne/     les écrans du salon privé, le fil WebSocke
 
 - **Le patron** : le premier entré. Il règle la soirée (composition,
   catégories, difficultés, tours avant vote, minuteur, vote secret ou à
-  découvert), lance, ouvre le vote, reprend la main après le videur, sert la
+  découvert, et à l'arrière-boutique : barème et variantes de la maison —
+  les autres les y lisent), lance, ouvre le vote, reprend la main après le videur, sert la
   manche suivante ou ramène tout le monde au salon. Il peut raccompagner un
   membre (expulsion) ou céder sa place. S'il part, ou si sa ligne est coupée
   plus de **20 s**, la main passe au premier membre connecté.

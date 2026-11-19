@@ -29,8 +29,13 @@ Règles complètes, telles que codées : [`docs/REGLES.md`](docs/REGLES.md).
   (`?mouvement=reduit` pour l'imposer). La partie reprend après un rechargement,
   jamais sur un écran qui montre un mot. Vrais sons choisis par Tom (Kenney.nl et
   contributeurs Freesound, tout en CC0 : `public/sons/LICENCES.md`), Opus avec repli AAC,
-  rien avant le premier geste, synthèse en repli si un fichier manque ; un nom par
-  événement dans `src/lib/sons.ts`. Ambiance de bar à allumer dans le registre.
+  rien avant le premier geste, **aucun son fabriqué** (un fichier qui manque, c'est un
+  silence) ; un nom par événement dans `src/lib/sons.ts`. L'**arrière-boutique** (à la
+  porte, au registre, dans le coin de la salle, au menu du salon) règle le son (volume
+  de l'arcade, bruitages, ambiance du bar et son volume, « écouter »), le confort
+  (vibrations, mouvements réduits, texte grand, contraste) et les usages de la table
+  (minuteur, rôle dévoilé ou seulement le camp, dernière chance de l'Ardoise, l'Ardoise
+  qui parle la première, barème).
 - Rien n'est publié (pas de dépôt distant).
 
 ## En ligne : le salon privé
