@@ -372,10 +372,20 @@
 .por .eclairage > span {
   font-size: 12.5px;
 }
-.por .page.d .pied .laiton.grand {
+.por .page.d .pied {
+  gap: 10px;
+}
+.por .page.d .pied .filet {
+  flex: none;
+  white-space: nowrap;
+  padding: 0 2px;
   font-size: 15px;
-  letter-spacing: 0.02em;
+}
+.por .page.d .pied .laiton.grand {
+  font-size: 14px;
+  letter-spacing: 0;
   padding: 0 8px;
+  white-space: nowrap;
 }
 
 /* ===================== Le jus =====================
