@@ -88,7 +88,7 @@ export function Fin({ partie, instant, surMancheSuivante, surRegistre, actions, 
     tete && tete.pointsTotal > 0 ? `En tête de la soirée : ${tete.nom}, ${tete.pointsTotal} points.` : 'La soirée ne fait que commencer.',
   ];
   const n = r.joueurs.length;
-  const wCarte = n <= 4 ? 150 : n <= 8 ? 104 : n <= 12 ? 84 : 62;
+  const wCarte = n <= 4 ? 150 : n <= 8 ? 128 : n <= 12 ? 92 : 62;
   const classement = r.joueurs
     .map((j, i) => ({ j, i }))
     .sort((a, c) => c.j.pointsTotal - a.j.pointsTotal || a.i - c.i);

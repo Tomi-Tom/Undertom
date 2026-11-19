@@ -61,6 +61,23 @@ describe('les règles à la porte', () => {
     expect(screen.queryByRole('dialog')).toBeNull();
   });
 
+  it('la porte dit les deux façons d’entrer, et frapper reste le premier geste', () => {
+    const { unmount } = render(<App surEnLigne={() => undefined} />);
+    expect(screen.getByText(/un téléphone qu’on se passe, ou chacun le sien/)).toBeInTheDocument();
+    const frapper = bouton('Frapper trois coups');
+    expect(frapper).toHaveAccessibleDescription('Une table, un téléphone qu’on se passe');
+    // L'ordre au clavier suit la hiérarchie : frapper, le salon privé, puis les règles.
+    const ordre = screen.getAllByRole('button').map((b) => b.getAttribute('aria-label') ?? b.textContent);
+    const i = (re: RegExp) => ordre.findIndex((t) => re.test(t ?? ''));
+    expect(i(/^Frapper/)).toBeLessThan(i(/salon privé/));
+    expect(i(/salon privé/)).toBeLessThan(i(/Les règles/));
+    unmount();
+    // Sans salon joignable, la porte ne promet pas « chacun le sien ».
+    render(<App surEnLigne={() => undefined} enLigneBientot />);
+    expect(screen.queryByText(/chacun le sien/)).toBeNull();
+    expect(screen.getByText(/Undercover · 3 à 20 joueurs · un téléphone qu’on se passe$/)).toBeInTheDocument();
+  });
+
   it('le focus reste piégé dans la fenêtre', () => {
     render(<App />);
     fireEvent.click(bouton('Les règles'));

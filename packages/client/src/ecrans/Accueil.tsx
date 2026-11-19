@@ -111,12 +111,28 @@ export function Accueil({ membres, surEntrer, surEnLigne, enLigneBientot = false
       </div>
       <Porte frappe={frappe} judasOuvert={judas} surFrapper={() => void frapper()} />
       <DosDeBoite id={ARCADE_ID} className="dos-undertom">
+        {/* Le sous-titre de la maison : le catalogue dit encore « un seul téléphone » (et « en chantier »),
+            alors que le salon privé existe ; on le masque et on dit les deux façons d'entrer. */}
+        <p className="sous-maison">
+          Undercover · 3 à 20 joueurs · {surEnLigne && !enLigneBientot ? 'un téléphone qu’on se passe, ou chacun le sien' : 'un téléphone qu’on se passe'}
+        </p>
         <p className="accroche">
           Ici, votre mot est <em>le mot de passe</em>. Presque tout le monde a le bon.
         </p>
+        {/* Trois étages : on frappe (la table, un téléphone) ; le salon privé (chacun le sien) ;
+            puis les plaquettes de la maison (les règles, et la place d'une seconde plaquette). */}
         <div className="actions">
-          <button type="button" className="laiton grand" onClick={() => void frapper()}>
-            Frapper trois coups
+          <button
+            type="button"
+            className="laiton grand frapper"
+            onClick={() => void frapper()}
+            aria-label="Frapper trois coups"
+            aria-describedby="frapper-dit"
+          >
+            <span className="deux-lignes">
+              Frapper trois coups
+              <small id="frapper-dit">Une table, un téléphone qu’on se passe</small>
+            </span>
           </button>
           {surEnLigne && (
             <button type="button" className="cuivre porte-privee" onClick={surEnLigne} aria-label={`Le salon privé : chacun son téléphone${enLigneBientot ? ' (bientôt)' : ''}`}>
@@ -130,18 +146,20 @@ export function Accueil({ membres, surEntrer, surEnLigne, enLigneBientot = false
               </span>
             </button>
           )}
-          <button type="button" className="cuivre" onClick={() => setRegles(true)}>
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M5 3h11l3 3v15H5z M8 9h8 M8 13h8 M8 17h5" fill="none" stroke="currentColor" strokeWidth="1.6" />
-            </svg>
-            Les règles
-          </button>
-          {surArriereBoutique && (
-            <button type="button" className="cuivre" onClick={surArriereBoutique} aria-haspopup="dialog">
-              <Cle />
-              L’arrière-boutique
+          <div className="plaquettes">
+            <button type="button" className="plaquette" onClick={() => setRegles(true)}>
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M5 3h11l3 3v15H5z M8 9h8 M8 13h8 M8 17h5" fill="none" stroke="currentColor" strokeWidth="1.6" />
+              </svg>
+              Les règles
             </button>
-          )}
+            {surArriereBoutique && (
+              <button type="button" className="plaquette" onClick={surArriereBoutique} aria-haspopup="dialog">
+                <Cle />
+                L’arrière-boutique
+              </button>
+            )}
+          </div>
         </div>
         {membres.length > 0 && (
           <div className="ce-soir">

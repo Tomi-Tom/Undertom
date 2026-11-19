@@ -15,6 +15,7 @@ import '@fontsource-variable/josefin-sans/wght.css';
 import { Racine } from './Racine.js';
 import { armerSons } from './lib/sons.js';
 import './styles.css';
+import './styles-finition.css';
 
 const racine = document.getElementById('root');
 if (racine === null) throw new Error('Point de montage introuvable : #root');

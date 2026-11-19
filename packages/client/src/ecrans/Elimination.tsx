@@ -207,7 +207,7 @@ export function Elimination({ partie, instant, surContinuer, surVerdict, fin: fi
         <Carte
           place={place}
           nom={nom}
-          w={portrait ? 200 : 380}
+          w={portrait ? 220 : 380}
           role={atteinte('retourne') ? role : undefined}
           retournee={atteinte('retourne')}
           className={atteinte('coin') ? 'coupee' : ''}

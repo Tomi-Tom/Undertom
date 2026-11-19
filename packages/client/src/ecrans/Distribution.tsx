@@ -23,7 +23,8 @@ import { jouer } from '../lib/sons.js';
 
 export function tailleCartes(n: number, mode: Mode): number {
   if (mode === 'por') return n <= 4 ? 132 : n <= 6 ? 112 : n <= 9 ? 100 : n <= 12 ? 84 : 66;
-  return n <= 6 ? 236 : n <= 8 ? 196 : n <= 10 ? 170 : n <= 14 ? 140 : 116;
+  // À 15-20, dix cartes par ligne sur deux lignes : la salle est pleine, pas lointaine.
+  return n <= 6 ? 236 : n <= 8 ? 196 : n <= 10 ? 176 : n <= 14 ? 160 : 146;
 }
 
 export interface DistributionProps {
