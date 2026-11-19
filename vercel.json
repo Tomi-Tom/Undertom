@@ -1,6 +1,6 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": null,
-  "buildCommand": "npm run build -w @undertom/engine && npm run build -w @undertom/client",
+  "buildCommand": "npm run build -w @undertom/engine && VITE_CHANNEL_URL=wss://undertom-salon.yamstom-worker.workers.dev/ws npm run build -w @undertom/client",
   "outputDirectory": "packages/client/dist"
 }
