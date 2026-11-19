@@ -498,13 +498,14 @@
   width: 24px;
   height: 24px;
 }
+/* Sous le bouton de son : la place à côté de lui est celle du carnet. */
 .pay .bouton-arriere-boutique {
-  top: 24px;
-  right: 86px;
+  top: 80px;
+  right: 28px;
 }
 .por .bouton-arriere-boutique {
-  top: 8px;
-  right: 60px;
+  top: 60px;
+  right: 8px;
 }
 
 /* La clé, posée dans le registre et au salon : un bouton de la page « La maison ». */
