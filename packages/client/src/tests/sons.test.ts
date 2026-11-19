@@ -120,11 +120,14 @@ describe('le pack de sons livré avec le jeu', () => {
     expect(licences).toContain('CC0');
   });
 
-  it('les choix de Tom : le judas #119494 et la fanfare seule pour l’Ardoise', () => {
+  it('les choix de Tom (le judas #119494), et de vraies prises à la place des sons faits sur ordinateur', () => {
     const src = (moment: string) => (manifeste.moments[moment]!.fichiers[0] as unknown as { source: string }).source;
     expect(src('judas-ouvre')).toBe('fs119494-ingudios');
-    expect(src('ardoise-trouve')).toBe('fs397353-plasterbrain');
-    expect(src('taupe')).toBe('montage-tada-cymbale');
+    // Remplacés le 18/11 (GarageBand, Kontakt, compositions sans trace d'enregistrement) : à confirmer par Tom à l'écoute.
+    expect(src('ardoise-trouve')).toBe('fs855458-qubodup');
+    expect(src('taupe')).toBe('montage-cuivres-fadiese-cymbale');
+    const tout = JSON.stringify(manifeste);
+    for (const douteux of ['256128', '397353', '428150', '659453', '570347', 'kenney']) expect(tout).not.toContain(douteux);
   });
 
   it('le toucher et le tic-tac sont les plus bas du jeu', () => {

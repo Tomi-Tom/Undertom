@@ -1,7 +1,10 @@
 /**
  * Les sons d'Undertom tels que Tom les a choisis à l'oreille (18 nov. :
- * toutes les ★ de la page d'écoute, sauf le judas #119494 et la fanfare
- * #397353 seule pour l'Ardoise qui trouve).
+ * toutes les ★ de la page d'écoute, sauf le judas #119494). Le 18 au soir,
+ * consigne « aucun son IA, aucun son généré » : six sons produits par
+ * logiciel ou douteux (taupe, ardoise-trouve, victoire-civils,
+ * victoire-infiltres, ambiance, toucher) ont été remplacés par de vraies
+ * prises ; ce sont des choix par défaut, à confirmer par Tom à l'écoute.
  *
  * Recopié de `public/sons/manifeste.json` (le pack livré avec ses licences)
  * pour ne pas charger un JSON de plus au premier geste : pour chaque événement
@@ -51,19 +54,19 @@ export const CATALOGUE: Record<NomSon, FicheSon> = {
   grincement: { moment: 'porte-grince', fichiers: [['porte-grince', -0.8]], hauteurPct: 0 },
   porteClaque: { moment: 'porte-claque', fichiers: [['porte-claque', -1.8]], hauteurPct: 0 },
   retournement: { moment: 'carte-retourne', fichiers: [['carte-retourne', 1.4]], hauteurPct: 3 },
-  cuivresTaupe: { moment: 'taupe', fichiers: [['taupe', -2.9]], hauteurPct: 0 },
+  cuivresTaupe: { moment: 'taupe', fichiers: [['taupe', -2.0]], hauteurPct: 0 },
   notesCivil: { moment: 'civil', fichiers: [['civil', -4.4]], hauteurPct: 0 },
   souffleArdoise: { moment: 'ardoise-revelee', fichiers: [['ardoise-revelee', -4.6]], hauteurPct: 0 },
-  ardoiseTrouve: { moment: 'ardoise-trouve', fichiers: [['ardoise-trouve', -1.1]], hauteurPct: 0 },
+  ardoiseTrouve: { moment: 'ardoise-trouve', fichiers: [['ardoise-trouve', -1.7]], hauteurPct: 0 },
   tromboneRate: { moment: 'ardoise-rate', fichiers: [['ardoise-rate', -5.0]], hauteurPct: 0 },
-  victoireCivils: { moment: 'victoire-civils', fichiers: [['victoire-civils', -1.4]], hauteurPct: 0 },
-  victoireInfiltres: { moment: 'victoire-infiltres', fichiers: [['victoire-infiltres', -5.2]], hauteurPct: 0 },
+  victoireCivils: { moment: 'victoire-civils', fichiers: [['victoire-civils', -2.2]], hauteurPct: 0 },
+  victoireInfiltres: { moment: 'victoire-infiltres', fichiers: [['victoire-infiltres', -1.1]], hauteurPct: 0 },
   // Le glaçon tombe jusqu'à vingt fois d'affilée : deux prises en alternance,
   // hauteur ±7 %, pour qu'aucun jeton ne sonne comme le précédent.
   jeton: { moment: 'jeton', fichiers: [['jeton-1', -1.4], ['jeton-2', -1.6]], hauteurPct: 7 },
   ticTac: { moment: 'tic-tac', fichiers: [['tic-tac', -10.3]], hauteurPct: 2 },
   sonnette: { moment: 'sonnette', fichiers: [['sonnette', -5.1]], hauteurPct: 0 },
-  toucher: { moment: 'toucher', fichiers: [['toucher', -9.4]], hauteurPct: 4 },
+  toucher: { moment: 'toucher', fichiers: [['toucher', -8.5]], hauteurPct: 4 },
 };
 
 /** L'ambiance de bar : une boucle de 20 s, coupée par défaut. */

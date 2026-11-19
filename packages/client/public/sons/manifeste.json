@@ -133,19 +133,19 @@
    ]
   },
   "taupe": {
-   "description": "Taupe démasquée : cuivres et cymbale",
+   "description": "Taupe démasquée : un vrai pupitre de cinq cuivres plaque un accord et le laisse tomber, cymbale crash",
    "cibleLufsM": -17,
    "variationHauteurPct": 0,
    "fichiers": [
     {
      "nom": "taupe",
-     "source": "montage-tada-cymbale",
-     "dureeS": 3.0,
-     "gainDb": -2.9,
-     "mesureLufsM": -14.1,
-     "fort100Db": -14.6,
-     "octetsOgg": 21692,
-     "octetsM4a": 29494
+     "source": "montage-cuivres-fadiese-cymbale",
+     "dureeS": 2.43,
+     "gainDb": -2.0,
+     "mesureLufsM": -15.0,
+     "fort100Db": -16.2,
+     "octetsOgg": 12349,
+     "octetsM4a": 20628
     }
    ]
   },
@@ -184,19 +184,19 @@
    ]
   },
   "ardoise-trouve": {
-   "description": "L'Ardoise trouve le mot : fanfare",
+   "description": "L'Ardoise trouve le mot : fin d'une vraie fanfare de trompettes, accord tenu",
    "cibleLufsM": -17,
    "variationHauteurPct": 0,
    "fichiers": [
     {
      "nom": "ardoise-trouve",
-     "source": "fs397353-plasterbrain",
-     "dureeS": 1.69,
-     "gainDb": -1.1,
-     "mesureLufsM": -15.9,
-     "fort100Db": -15.2,
-     "octetsOgg": 12854,
-     "octetsM4a": 15014
+     "source": "fs855458-qubodup",
+     "dureeS": 3.7,
+     "gainDb": -1.7,
+     "mesureLufsM": -15.3,
+     "fort100Db": -14.7,
+     "octetsOgg": 27385,
+     "octetsM4a": 31573
     }
    ]
   },
@@ -218,36 +218,36 @@
    ]
   },
   "victoire-civils": {
-   "description": "Victoire des civils : piano et applaudissements",
+   "description": "Victoire des civils : fin d'un vrai concert de jazz en club, puis les applaudissements",
    "cibleLufsM": -17,
    "variationHauteurPct": 0,
    "fichiers": [
     {
      "nom": "victoire-civils",
-     "source": "montage-piano-applaudissements",
-     "dureeS": 4.5,
-     "gainDb": -1.4,
-     "mesureLufsM": -15.6,
-     "fort100Db": -12.5,
-     "octetsOgg": 28697,
-     "octetsM4a": 38189
+     "source": "fs752649-eightmate",
+     "dureeS": 5.0,
+     "gainDb": -2.2,
+     "mesureLufsM": -14.8,
+     "fort100Db": -11.3,
+     "octetsOgg": 31562,
+     "octetsM4a": 42233
     }
    ]
   },
   "victoire-infiltres": {
-   "description": "Victoire des intrus (taupes ou Ardoise) : jazz canaille",
+   "description": "Victoire des intrus (taupes ou Ardoise) : phrase de jazz à la trompette à coulisse, canaille",
    "cibleLufsM": -17,
    "variationHauteurPct": 0,
    "fichiers": [
     {
      "nom": "victoire-infiltres",
-     "source": "fs659453-lilmati",
-     "dureeS": 4.5,
-     "gainDb": -5.2,
-     "mesureLufsM": -11.8,
-     "fort100Db": -11.3,
-     "octetsOgg": 32716,
-     "octetsM4a": 38054
+     "source": "fs52763-tc630",
+     "dureeS": 5.2,
+     "gainDb": -1.1,
+     "mesureLufsM": -15.9,
+     "fort100Db": -14.5,
+     "octetsOgg": 37214,
+     "octetsM4a": 44572
     }
    ]
   },
@@ -313,43 +313,43 @@
    ]
   },
   "toucher": {
-   "description": "Toucher discret d'un bouton (seulement si aucun autre son ne part)",
+   "description": "Toucher discret d'un bouton : petit clic de laiton (seulement si aucun autre son ne part)",
    "cibleLufsM": -38,
    "variationHauteurPct": 4,
    "fichiers": [
     {
      "nom": "toucher",
-     "source": "kenney-ui-click2",
-     "dureeS": 0.05,
-     "gainDb": -9.4,
-     "mesureLufsM": -28.6,
-     "fort100Db": -17.6,
-     "octetsOgg": 435,
-     "octetsM4a": 1514
+     "source": "fs797930-soundsofthemachine",
+     "dureeS": 0.15,
+     "gainDb": -8.5,
+     "mesureLufsM": -29.5,
+     "fort100Db": -26.7,
+     "octetsOgg": 1212,
+     "octetsM4a": 2334
     }
    ]
   },
   "ambiance": {
-   "description": "Bar feutré : brouhaha, verres, piano dans la pièce d’à côté (boucle de 20 s, coupée par défaut)",
+   "description": "Bar feutré : brouhaha, verres, vieux piano droit dans la pièce d’à côté (boucle de 20 s, coupée par défaut)",
    "boucle": true,
    "parDefaut": false,
    "variationHauteurPct": 0,
    "fichiers": [
     {
      "nom": "ambiance",
-     "source": "montage-bar-grec-piano",
+     "source": "montage-bar-grec-piano-droit",
      "dureeS": 20.0,
      "gainDb": -13.0,
-     "loudnessLufsFichier": -30.3,
-     "octetsOgg": 72724,
-     "octetsM4a": 105573
+     "loudnessLufsFichier": -30.2,
+     "octetsOgg": 72972,
+     "octetsM4a": 105402
     }
    ]
   }
  },
  "poidsTotal": {
-  "oggKo": 280.9,
-  "m4aKo": 386.8,
-  "oggSansAmbianceKo": 209.9
+  "oggKo": 294.2,
+  "m4aKo": 405.3,
+  "oggSansAmbianceKo": 222.9
  }
 }
