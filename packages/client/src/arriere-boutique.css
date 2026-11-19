@@ -605,10 +605,13 @@
 :root[data-contraste='fort'] .ab-note,
 :root[data-contraste='fort'] .ab-etat,
 :root[data-contraste='fort'] .ab-tiroirs [role='tab'],
-:root[data-contraste='fort'] .ab-crans [role='radio'],
+:root[data-contraste='fort'] .ab-crans [role='radio']:not([aria-checked='true']),
 :root[data-contraste='fort'] .regles .bareme,
 :root[data-contraste='fort'] .attente-patron {
   color: #fff6e0;
+}
+:root[data-contraste='fort'] .ab-crans [role='radio'][aria-checked='true'] {
+  color: #140c03;
 }
 :root[data-contraste='fort'] .filet {
   color: #fff1c8;
