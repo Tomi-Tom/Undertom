@@ -1,0 +1,338 @@
+/* ===================== La carte des mots =====================
+   Sur la page du registre, une ligne qui résume le choix et ouvre la carte.
+   La carte elle-même : celle d'un bar de 1927, papier crème, chapitres en
+   capitales Limelight, et pour chaque catégorie une case à cocher, des
+   points de conduite et le nombre de paires, comme un prix. */
+
+.carte-choix {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  margin-top: 6px;
+}
+.carte-ouvrir {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 46px;
+  padding: 0 18px 0 14px;
+  border: 1.5px solid #2a1e12;
+  background: #2a1e12;
+  font: 600 18px/1 var(--texte);
+  color: var(--laiton-clair);
+  cursor: pointer;
+}
+.carte-ouvrir svg {
+  width: 22px;
+  height: 22px;
+}
+@media (hover: hover) {
+  .carte-ouvrir:hover {
+    background: #3a2a19;
+  }
+}
+.carte-resume {
+  font: italic 400 19px/1.3 var(--plume);
+  color: #6b5841;
+}
+.por .carte-choix {
+  gap: 4px 10px;
+}
+.por .carte-ouvrir {
+  min-height: 44px;
+  padding: 0 12px 0 10px;
+  font-size: 14px;
+  gap: 7px;
+}
+.por .carte-ouvrir svg {
+  width: 18px;
+  height: 18px;
+}
+.por .carte-resume {
+  font-size: 13px;
+}
+
+/* ---------- La carte ---------- */
+.carte-mots {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  background: linear-gradient(90deg, #e9dcbc, #f3e9d1 12%, #efe3c6);
+  color: var(--encre);
+  box-shadow:
+    0 0 0 2px var(--laiton),
+    0 0 0 8px #1b120c,
+    0 0 0 9px rgba(240, 213, 144, 0.5),
+    0 40px 80px rgba(0, 0, 0, 0.8);
+}
+.pay .carte-mots {
+  left: 170px;
+  right: 170px;
+  top: 50%;
+  max-height: 1000px;
+  transform: translateY(-50%);
+  padding: 26px 52px 20px;
+}
+.por .carte-mots {
+  left: 8px;
+  right: 8px;
+  top: 10px;
+  bottom: 10px;
+  padding: 14px 12px 10px;
+}
+.carte-mots .fermer-x {
+  color: #2a1e12;
+}
+
+.carte-entete {
+  text-align: center;
+  padding-bottom: 14px;
+}
+.carte-entete h2 {
+  margin: 0;
+  font: 400 46px/1 var(--titre);
+  color: #2a1e12;
+}
+/* Le filet double sous le titre, comme en tête d'une carte de bar. */
+.carte-entete h2::after {
+  content: '';
+  display: block;
+  width: 180px;
+  height: 6px;
+  margin: 12px auto 0;
+  border-top: 2px solid #2a1e12;
+  border-bottom: 1px solid #2a1e12;
+}
+.carte-entete p {
+  margin: 10px 0 0;
+  font: italic 400 21px/1.3 var(--plume);
+  color: #6b5841;
+}
+.por .carte-entete {
+  padding: 0 36px 8px;
+}
+.por .carte-entete h2 {
+  font-size: 26px;
+}
+.por .carte-entete h2::after {
+  width: 110px;
+  margin-top: 8px;
+}
+.por .carte-entete p {
+  font-size: 13px;
+  margin-top: 6px;
+}
+
+/* Les familles, en deux rangées de quatre au grand écran (une colonne au téléphone). */
+.carte-familles {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 0;
+  margin: 0;
+  padding: 18px 4px 4px;
+  border: 0;
+  border-top: 2px solid #2a1e12;
+  overflow: auto;
+  overscroll-behavior: contain;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  align-items: start;
+  gap: 22px 44px;
+}
+.por .carte-familles {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+  padding: 8px 2px 4px;
+}
+
+/* La huitième case : le mot de la maison sur les chiffres. */
+.carte-note {
+  align-self: stretch;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 10px;
+  padding: 18px 22px;
+  border: 1px solid #2a1e12;
+  outline: 1px solid #2a1e12;
+  outline-offset: 4px;
+  text-align: center;
+  font: italic 400 18px/1.4 var(--plume);
+  color: #6b5841;
+}
+.carte-note b {
+  font: 400 22px/1 var(--titre);
+  font-style: normal;
+  color: #2a1e12;
+}
+.por .carte-note {
+  padding: 10px 14px;
+  margin: 4px 5px 6px;
+  font-size: 13px;
+}
+.por .carte-note b {
+  font-size: 16px;
+}
+.carte-titre {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 2px;
+  border-bottom: 1px solid #2a1e12;
+}
+.carte-titre h3 {
+  margin: 0;
+  font: 400 24px/1.5 var(--titre);
+  white-space: nowrap;
+  color: #2a1e12;
+}
+.por .carte-titre h3 {
+  font-size: 19px;
+}
+.carte-tout {
+  flex: none;
+  min-height: 40px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: 600 12px/1 var(--texte);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--sceau);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.carte-tout:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+.por .carte-tout {
+  min-height: 44px;
+  font-size: 11px;
+}
+
+.carte-famille ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.carte-ligne {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 38px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: 600 18px/1.15 var(--texte);
+  color: #2a1e12;
+  text-align: left;
+  cursor: pointer;
+}
+.carte-ligne i {
+  position: relative;
+  flex: none;
+  width: 22px;
+  height: 22px;
+  border: 2px solid #2a1e12;
+}
+.carte-ligne[aria-pressed='true'] i::after {
+  content: '';
+  position: absolute;
+  left: 5px;
+  top: -1px;
+  width: 7px;
+  height: 14px;
+  border: solid var(--sceau);
+  border-width: 0 3px 3px 0;
+  transform: rotate(40deg);
+}
+/* Décochée : l'encre pâlit, comme un plat qu'on ne sert pas ce soir. */
+.carte-ligne[aria-pressed='false'] .carte-nom,
+.carte-ligne[aria-pressed='false'] .carte-nb {
+  color: #9c8664;
+}
+.carte-ligne[aria-pressed='false'] i {
+  border-color: #9c8664;
+}
+.carte-points {
+  flex: 1 1 auto;
+  min-width: 14px;
+  align-self: flex-end;
+  margin-bottom: 11px;
+  border-bottom: 2px dotted rgb(42 30 18 / 0.35);
+}
+.carte-nb {
+  flex: none;
+  min-width: 2ch;
+  font: italic 400 19px/1 var(--plume);
+  color: #6b5841;
+  text-align: right;
+}
+.carte-familles:disabled .carte-ligne {
+  cursor: default;
+}
+@media (hover: hover) {
+  .carte-familles:not(:disabled) .carte-ligne:hover .carte-nom {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+}
+.por .carte-ligne {
+  min-height: 44px;
+  font-size: 15px;
+  gap: 8px;
+}
+.por .carte-ligne i {
+  width: 20px;
+  height: 20px;
+}
+.por .carte-ligne[aria-pressed='true'] i::after {
+  left: 4px;
+  width: 6px;
+  height: 12px;
+}
+.por .carte-points {
+  margin-bottom: 14px;
+}
+.por .carte-nb {
+  font-size: 15px;
+}
+
+.carte-pied {
+  display: flex;
+  align-items: center;
+  gap: 28px;
+  padding-top: 16px;
+  border-top: 2px solid #2a1e12;
+}
+.carte-total {
+  flex: 1 1 auto;
+  font: italic 400 20px/1.3 var(--plume);
+  color: #6b5841;
+}
+.carte-pied .carte-tout {
+  font-size: 14px;
+}
+.carte-pied .laiton {
+  min-width: 220px;
+}
+.por .carte-pied {
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  padding-top: 8px;
+}
+.por .carte-total {
+  flex-basis: 100%;
+  font-size: 13px;
+}
+.por .carte-pied .laiton {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 48px;
+  font-size: 17px;
+}

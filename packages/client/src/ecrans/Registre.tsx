@@ -9,7 +9,6 @@ import { LienArcade, BoutonSon } from '@tombp/arcade';
 import { useRef, useState, type FormEvent } from 'react';
 
 import {
-  CATEGORIES,
   JOUEURS_MAX,
   JOUEURS_MIN,
   NOM_LONGUEUR_MAX,
@@ -26,11 +25,11 @@ import {
   remettreScoresAZero,
   retirerJoueur,
   type Difficulte,
-  type IdCategorie,
   type Partie,
 } from '@undertom/engine';
 
 import { Cle } from '../composants/ArriereBoutique.js';
+import { CarteDesMots } from '../composants/CarteDesMots.js';
 import { useEchap } from '../composants/Dialogue.js';
 import { Jeton } from '../composants/Insignes.js';
 import { ARCADE_ID } from '../lib/identite.js';
@@ -101,12 +100,6 @@ export function Registre({ partie, agir, surDistribuer, palier, surPalier, surFe
   };
 
   const doser = (taupes: number, ardoises: number) => setErreur(agir((p) => definirComposition(p, { taupes, ardoises })));
-  const basculerCategorie = (id: IdCategorie) => {
-    const cats = r.categories.includes(id) ? r.categories.filter((x) => x !== id) : [...r.categories, id];
-    if (cats.length === 0) return;
-    setErreur(agir((p) => definirCategories(p, cats)));
-  };
-  const toutesCategories = () => setErreur(agir((p) => definirCategories(p, CATEGORIES.map((x) => x.id))));
   const basculerDifficulte = (d: Difficulte) => {
     const ds = r.difficultes.includes(d) ? r.difficultes.filter((x) => x !== d) : [...r.difficultes, d];
     if (ds.length === 0) return;
@@ -226,18 +219,11 @@ export function Registre({ partie, agir, surDistribuer, palier, surPalier, surFe
         </div>
       </div>
       <div className="titre-bloc">Les mots</div>
-      <div className="categories" role="group" aria-label="Catégories de mots">
-        {CATEGORIES.map((cat) => (
-          <button key={cat.id} type="button" aria-pressed={r.categories.includes(cat.id)} onClick={() => basculerCategorie(cat.id)}>
-            {cat.nom}
-          </button>
-        ))}
-        {r.categories.length < CATEGORIES.length && (
-          <button type="button" className="toutes" onClick={toutesCategories}>
-            Toutes
-          </button>
-        )}
-      </div>
+      <CarteDesMots
+        categories={r.categories}
+        difficultes={r.difficultes}
+        changer={(cats) => setErreur(agir((p) => definirCategories(p, cats)))}
+      />
       <div className="categories difficultes" role="group" aria-label="Difficulté des mots">
         {DIFFICULTES.map(({ d, nom }) => (
           <button key={d} type="button" aria-pressed={r.difficultes.includes(d)} onClick={() => basculerDifficulte(d)}>

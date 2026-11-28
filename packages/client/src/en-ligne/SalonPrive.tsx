@@ -10,7 +10,6 @@ import { BoutonSon, LienArcade } from '@tombp/arcade';
 import { useState } from 'react';
 
 import {
-  CATEGORIES,
   JOUEURS_MAX,
   JOUEURS_MIN,
   TOURS_AVANT_VOTE_MAX,
@@ -18,11 +17,11 @@ import {
   compositionSuggeree,
   problemeComposition,
   type Difficulte,
-  type IdCategorie,
 } from '@undertom/engine';
 import type { ChangementReglages, VueSalon } from '@undertom/server/protocole';
 
 import { Cle } from '../composants/ArriereBoutique.js';
+import { CarteDesMots } from '../composants/CarteDesMots.js';
 import { Jeton } from '../composants/Insignes.js';
 import { ARCADE_ID } from '../lib/identite.js';
 import { useScene } from '../lib/scene.js';
@@ -71,10 +70,6 @@ export function SalonPrive({
   const suggestion = assez ? compositionSuggeree(n) : null;
   const regler = (changement: ChangementReglages) => envoyer({ t: 'reglages', changement });
 
-  const basculerCategorie = (id: IdCategorie) => {
-    const cats = r.categories.includes(id) ? r.categories.filter((x) => x !== id) : [...r.categories, id];
-    if (cats.length > 0) regler({ categories: cats });
-  };
   const basculerDifficulte = (d: Difficulte) => {
     const ds = r.difficultes.includes(d) ? r.difficultes.filter((x) => x !== d) : [...r.difficultes, d];
     if (ds.length > 0) regler({ difficultes: ds });
@@ -192,18 +187,11 @@ export function SalonPrive({
         </div>
       </fieldset>
       <div className="titre-bloc">Les mots</div>
-      <fieldset className="categories" aria-label="Catégories de mots" disabled={!estHote}>
-        {CATEGORIES.map((cat) => (
-          <button key={cat.id} type="button" aria-pressed={r.categories.includes(cat.id)} onClick={() => basculerCategorie(cat.id)}>
-            {cat.nom}
-          </button>
-        ))}
-        {estHote && r.categories.length < CATEGORIES.length && (
-          <button type="button" className="toutes" onClick={() => regler({ categories: CATEGORIES.map((x) => x.id) })}>
-            Toutes
-          </button>
-        )}
-      </fieldset>
+      <CarteDesMots
+        categories={r.categories}
+        difficultes={r.difficultes}
+        changer={estHote ? (cats) => regler({ categories: cats }) : null}
+      />
       <fieldset className="categories difficultes" aria-label="Difficulté des mots" disabled={!estHote}>
         {DIFFICULTES.map(({ d, nom }) => (
           <button key={d} type="button" aria-pressed={r.difficultes.includes(d)} onClick={() => basculerDifficulte(d)}>

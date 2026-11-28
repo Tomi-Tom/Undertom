@@ -1575,9 +1575,6 @@ button {
   background: #2a1e12;
   color: var(--laiton-clair);
 }
-.categories .toutes {
-  border-style: dashed;
-}
 .difficultes {
   margin-top: 10px;
 }
