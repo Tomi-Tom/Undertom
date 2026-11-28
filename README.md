@@ -16,8 +16,10 @@ Règles complètes, telles que codées : [`docs/REGLES.md`](docs/REGLES.md).
 - **Moteur** (`packages/engine`, `@undertom/engine`) : fait. TypeScript strict, ESM,
   zéro dépendance d'exécution, pur et déterministe (hasard à graine rangé dans l'état),
   état sérialisable en JSON pour reprendre après un rechargement.
-- **Réserve de mots** (`packages/engine/src/mots.ts`) : 387 paires originales en
-  14 catégories, difficulté 1 à 3.
+- **Réserve de mots** (`packages/engine/src/mots.ts`) : 1 534 paires originales en
+  45 catégories précises (Desserts, Oiseaux, Pirates, Années folles…) rangées en
+  7 familles, difficulté 1 à 3. Au registre, « La carte des mots » se coche
+  catégorie par catégorie ou famille par famille.
 - **Client** (`packages/client`, React + Vite) : fait, direction « Le Mot de passe »
   (speakeasy 1927). La porte, le registre, le judas, le comptoir, la banquette et le
   seau à glace, le videur et la carte révoquée au poinçon, le culot de l'Ardoise, la

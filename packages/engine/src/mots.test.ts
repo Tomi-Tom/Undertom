@@ -1,25 +1,45 @@
 import { describe, expect, it } from 'vitest';
-import { CATEGORIES, IDS_CATEGORIES, idPaire, PAIRES, paireParId, pairesDisponibles } from './mots.js';
+import {
+  ANCIENNE_CARTE,
+  CATEGORIES,
+  estIdCategorie,
+  FAMILLES,
+  IDS_CATEGORIES,
+  idPaire,
+  PAIRES,
+  paireParId,
+  pairesDisponibles,
+} from './mots.js';
 import { formeCanonique, memeMot } from './normalisation.js';
 
 describe('réserve de mots', () => {
-  it('au moins 300 paires', () => {
-    expect(PAIRES.length).toBeGreaterThanOrEqual(300);
+  it('au moins 1 500 paires, dans au moins 40 catégories', () => {
+    expect(PAIRES.length).toBeGreaterThanOrEqual(1500);
+    expect(IDS_CATEGORIES.length).toBeGreaterThanOrEqual(40);
   });
 
-  it('chaque catégorie est assez fournie (≥ 20 paires, toutes difficultés présentes ou presque)', () => {
+  it('chaque catégorie est assez fournie (≥ 25 paires, trois difficultés)', () => {
     for (const c of IDS_CATEGORIES) {
       const liste = PAIRES.filter((p) => p.categorie === c);
-      expect(liste.length, c).toBeGreaterThanOrEqual(20);
-      // Au moins deux niveaux de difficulté dans chaque catégorie.
-      expect(new Set(liste.map((p) => p.difficulte)).size, c).toBeGreaterThanOrEqual(2);
+      expect(liste.length, c).toBeGreaterThanOrEqual(25);
+      expect(new Set(liste.map((p) => p.difficulte)).size, c).toBe(3);
     }
   });
 
-  it('chaque difficulté a de quoi tenir une soirée (≥ 40 paires)', () => {
+  it('chaque difficulté a de quoi tenir une soirée (≥ 200 paires)', () => {
     for (const d of [1, 2, 3] as const) {
-      expect(PAIRES.filter((p) => p.difficulte === d).length).toBeGreaterThanOrEqual(40);
+      expect(PAIRES.filter((p) => p.difficulte === d).length).toBeGreaterThanOrEqual(200);
     }
+  });
+
+  it('les familles rangent chaque catégorie une fois et une seule, dans l’ordre d’affichage', () => {
+    expect(FAMILLES.flatMap((f) => f.categories)).toEqual([...IDS_CATEGORIES]);
+    expect(new Set(FAMILLES.map((f) => f.id)).size).toBe(FAMILLES.length);
+  });
+
+  it('les catégories d’avant la carte existent toujours (sauvegardes et salons restent valables)', () => {
+    expect(ANCIENNE_CARTE).toHaveLength(14);
+    for (const id of ANCIENNE_CARTE) expect(estIdCategorie(id), id).toBe(true);
   });
 
   it('les catégories affichées couvrent exactement les identifiants', () => {

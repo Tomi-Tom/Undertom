@@ -17,7 +17,7 @@ import {
   TOURS_AVANT_VOTE_MIN,
   VARIANTES_PAR_DEFAUT,
 } from './partie.js';
-import { estIdCategorie, paireParId } from './mots.js';
+import { ANCIENNE_CARTE, estIdCategorie, IDS_CATEGORIES, paireParId } from './mots.js';
 import { estEtatRng } from './rng.js';
 import type { Manche, Partie, Phase, Role } from './types.js';
 
@@ -68,6 +68,11 @@ function completerAncienne(p: Partie): void {
     if (r.devoilement === undefined) p.reglages.devoilement = VARIANTES_PAR_DEFAUT.devoilement;
     if (r.derniereChance === undefined) p.reglages.derniereChance = VARIANTES_PAR_DEFAUT.derniereChance;
     if (r.ardoiseEnPremier === undefined) p.reglages.ardoiseEnPremier = VARIANTES_PAR_DEFAUT.ardoiseEnPremier;
+    // D'avant la carte des mots : les quatorze catégories cochées voulaient dire toute la réserve.
+    const cats = r.categories;
+    if (Array.isArray(cats) && cats.length === ANCIENNE_CARTE.length && ANCIENNE_CARTE.every((c) => cats.includes(c))) {
+      p.reglages.categories = [...IDS_CATEGORIES];
+    }
   }
   const m = p.manche as (Partial<Manche> & { tour: number }) | null;
   if (m) {

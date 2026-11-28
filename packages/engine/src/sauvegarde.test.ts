@@ -9,6 +9,7 @@ import {
   votantsRestants,
   commencerParole,
 } from './partie.js';
+import { ANCIENNE_CARTE, IDS_CATEGORIES } from './mots.js';
 import { problemesPartie, restaurer, serialiser } from './sauvegarde.js';
 import { eliminerAMainLevee, idsDeRole, partie } from './outils-test.js';
 import type { Partie } from './types.js';
@@ -100,5 +101,16 @@ describe('sauvegarde et reprise', () => {
     expect(trafique((q) => q.manche!.ordre.pop())).toThrow(/ordre/); // …mais pas un survivant oublié
     expect(trafique((q) => (q.pairesJouees = ['inconnue']))).toThrow(/paire/);
     expect(trafique((q) => (q.joueurs[1]!.id = q.joueurs[0]!.id))).toThrow(/incohérente/);
+  });
+
+  it('une sauvegarde d’avant la carte des mots reste valable ; « tout coché » s’étend aux nouvelles catégories', () => {
+    const avant = (categories: string[]) => {
+      const q = JSON.parse(serialiser(toutes[0]!)) as Partie;
+      q.reglages.categories = categories as Partie['reglages']['categories'];
+      return restaurer(serialiser(q)).reglages.categories;
+    };
+    expect(avant([...ANCIENNE_CARTE].reverse())).toEqual([...IDS_CATEGORIES]);
+    expect(avant(['cuisine', 'animaux'])).toEqual(['cuisine', 'animaux']);
+    expect(avant(['desserts'])).toEqual(['desserts']);
   });
 });
