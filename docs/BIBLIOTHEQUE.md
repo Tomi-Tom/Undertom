@@ -15,15 +15,16 @@ générale.
 
 Un fichier par rayon dans `packages/engine/src/themes/` :
 
-| Fichier | Rayon |
-|---|---|
-| `mangas.ts` | Mangas et animés |
-| `jeux-video.ts` | Jeux vidéo |
-| `musique.ts` | Musique |
-| `ecrans.ts` | Films, séries et BD |
-| `sport.ts` | Sport |
-| `culture-pop.ts` | Internet et culture pop |
-| `passions.ts` | Passions et curiosités |
+| Fichier | Rayon | Thèmes | Paires |
+|---|---|---:|---:|
+| `mangas.ts` | Mangas et animés | 26 | 724 |
+| `jeux-video.ts` | Jeux vidéo | 28 | 823 |
+| `musique.ts` | Musique | 22 | 632 |
+| `ecrans.ts` | Films, séries et BD | 26 | 755 |
+| `sport.ts` | Sport | 18 | 527 |
+| `culture-pop.ts` | Internet et culture pop | 14 | 448 |
+| `passions.ts` | Passions et curiosités | 27 | 854 |
+| | **Total** | **161** | **4 763** |
 
 Un thème s'écrit ainsi :
 
@@ -66,6 +67,8 @@ difficultés (idéalement les trois).
 - Un mot fait de 2 à 24 caractères, **commence par une majuscule** (ou un
   chiffre), sans espace de bord ni double espace.
 - Apostrophe typographique `’` seulement, jamais `'`.
+- Un mot peut commencer par un article (`Le Grinch`, `L’Attaque des Titans`) :
+  l'Ardoise le reconnaît avec ou sans, et même collé d'un bloc.
 - Pas deux fois la même paire dans toute la réserve, même dans l'autre sens,
   à l'accent, à la majuscule, au pluriel ou à l'article près (« Les
   Pokémon » = « Pokémon »).

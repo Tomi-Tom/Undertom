@@ -16,10 +16,16 @@ Règles complètes, telles que codées : [`docs/REGLES.md`](docs/REGLES.md).
 - **Moteur** (`packages/engine`, `@undertom/engine`) : fait. TypeScript strict, ESM,
   zéro dépendance d'exécution, pur et déterministe (hasard à graine rangé dans l'état),
   état sérialisable en JSON pour reprendre après un rechargement.
-- **Réserve de mots** (`packages/engine/src/mots.ts`) : 1 534 paires originales en
+- **Réserve de mots** (`packages/engine/src/mots.ts`) : 2 305 paires originales en
   45 catégories précises (Desserts, Oiseaux, Pirates, Années folles…) rangées en
   7 familles, difficulté 1 à 3. Au registre, « La carte des mots » se coche
   catégorie par catégorie ou famille par famille.
+- **Bibliothèque de thèmes** (`packages/engine/src/themes/`) : 161 thèmes de culture
+  populaire et 4 763 paires en 7 rayons (Mangas et animés, Jeux vidéo, Musique,
+  Films, séries et BD, Sport, Internet et culture pop, Passions et curiosités).
+  Sous les familles de la carte, les rayons sont repliés ; un champ cherche un
+  thème par son nom, son rayon ou l'un de ses mots (« Pikachu » trouve Pokémon).
+  Un thème s'ajoute à la carte, ou se joue seul. Voir [`docs/BIBLIOTHEQUE.md`](docs/BIBLIOTHEQUE.md).
 - **Client** (`packages/client`, React + Vite) : fait, direction « Le Mot de passe »
   (speakeasy 1927). La porte, le registre, le judas, le comptoir, la banquette et le
   seau à glace, le videur et la carte révoquée au poinçon, le culot de l'Ardoise, la
