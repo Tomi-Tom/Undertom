@@ -20,14 +20,14 @@ Règles complètes, telles que codées : [`docs/REGLES.md`](docs/REGLES.md).
   45 catégories précises (Desserts, Oiseaux, Pirates, Années folles…) rangées en
   7 familles, difficulté 1 à 3. Au registre, « La carte des mots » se coche
   catégorie par catégorie ou famille par famille.
-- **Bibliothèque de thèmes** (`packages/engine/src/themes/`) : 381 thèmes de culture
-  populaire et 12 851 paires en 10 rayons (Mangas et animés, Jeux vidéo, Musique,
+- **Bibliothèque de thèmes** (`packages/engine/src/themes/`) : 555 thèmes de culture
+  populaire et 20 816 paires en 10 rayons (Mangas et animés, Jeux vidéo, Musique,
   Films, séries et BD, Sport, Internet et culture pop, Livres et arts, Histoire et
   géographie, Nature et sciences, Passions et curiosités).
   Sous les familles de la carte, les rayons sont repliés ; un champ cherche un
   thème par son nom, son rayon ou l'un de ses mots (« Pikachu » trouve Pokémon).
   Un thème s'ajoute à la carte, ou se joue seul. Voir [`docs/BIBLIOTHEQUE.md`](docs/BIBLIOTHEQUE.md).
-  **Paires-ponts** : 1 129 liens (3 401 paires) relient deux univers quand on les
+  **Paires-ponts** : 1 994 liens (5 954 paires) relient deux univers quand on les
   coche ensemble — le renne et Chopper pour Animaux + One Piece, la fourchette et
   le trident pour Ustensiles + Dieux grecs.
 - **Client** (`packages/client`, React + Vite) : fait, direction « Le Mot de passe »

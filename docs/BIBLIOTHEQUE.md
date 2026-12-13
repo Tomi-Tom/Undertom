@@ -13,23 +13,23 @@ générale.
 
 ## Où sont les mots
 
-Un ou deux fichiers par rayon dans `packages/engine/src/themes/` :
+Deux ou trois fichiers par rayon (un par vague) dans `packages/engine/src/themes/` :
 
 | Fichiers | Rayon | Thèmes | Paires |
 |---|---|---:|---:|
-| `mangas.ts`, `mangas-plus.ts` | Mangas et animés | 50 | 1 655 |
-| `jeux-video.ts`, `jeux-video-plus.ts` | Jeux vidéo | 55 | 1 846 |
-| `musique.ts`, `musique-plus.ts` | Musique | 41 | 1 402 |
-| `ecrans.ts`, `ecrans-plus.ts` | Films, séries et BD | 52 | 1 752 |
-| `sport.ts`, `sport-plus.ts` | Sport | 38 | 1 301 |
-| `culture-pop.ts`, `culture-pop-plus.ts` | Internet et culture pop | 32 | 1 138 |
-| `livres-arts.ts` | Livres et arts | 20 | 573 |
-| `histoire-geo.ts` | Histoire et géographie | 24 | 778 |
-| `nature-sciences.ts` | Nature et sciences | 22 | 661 |
-| `passions.ts`, `passions-plus.ts` | Passions et curiosités | 47 | 1 745 |
-| | **Total** | **381** | **12 851** |
+| `mangas.ts`, `mangas-plus.ts`, `mangas-plus2.ts` | Mangas et animés | 72 | 2 670 |
+| `jeux-video.ts`, `jeux-video-plus.ts`, `jeux-video-plus2.ts` | Jeux vidéo | 79 | 2 940 |
+| `musique.ts`, `musique-plus.ts`, `musique-plus2.ts` | Musique | 64 | 2 341 |
+| `ecrans.ts`, `ecrans-plus.ts`, `ecrans-plus2.ts` | Films, séries et BD | 76 | 2 803 |
+| `sport.ts`, `sport-plus.ts`, `sport-plus2.ts` | Sport | 51 | 1 927 |
+| `culture-pop.ts`, `culture-pop-plus.ts`, `culture-pop-plus2.ts` | Internet et culture pop | 44 | 1 689 |
+| `livres-arts.ts`, `livres-arts-plus.ts` | Livres et arts | 32 | 1 208 |
+| `histoire-geo.ts`, `histoire-geo-plus.ts` | Histoire et géographie | 36 | 1 368 |
+| `nature-sciences.ts`, `nature-sciences-plus.ts` | Nature et sciences | 38 | 1 431 |
+| `passions.ts`, `passions-plus.ts`, `passions-plus2.ts` | Passions et curiosités | 63 | 2 439 |
+| | **Total** | **555** | **20 816** |
 
-Plus 1 129 liens entre thèmes (3 401 paires-ponts) dans `liens/`, voir plus bas.
+Plus 1 994 liens entre thèmes (5 954 paires-ponts) dans `liens/`, voir plus bas.
 
 Un thème s'écrit ainsi :
 
