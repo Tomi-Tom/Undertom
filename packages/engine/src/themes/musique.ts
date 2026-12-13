@@ -4,6 +4,7 @@
  */
 
 import type { Rayon } from './types.js';
+import { THEMES_PLUS2 } from './musique-plus2.js';
 import { THEMES_PLUS } from './musique-plus.js';
 
 export const RAYON_MUSIQUE: Rayon = {
@@ -997,5 +998,6 @@ export const RAYON_MUSIQUE: Rayon = {
     },
     // Les thèmes de la deuxième vague, rangés à part.
     ...THEMES_PLUS,
+    ...THEMES_PLUS2,
   ],
 };

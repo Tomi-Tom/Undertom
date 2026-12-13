@@ -7,6 +7,7 @@
  */
 
 import type { Rayon } from './types.js';
+import { THEMES_PLUS2 } from './jeux-video-plus2.js';
 import { THEMES_PLUS } from './jeux-video-plus.js';
 
 export const RAYON_JEUX_VIDEO: Rayon = {
@@ -1294,5 +1295,6 @@ export const RAYON_JEUX_VIDEO: Rayon = {
     },
     // Les thèmes de la deuxième vague, rangés à part.
     ...THEMES_PLUS,
+    ...THEMES_PLUS2,
   ],
 };

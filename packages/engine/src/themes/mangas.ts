@@ -4,6 +4,7 @@
  */
 
 import type { Rayon } from './types.js';
+import { THEMES_PLUS2 } from './mangas-plus2.js';
 import { THEMES_PLUS } from './mangas-plus.js';
 
 export const RAYON_MANGAS: Rayon = {
@@ -1196,5 +1197,6 @@ export const RAYON_MANGAS: Rayon = {
     },
     // Les thèmes de la deuxième vague, rangés à part.
     ...THEMES_PLUS,
+    ...THEMES_PLUS2,
   ],
 };

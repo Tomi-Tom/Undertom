@@ -4,6 +4,7 @@
  */
 
 import type { Rayon } from './types.js';
+import { THEMES_PLUS } from './livres-arts-plus.js';
 
 export const RAYON_LIVRES_ARTS: Rayon = {
   id: 'livres-arts',
@@ -702,5 +703,6 @@ export const RAYON_LIVRES_ARTS: Rayon = {
         ['Encreur', 'Lettreur', 3],
       ],
     },
+    ...THEMES_PLUS,
   ],
 };

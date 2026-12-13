@@ -4,6 +4,7 @@
  */
 
 import type { Rayon } from './types.js';
+import { THEMES_PLUS2 } from './passions-plus2.js';
 import { THEMES_PLUS } from './passions-plus.js';
 
 export const RAYON_PASSIONS: Rayon = {
@@ -1269,5 +1270,6 @@ export const RAYON_PASSIONS: Rayon = {
     },
     // Les thèmes de la deuxième vague, rangés à part.
     ...THEMES_PLUS,
+    ...THEMES_PLUS2,
   ],
 };

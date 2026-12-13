@@ -4,6 +4,7 @@
  */
 
 import type { Rayon } from './types.js';
+import { THEMES_PLUS2 } from './culture-pop-plus2.js';
 import { THEMES_PLUS } from './culture-pop-plus.js';
 
 export const RAYON_CULTURE_POP: Rayon = {
@@ -667,5 +668,6 @@ export const RAYON_CULTURE_POP: Rayon = {
     },
     // Les thèmes de la deuxième vague, rangés à part.
     ...THEMES_PLUS,
+    ...THEMES_PLUS2,
   ],
 };

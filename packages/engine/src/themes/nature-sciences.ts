@@ -4,6 +4,7 @@
  */
 
 import type { Rayon } from './types.js';
+import { THEMES_PLUS } from './nature-sciences-plus.js';
 
 export const RAYON_NATURE_SCIENCES: Rayon = {
   id: 'nature-sciences',
@@ -802,5 +803,6 @@ export const RAYON_NATURE_SCIENCES: Rayon = {
         ['Gulf Stream', 'Courant du Labrador', 3],
       ],
     },
+    ...THEMES_PLUS,
   ],
 };

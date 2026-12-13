@@ -4,6 +4,7 @@
  */
 
 import type { Rayon } from './types.js';
+import { THEMES_PLUS2 } from './ecrans-plus2.js';
 import { THEMES_PLUS } from './ecrans-plus.js';
 
 export const RAYON_ECRANS: Rayon = {
@@ -1204,5 +1205,6 @@ export const RAYON_ECRANS: Rayon = {
     },
     // Les thèmes de la deuxième vague, rangés à part.
     ...THEMES_PLUS,
+    ...THEMES_PLUS2,
   ],
 };

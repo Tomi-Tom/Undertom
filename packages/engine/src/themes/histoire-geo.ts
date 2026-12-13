@@ -4,6 +4,7 @@
  */
 
 import type { Rayon } from './types.js';
+import { THEMES_PLUS } from './histoire-geo-plus.js';
 
 export const RAYON_HISTOIRE_GEO: Rayon = {
   id: 'histoire-geo',
@@ -931,5 +932,6 @@ export const RAYON_HISTOIRE_GEO: Rayon = {
         ['Chanson de geste', 'Roman de chevalerie', 3],
       ],
     },
+    ...THEMES_PLUS,
   ],
 };

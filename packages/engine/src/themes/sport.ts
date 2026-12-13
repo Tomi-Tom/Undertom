@@ -4,6 +4,7 @@
  */
 
 import type { Rayon } from './types.js';
+import { THEMES_PLUS2 } from './sport-plus2.js';
 import { THEMES_PLUS } from './sport-plus.js';
 
 export const RAYON_SPORT: Rayon = {
@@ -826,5 +827,6 @@ export const RAYON_SPORT: Rayon = {
     },
     // Les thèmes de la deuxième vague, rangés à part.
     ...THEMES_PLUS,
+    ...THEMES_PLUS2,
   ],
 };
