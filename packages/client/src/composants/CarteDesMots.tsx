@@ -23,6 +23,8 @@ import {
   estTheme,
   FAMILLES,
   IDS_GENERALES,
+  LIENS,
+  liensDisponibles,
   pairesDisponibles,
   RAYONS,
   THEMES,
@@ -279,6 +281,7 @@ function Bibliotheque({ categories, difficultes, changer }: BibliothequeProps) {
   const trouves = useMemo(() => chercher(requete), [requete]);
   const enRecherche = plat(requete) !== '';
   const totalPaires = useMemo(() => pairesDisponibles(THEMES.map((t) => t.id), difficultes).length, [difficultes]);
+  const liens = liensDisponibles(categories, difficultes).length;
 
   const basculer = (id: IdCategorie) =>
     changer?.(choisies.has(id) ? categories.filter((c) => c !== id) : [...categories, id]);
@@ -335,6 +338,19 @@ function Bibliotheque({ categories, difficultes, changer }: BibliothequeProps) {
           <>
             {' '}
             <b>{themesChoisis.length > 1 ? `${themesChoisis.length} thèmes cochés.` : '1 thème coché.'}</b>
+          </>
+        )}
+      </p>
+      <p className="biblio-liens">
+        {liens > 0 ? (
+          <>
+            <b>{liens > 1 ? `${nombre(liens)} paires-ponts` : '1 paire-pont'}</b> relient ce que vous avez coché :
+            un mot d’un thème face à son homonyme ou son reflet dans un autre (Crocodile l’animal, Crocodile de One Piece).
+          </>
+        ) : (
+          <>
+            Cochez deux thèmes voisins pour faire entrer leurs <b>paires-ponts</b> : un mot d’un thème face à son
+            reflet dans un autre ({nombre(LIENS.length)} liens en réserve).
           </>
         )}
       </p>

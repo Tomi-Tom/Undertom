@@ -25,9 +25,11 @@
  */
 
 import { RAYONS, type Brute, type Rayon, type Theme } from './themes/index.js';
+import { LIENS } from './themes/liens/index.js';
+import type { Lien } from './themes/types.js';
 
-export { RAYONS };
-export type { Rayon, Theme };
+export { LIENS, RAYONS };
+export type { Lien, Rayon, Theme };
 
 /** Les identifiants des catégories générales, dans l'ordre d'affichage (famille par famille). */
 export const IDS_GENERALES = [
@@ -3294,6 +3296,11 @@ export interface Paire {
   categorie: IdCategorie;
   mots: readonly [string, string];
   difficulte: Difficulte;
+  /**
+   * Pour une paire d'un lien entre thèmes : les deux catégories qu'elle relie
+   * (`categorie` est alors la première). Elle ne sort que si les deux sont cochées.
+   */
+  lien?: readonly [IdCategorie, IdCategorie];
 }
 
 /** Identifiant stable d'un mot dans un id de paire : minuscules sans accents, tirets pour les espaces. */
@@ -3349,10 +3356,16 @@ const vers = (categorie: IdCategorie) => ([a, b, difficulte]: Brute): Paire => (
   difficulte,
 });
 
-/** Toutes les paires, catégorie par catégorie (la réserve générale, puis la bibliothèque). */
+/** Les paires des liens entre thèmes. */
+export const PAIRES_LIENS: readonly Paire[] = LIENS.flatMap((l) =>
+  l.paires.map((b) => ({ ...vers(l.entre[0])(b), lien: l.entre })),
+);
+
+/** Toutes les paires : la réserve générale, la bibliothèque, puis les liens. */
 export const PAIRES: readonly Paire[] = [
   ...IDS_GENERALES.flatMap((categorie) => BRUTES[categorie].map(vers(categorie))),
   ...THEMES.flatMap((t) => t.paires.map(vers(t.id))),
+  ...PAIRES_LIENS,
 ];
 
 const PAR_ID = new Map(PAIRES.map((p) => [p.id, p]));
@@ -3362,7 +3375,7 @@ export function paireParId(id: string): Paire | undefined {
   return PAR_ID.get(id);
 }
 
-const PAR_CATEGORIE = new Map(IDS_CATEGORIES.map((c) => [c, PAIRES.filter((p) => p.categorie === c)]));
+const PAR_CATEGORIE = new Map(IDS_CATEGORIES.map((c) => [c, PAIRES.filter((p) => p.categorie === c && !p.lien)]));
 
 /** Les paires jouables avec ces catégories et ces difficultés (dans l'ordre de la réserve). */
 export function pairesDisponibles(
@@ -3370,9 +3383,21 @@ export function pairesDisponibles(
   difficultes: readonly Difficulte[] = [1, 2, 3],
 ): Paire[] {
   const voulues = new Set(categories);
-  return IDS_CATEGORIES.filter((c) => voulues.has(c)).flatMap((c) =>
+  const propres = IDS_CATEGORIES.filter((c) => voulues.has(c)).flatMap((c) =>
     (PAR_CATEGORIE.get(c) ?? []).filter((p) => difficultes.includes(p.difficulte)),
   );
+  const liens = PAIRES_LIENS.filter(
+    (p) => p.lien && voulues.has(p.lien[0]) && voulues.has(p.lien[1]) && difficultes.includes(p.difficulte),
+  );
+  return [...propres, ...liens];
+}
+
+/** Les paires des liens dont les deux catégories sont cochées. */
+export function liensDisponibles(
+  categories: readonly IdCategorie[],
+  difficultes: readonly Difficulte[] = [1, 2, 3],
+): Paire[] {
+  return pairesDisponibles(categories, difficultes).filter((p) => p.lien);
 }
 
 const IDS_CONNUS = new Set<string>(IDS_CATEGORIES);

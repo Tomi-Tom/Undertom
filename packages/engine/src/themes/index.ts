@@ -10,6 +10,9 @@ import { RAYON_ECRANS } from './ecrans.js';
 import { RAYON_SPORT } from './sport.js';
 import { RAYON_CULTURE_POP } from './culture-pop.js';
 import { RAYON_PASSIONS } from './passions.js';
+import { RAYON_LIVRES_ARTS } from './livres-arts.js';
+import { RAYON_HISTOIRE_GEO } from './histoire-geo.js';
+import { RAYON_NATURE_SCIENCES } from './nature-sciences.js';
 import type { Rayon } from './types.js';
 
 export type { Brute, Rayon, Theme } from './types.js';
@@ -22,5 +25,8 @@ export const RAYONS: readonly Rayon[] = [
   RAYON_ECRANS,
   RAYON_SPORT,
   RAYON_CULTURE_POP,
+  RAYON_LIVRES_ARTS,
+  RAYON_HISTOIRE_GEO,
+  RAYON_NATURE_SCIENCES,
   RAYON_PASSIONS,
 ];

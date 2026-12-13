@@ -370,6 +370,27 @@
   font-size: 16px;
   color: var(--sceau);
 }
+.biblio-liens {
+  margin: -4px 0 12px;
+  padding-left: 12px;
+  border-left: 3px solid var(--laiton);
+  font: italic 400 17px/1.35 var(--plume);
+  color: #6b5841;
+}
+.biblio-liens b {
+  font-style: normal;
+  font-weight: 600;
+  font-family: var(--texte);
+  font-size: 15px;
+  color: #2a1e12;
+}
+.por .biblio-liens {
+  font-size: 12px;
+  margin-bottom: 8px;
+}
+.por .biblio-liens b {
+  font-size: 11px;
+}
 .biblio-outils {
   display: flex;
   align-items: center;

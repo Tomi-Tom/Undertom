@@ -9,6 +9,9 @@ import {
   IDS_GENERALES,
   IDS_THEMES,
   idPaire,
+  LIENS,
+  liensDisponibles,
+  PAIRES_LIENS,
   PAIRES,
   paireParId,
   pairesDisponibles,
@@ -161,5 +164,38 @@ describe('la bibliothèque de thèmes', () => {
 
   it('un thème se joue seul', () => {
     for (const t of THEMES) expect(pairesDisponibles([t.id]).length, t.nom).toBe(t.paires.length);
+  });
+});
+
+describe('les liens entre thèmes', () => {
+  it('chaque lien relie deux catégories existantes et différentes, dont au moins un thème', () => {
+    for (const l of LIENS) {
+      const [a, b] = l.entre;
+      expect(estIdCategorie(a), a).toBe(true);
+      expect(estIdCategorie(b), b).toBe(true);
+      expect(a, `${a} / ${b}`).not.toBe(b);
+      expect(estTheme(a) || estTheme(b), `${a} / ${b}`).toBe(true);
+      expect(l.paires.length, `${a} / ${b}`).toBeGreaterThan(0);
+    }
+  });
+
+  it('un même couple de catégories n’a qu’un lien', () => {
+    const cles = LIENS.map((l) => [...l.entre].sort().join('+'));
+    expect(new Set(cles).size).toBe(cles.length);
+  });
+
+  it('une paire-pont ne sort que si ses deux catégories sont cochées', () => {
+    for (const p of PAIRES_LIENS.slice(0, 200)) {
+      const [a, b] = p.lien!;
+      expect(pairesDisponibles([a, b]).some((q) => q.id === p.id)).toBe(true);
+      expect(pairesDisponibles([a]).some((q) => q.id === p.id)).toBe(false);
+      expect(pairesDisponibles([b]).some((q) => q.id === p.id)).toBe(false);
+      expect(liensDisponibles([a, b]).some((q) => q.id === p.id)).toBe(true);
+      expect(paireParId(p.id)).toBe(p);
+    }
+  });
+
+  it('un thème joué seul ne reçoit aucune paire-pont', () => {
+    for (const t of THEMES) expect(liensDisponibles([t.id]), t.nom).toEqual([]);
   });
 });
