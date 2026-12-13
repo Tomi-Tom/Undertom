@@ -214,6 +214,8 @@ export const LIENS_ECRANS_MUSIQUE: readonly Lien[] = [
     paires: [
       ['Gargouille', 'Laverne', 2],
       ['Notre-Dame', 'Quasimodo', 1],
+      ['Tour Eiffel', 'Les Aristochats', 2],
+      ['Cour des Miracles', 'Clopin', 3],
     ],
   },
   {
@@ -257,6 +259,7 @@ export const LIENS_ECRANS_MUSIQUE: readonly Lien[] = [
     paires: [
       ['John Smith (réel)', 'John Smith (Disney)', 2],
       ['Conquistador', 'Gouverneur Ratcliffe', 2],
+      ['Nouveau Monde', 'Pocahontas', 1],
     ],
   },
   {
@@ -274,6 +277,7 @@ export const LIENS_ECRANS_MUSIQUE: readonly Lien[] = [
     paires: [
       ['Crochet de pirate', 'Capitaine Crochet', 1],
       ['Second du capitaine', 'Monsieur Mouche', 2],
+      ['Île au trésor', 'Pays imaginaire', 2],
     ],
   },
   {
@@ -281,6 +285,7 @@ export const LIENS_ECRANS_MUSIQUE: readonly Lien[] = [
     paires: [
       ['Saule', 'Grand-mère Feuillage', 1],
       ['Forêt enchantée', 'Blanche-Neige', 2],
+      ['Forêt de Sherwood', 'Robin des Bois', 1],
     ],
   },
   {
@@ -411,6 +416,8 @@ export const LIENS_ECRANS_MUSIQUE: readonly Lien[] = [
     entre: ['cuisine', 'pixar'],
     paires: [
       ['Ratatouille (plat)', 'Ratatouille (film)', 1],
+      ['Soupe', 'Linguini', 2],
+      ['Omelette', 'Rémy', 2],
     ],
   },
   {
@@ -461,6 +468,7 @@ export const LIENS_ECRANS_MUSIQUE: readonly Lien[] = [
     paires: [
       ['Guitare', 'Miguel', 2],
       ['Piano', 'Joe Gardner', 2],
+      ['Ukulélé', 'Lava', 3],
     ],
   },
   {
@@ -483,6 +491,7 @@ export const LIENS_ECRANS_MUSIQUE: readonly Lien[] = [
     paires: [
       ['Recyclage', 'WALL-E', 1],
       ['Éléments', 'Élémentaire', 2],
+      ['Énergie', 'Monstres et Cie', 2],
     ],
   },
   {
@@ -510,6 +519,8 @@ export const LIENS_ECRANS_MUSIQUE: readonly Lien[] = [
     entre: ['egypte-ancienne', 'shrek-dreamworks'],
     paires: [
       ['Ramsès II', 'Ramsès', 1],
+      ['Moïse', 'Le Prince d’Égypte', 1],
+      ['Pharaon', 'Séthi', 2],
     ],
   },
   {
@@ -559,7 +570,10 @@ export const LIENS_ECRANS_MUSIQUE: readonly Lien[] = [
   },
   {
     entre: ['afrique', 'madagascar'],
-    paires: [['Madagascar (île)', 'Madagascar (film)', 1]],
+    paires: [
+      ['Madagascar (île)', 'Madagascar (film)', 1],
+      ['Kenya', 'Madagascar 2', 2],
+    ],
   },
   {
     entre: ['prehistoire', 'age-de-glace'],
@@ -573,7 +587,10 @@ export const LIENS_ECRANS_MUSIQUE: readonly Lien[] = [
   },
   {
     entre: ['dinosaures', 'age-de-glace'],
-    paires: [['Baryonyx', 'Rudy', 3]],
+    paires: [
+      ['Baryonyx', 'Rudy', 3],
+      ['Œuf de dinosaure', 'Sid', 2],
+    ],
   },
   {
     entre: ['fruits-legumes', 'moi-moche-et-mechant'],
@@ -606,6 +623,7 @@ export const LIENS_ECRANS_MUSIQUE: readonly Lien[] = [
     paires: [
       ['Michael Jordan', 'Bugs Bunny', 2],
       ['Chicago Bulls', 'Tune Squad', 2],
+      ['LeBron James', 'Space Jam', 2],
     ],
   },
   {
@@ -820,6 +838,7 @@ export const LIENS_ECRANS_MUSIQUE: readonly Lien[] = [
     entre: ['elements-chimiques', 'dc-comics'],
     paires: [
       ['Krypton (gaz)', 'Krypton (planète)', 1],
+      ['Plomb', 'Superman', 3],
     ],
   },
   {
@@ -835,7 +854,10 @@ export const LIENS_ECRANS_MUSIQUE: readonly Lien[] = [
   },
   {
     entre: ['natation', 'dc-comics'],
-    paires: [['Michael Phelps', 'Aquaman', 1]],
+    paires: [
+      ['Michael Phelps', 'Aquaman', 1],
+      ['Plongée', 'Atlantide', 2],
+    ],
   },
   {
     entre: ['animaux', 'spider-man'],
@@ -983,7 +1005,10 @@ export const LIENS_ECRANS_MUSIQUE: readonly Lien[] = [
   },
   {
     entre: ['epices-aromates', 'dune'],
-    paires: [['Cannelle', 'Épice de Dune', 2]],
+    paires: [
+      ['Cannelle', 'Épice de Dune', 2],
+      ['Safran', 'Mélange', 2],
+    ],
   },
   {
     entre: ['harry-potter', 'star-wars'],
@@ -1020,7 +1045,10 @@ export const LIENS_ECRANS_MUSIQUE: readonly Lien[] = [
   },
   {
     entre: ['harry-potter', 'twilight'],
-    paires: [['Cedric Diggory', 'Edward Cullen', 2]],
+    paires: [
+      ['Cedric Diggory', 'Edward Cullen', 2],
+      ['Remus Lupin', 'Jacob Black', 2],
+    ],
   },
   {
     entre: ['animaux', 'harry-potter'],
@@ -1192,6 +1220,7 @@ export const LIENS_ECRANS_MUSIQUE: readonly Lien[] = [
     paires: [
       ['Platine', 'Mithril', 2],
       ['Diamant', 'Arkenstone', 3],
+      ['Or', 'Anneau unique', 1],
     ],
   },
   {
@@ -1297,7 +1326,10 @@ export const LIENS_ECRANS_MUSIQUE: readonly Lien[] = [
   },
   {
     entre: ['royaume-uni', 'doctor-who'],
-    paires: [['Cabine de police', 'TARDIS', 1]],
+    paires: [
+      ['Cabine de police', 'TARDIS', 1],
+      ['Stonehenge', 'Pandorica', 3],
+    ],
   },
   {
     entre: ['egypte-ancienne', 'indiana-jones'],
@@ -1380,6 +1412,7 @@ export const LIENS_ECRANS_MUSIQUE: readonly Lien[] = [
     paires: [
       ['Barberousse', 'Barbe-Rouge', 2],
       ['Jambe de bois', 'Triple-Patte', 3],
+      ['Vigie', 'Baba', 2],
     ],
   },
   {
@@ -1528,6 +1561,7 @@ export const LIENS_ECRANS_MUSIQUE: readonly Lien[] = [
     paires: [
       ['Mythe de la caverne', 'La Matrice', 2],
       ['Platon', 'Morpheus', 3],
+      ['Descartes', 'Neo', 3],
     ],
   },
   {
@@ -1543,7 +1577,10 @@ export const LIENS_ECRANS_MUSIQUE: readonly Lien[] = [
   },
   {
     entre: ['classiques-etrangers', 'matrix'],
-    paires: [['Lapin blanc (Alice)', 'Lapin blanc (Matrix)', 2]],
+    paires: [
+      ['Lapin blanc (Alice)', 'Lapin blanc (Matrix)', 2],
+      ['Alice', 'Neo', 2],
+    ],
   },
   {
     entre: ['halloween-monstres', 'twilight'],
@@ -1603,6 +1640,7 @@ export const LIENS_ECRANS_MUSIQUE: readonly Lien[] = [
     entre: ['paris', 'series-netflix'],
     paires: [
       ['Le Louvre', 'Assane Diop', 2],
+      ['Tour Eiffel', 'Emily in Paris', 1],
     ],
   },
   {
@@ -1614,7 +1652,10 @@ export const LIENS_ECRANS_MUSIQUE: readonly Lien[] = [
   },
   {
     entre: ['paris', 'films-cultes-francais'],
-    paires: [['Montmartre', 'Amélie Poulain', 1]],
+    paires: [
+      ['Montmartre', 'Amélie Poulain', 1],
+      ['Métro', 'Subway', 3],
+    ],
   },
   {
     entre: ['villes-de-france', 'films-cultes-francais'],
@@ -1641,19 +1682,29 @@ export const LIENS_ECRANS_MUSIQUE: readonly Lien[] = [
     paires: [
       ['Peugeot 406', 'Taxi', 1],
       ['2 CV', 'Le Corniaud', 2],
+      ['Citroën DS', 'Fantômas', 2],
     ],
   },
   {
     entre: ['voitures', 'films-d-espions'],
-    paires: [['Aston Martin', 'James Bond', 1]],
+    paires: [
+      ['Aston Martin', 'James Bond', 1],
+      ['Lotus Esprit', 'Sous-marin', 3],
+    ],
   },
   {
     entre: ['sports-d-hiver', 'films-cultes-francais'],
-    paires: [['Ski alpin', 'Les Bronzés font du ski', 1]],
+    paires: [
+      ['Ski alpin', 'Les Bronzés font du ski', 1],
+      ['Tire-fesses', 'Jean-Claude Dusse', 2],
+    ],
   },
   {
     entre: ['camping-randonnee', 'films-cultes-francais'],
-    paires: [['Mobil-home', 'Patrick Chirac', 1]],
+    paires: [
+      ['Mobil-home', 'Patrick Chirac', 1],
+      ['Tente', 'Les Bronzés', 2],
+    ],
   },
   {
     entre: ['danses', 'films-cultes-francais'],
@@ -1675,7 +1726,10 @@ export const LIENS_ECRANS_MUSIQUE: readonly Lien[] = [
   },
   {
     entre: ['etats-unis', 'stranger-things'],
-    paires: [['Indiana', 'Hawkins', 2]],
+    paires: [
+      ['Indiana', 'Hawkins', 2],
+      ['Californie', 'Lenora Hills', 3],
+    ],
   },
   {
     entre: ['etats-unis', 'simpson'],
@@ -1950,6 +2004,7 @@ export const LIENS_ECRANS_MUSIQUE: readonly Lien[] = [
     paires: [
       ['Fantôme', 'Ghost', 2],
       ['Zombie', 'Rob Zombie', 2],
+      ['Loup-garou', 'Powerwolf', 2],
     ],
   },
   {
@@ -1980,6 +2035,7 @@ export const LIENS_ECRANS_MUSIQUE: readonly Lien[] = [
     paires: [
       ['Guitare électrique', 'Jimi Hendrix', 1],
       ['Batterie', 'Ringo Starr', 2],
+      ['Basse', 'Paul McCartney', 2],
     ],
   },
   {
@@ -2118,6 +2174,1084 @@ export const LIENS_ECRANS_MUSIQUE: readonly Lien[] = [
     paires: [
       ['Je suis ton ami', 'Woody', 1],
       ['Ne m’oublie pas', 'Héctor', 2],
+    ],
+  },
+  // ——— Nouveaux liens ———
+  {
+    entre: ['objets', 'rnb-soul'],
+    paires: [
+      ['Parapluie', 'Umbrella', 1],
+    ],
+  },
+  {
+    entre: ['pierres-mineraux', 'rnb-soul'],
+    paires: [
+      ['Diamant', 'Diamonds', 1],
+      ['Or', '24K Magic', 2],
+    ],
+  },
+  {
+    entre: ['metiers', 'variete-annees-80'],
+    paires: [
+      ['Chauffeur de taxi', 'Joe le taxi', 1],
+    ],
+  },
+  {
+    entre: ['afrique', 'variete-annees-80'],
+    paires: [
+      ['Kilimandjaro', 'Africa', 2],
+    ],
+  },
+  {
+    entre: ['ferme', 'variete-annees-80'],
+    paires: [
+      ['Canard', 'Danse des canards', 1],
+    ],
+  },
+  {
+    entre: ['desserts', 'variete-annees-80'],
+    paires: [
+      ['Cookie', 'Cookie Dingler', 2],
+    ],
+  },
+  {
+    entre: ['fleuves-mers-oceans', 'variete-annees-80'],
+    paires: [
+      ['Chutes du Niagara', 'Niagara', 2],
+    ],
+  },
+  {
+    entre: ['reptiles-amphibiens', 'tubes-annees-2000'],
+    paires: [
+      ['Grenouille', 'Crazy Frog', 1],
+      ['Crocodile', 'Schnappi', 2],
+    ],
+  },
+  {
+    entre: ['reseaux-sociaux', 'tubes-annees-2000'],
+    paires: [
+      ['TikTok', 'Tecktonik', 2],
+      ['Instagram', 'Skyblog', 2],
+      ['WhatsApp', 'MSN Messenger', 1],
+    ],
+  },
+  {
+    entre: ['football', 'tubes-annees-2000'],
+    paires: [
+      ['Supporter', 'Seven Nation Army', 2],
+    ],
+  },
+  {
+    entre: ['afrique', 'reggae-monde'],
+    paires: [
+      ['Côte d’Ivoire', 'Magic System', 1],
+      ['Sénégal', 'Youssou N’Dour', 2],
+      ['Algérie', 'Khaled', 1],
+      ['Guinée', 'Mory Kanté', 3],
+    ],
+  },
+  {
+    entre: ['iles-archipels', 'reggae-monde'],
+    paires: [
+      ['Jamaïque', 'Bob Marley', 1],
+      ['Martinique', 'Kassav', 2],
+      ['Cap-Vert', 'Cesária Évora', 2],
+      ['Trinité-et-Tobago', 'Steel drum', 3],
+    ],
+  },
+  {
+    entre: ['animaux-australie', 'reggae-monde'],
+    paires: [
+      ['Kangourou', 'Didgeridoo', 2],
+    ],
+  },
+  {
+    entre: ['regions-de-france', 'festivals-concerts'],
+    paires: [
+      ['Bretagne', 'Vieilles Charrues', 1],
+      ['Centre-Val de Loire', 'Printemps de Bourges', 2],
+    ],
+  },
+  {
+    entre: ['villes-de-france', 'festivals-concerts'],
+    paires: [
+      ['La Rochelle', 'Francofolies', 2],
+      ['Rennes', 'Transmusicales', 2],
+      ['Arras', 'Main Square', 3],
+      ['Belfort', 'Eurockéennes', 3],
+    ],
+  },
+  {
+    entre: ['etats-unis', 'festivals-concerts'],
+    paires: [
+      ['Californie', 'Coachella', 1],
+      ['Chicago', 'Lollapalooza', 2],
+      ['New York', 'Woodstock', 2],
+    ],
+  },
+  {
+    entre: ['physique', 'studio-scene'],
+    paires: [
+      ['Résonance', 'Larsen', 2],
+      ['Fréquence', 'Égaliseur', 3],
+    ],
+  },
+  {
+    entre: ['cinema', 'studio-scene'],
+    paires: [
+      ['Doublage', 'Playback', 2],
+      ['Figurant', 'Choriste', 2],
+      ['Scénario', 'Prompteur', 2],
+    ],
+  },
+  {
+    entre: ['moliere-theatre', 'studio-scene'],
+    paires: [
+      ['Souffleur', 'Prompteur', 2],
+    ],
+  },
+  {
+    entre: ['afrique', 'afro-amapiano'],
+    paires: [
+      ['Lagos', 'Afrobeats', 2],
+      ['Johannesburg', 'Amapiano', 2],
+      ['Ghana', 'Highlife', 3],
+      ['Bénin', 'Angélique Kidjo', 2],
+    ],
+  },
+  {
+    entre: ['objets', 'rock-francais'],
+    paires: [
+      ['Téléphone (objet)', 'Téléphone (groupe)', 1],
+    ],
+  },
+  {
+    entre: ['vetements', 'rock-francais'],
+    paires: [
+      ['Chaussettes', 'Les Chaussettes noires', 2],
+    ],
+  },
+  {
+    entre: ['contes', 'rock-francais'],
+    paires: [
+      ['Cendrillon (conte)', 'Cendrillon (Téléphone)', 2],
+    ],
+  },
+  {
+    entre: ['espace', 'rock-francais'],
+    paires: [
+      ['Lune', 'J’ai demandé à la lune', 1],
+    ],
+  },
+  {
+    entre: ['disney-classiques', 'rock-francais'],
+    paires: [
+      ['Mickey', 'Mickey 3D', 2],
+    ],
+  },
+  {
+    entre: ['dieux-grecs', 'rock-francais'],
+    paires: [
+      ['Dionysos (dieu)', 'Dionysos (groupe)', 2],
+    ],
+  },
+  {
+    entre: ['noel', 'nouvelle-pop-francaise'],
+    paires: [
+      ['Père Noël', 'Santa', 1],
+    ],
+  },
+  {
+    entre: ['fruits-legumes', 'nouvelle-pop-francaise'],
+    paires: [
+      ['Pomme (fruit)', 'Pomme (chanteuse)', 1],
+    ],
+  },
+  {
+    entre: ['cinema', 'nouvelle-pop-francaise'],
+    paires: [
+      ['Pop-corn', 'Popcorn salé', 1],
+    ],
+  },
+  {
+    entre: ['meteo', 'nouvelle-pop-francaise'],
+    paires: [
+      ['Orage', 'La Symphonie des éclairs', 2],
+    ],
+  },
+  {
+    entre: ['cafe-the', 'nouvelle-pop-francaise'],
+    paires: [
+      ['Café gourmand', 'Trois Cafés Gourmands', 1],
+    ],
+  },
+  {
+    entre: ['pirates', 'nouvelle-pop-francaise'],
+    paires: [
+      ['Corsaire', 'Cœur de pirate', 2],
+    ],
+  },
+  {
+    entre: ['objets-connectes', 'rap-belge-suisse'],
+    paires: [
+      ['Chargeur', 'Batterie faible', 1],
+    ],
+  },
+  {
+    entre: ['medecine-hopital', 'disco-funk'],
+    paires: [
+      ['Massage cardiaque', 'Stayin’ Alive', 2],
+      ['Fièvre', 'Night Fever', 1],
+    ],
+  },
+  {
+    entre: ['egypte-ancienne', 'disco-funk'],
+    paires: [
+      ['Alexandrie', 'Alexandrie Alexandra', 1],
+    ],
+  },
+  {
+    entre: ['fleurs-plantes', 'disco-funk'],
+    paires: [
+      ['Magnolia', 'Magnolias for Ever', 1],
+      ['Rose', 'La Vie en rose', 3],
+    ],
+  },
+  {
+    entre: ['coupes-du-monde-foot', 'disco-funk'],
+    paires: [
+      ['France 98', 'I Will Survive', 1],
+      ['Zidane', 'Gloria Gaynor', 2],
+    ],
+  },
+  {
+    entre: ['football', 'tubes-annees-90'],
+    paires: [
+      ['Chant de supporters', 'Freed from Desire', 2],
+    ],
+  },
+  {
+    entre: ['italie-espagne', 'tubes-annees-90'],
+    paires: [
+      ['Séville', 'Macarena', 2],
+    ],
+  },
+  {
+    entre: ['films-cultes-francais', 'tubes-annees-90'],
+    paires: [
+      ['Un Indien dans la ville', 'Chacun sa route', 2],
+    ],
+  },
+  {
+    entre: ['jouets', 'tubes-annees-90'],
+    paires: [
+      ['Barbie', 'Barbie Girl', 1],
+    ],
+  },
+  {
+    entre: ['halloween-monstres', 'tubes-annees-90'],
+    paires: [
+      ['Zombie (monstre)', 'Zombie (Cranberries)', 2],
+    ],
+  },
+  {
+    entre: ['meteo', 'yeye-annees-60-70'],
+    paires: [
+      ['Neige', 'Tombe la neige', 1],
+      ['Soleil', 'Le Lundi au soleil', 2],
+      ['Été', 'L’Été indien', 1],
+    ],
+  },
+  {
+    entre: ['ecole-bureau', 'yeye-annees-60-70'],
+    paires: [
+      ['Grandes vacances', 'L’École est finie', 1],
+    ],
+  },
+  {
+    entre: ['jouets', 'yeye-annees-60-70'],
+    paires: [
+      ['Poupée', 'Poupée de cire', 1],
+    ],
+  },
+  {
+    entre: ['jazz-blues', 'yeye-annees-60-70'],
+    paires: [
+      ['Frank Sinatra', 'Claude François', 2],
+    ],
+  },
+  {
+    entre: ['far-west', 'country-folk'],
+    paires: [
+      ['Cheval', 'Old Town Road', 1],
+      ['Saloon', 'Grand Ole Opry', 3],
+      ['Cow-boy', 'Johnny Cash', 2],
+    ],
+  },
+  {
+    entre: ['etats-unis', 'country-folk'],
+    paires: [
+      ['Virginie-Occidentale', 'Country Roads', 2],
+      ['Tennessee', 'Dolly Parton', 2],
+    ],
+  },
+  {
+    entre: ['metiers', 'country-folk'],
+    paires: [
+      ['Secrétaire', '9 to 5', 2],
+    ],
+  },
+  {
+    entre: ['informatique', 'french-touch'],
+    paires: [
+      ['Mémoire vive', 'Random Access Memories', 2],
+    ],
+  },
+  {
+    entre: ['ecole-bureau', 'french-touch'],
+    paires: [
+      ['Devoirs', 'Homework', 1],
+    ],
+  },
+  {
+    entre: ['conquete-spatiale', 'french-touch'],
+    paires: [
+      ['Discovery (navette)', 'Discovery (album)', 2],
+    ],
+  },
+  {
+    entre: ['mythologie', 'french-touch'],
+    paires: [
+      ['Phénix', 'Phoenix (groupe)', 2],
+    ],
+  },
+  {
+    entre: ['grandes-explorations', 'french-touch'],
+    paires: [
+      ['Tour du monde', 'Around the World', 1],
+    ],
+  },
+  {
+    entre: ['metiers', 'tele-crochets'],
+    paires: [
+      ['Coach sportif', 'Coach', 1],
+      ['Juge', 'Juré', 1],
+    ],
+  },
+  {
+    entre: ['grece-antique', 'generiques-dessins-animes'],
+    paires: [
+      ['Ulysse', 'Ulysse 31', 1],
+    ],
+  },
+  {
+    entre: ['azteques-mayas', 'generiques-dessins-animes'],
+    paires: [
+      ['Eldorado', 'Les Cités d’or', 1],
+    ],
+  },
+  {
+    entre: ['rois-reines-de-france', 'generiques-dessins-animes'],
+    paires: [
+      ['Marie-Antoinette', 'Lady Oscar', 1],
+    ],
+  },
+  {
+    entre: ['litterature-francaise', 'generiques-dessins-animes'],
+    paires: [
+      ['Hector Malot', 'Rémi sans famille', 2],
+    ],
+  },
+  {
+    entre: ['fruits-legumes', 'generiques-dessins-animes'],
+    paires: [
+      ['Fraise', 'Charlotte aux fraises', 1],
+    ],
+  },
+  {
+    entre: ['insectes', 'generiques-dessins-animes'],
+    paires: [
+      ['Cafard', 'Oggy et les Cafards', 1],
+    ],
+  },
+  {
+    entre: ['marins', 'generiques-dessins-animes'],
+    paires: [
+      ['Requin', 'Zig et Sharko', 1],
+    ],
+  },
+  {
+    entre: ['reptiles-amphibiens', 'generiques-dessins-animes'],
+    paires: [
+      ['Tortue', 'Les Tortues Ninja', 1],
+    ],
+  },
+  {
+    entre: ['ferme', 'comptines-enfance'],
+    paires: [
+      ['Poule', 'Une poule sur un mur', 1],
+      ['Chat', 'Trois petits chats', 1],
+    ],
+  },
+  {
+    entre: ['animaux-foret', 'comptines-enfance'],
+    paires: [
+      ['Cerf', 'Le Grand Cerf', 1],
+      ['Hibou', 'Coucou hibou', 1],
+    ],
+  },
+  {
+    entre: ['reptiles-amphibiens', 'comptines-enfance'],
+    paires: [
+      ['Crocodile', 'Ah ! Les crocodiles', 1],
+    ],
+  },
+  {
+    entre: ['marins', 'comptines-enfance'],
+    paires: [
+      ['Requin', 'Bébé Requin', 1],
+    ],
+  },
+  {
+    entre: ['insectes', 'comptines-enfance'],
+    paires: [
+      ['Araignée', 'L’Araignée Gipsy', 1],
+    ],
+  },
+  {
+    entre: ['noel', 'comptines-enfance'],
+    paires: [
+      ['Sapin de Noël', 'Mon beau sapin', 1],
+      ['Traîneau', 'Vive le vent', 2],
+    ],
+  },
+  {
+    entre: ['villes-de-france', 'comptines-enfance'],
+    paires: [
+      ['Avignon', 'Sur le pont d’Avignon', 1],
+    ],
+  },
+  {
+    entre: ['transports', 'comptines-enfance'],
+    paires: [
+      ['Bateau', 'Bateau sur l’eau', 1],
+      ['Autobus', 'Les Roues de l’autobus', 1],
+      ['Navire', 'Il était un petit navire', 1],
+    ],
+  },
+  {
+    entre: ['oiseaux', 'comptines-enfance'],
+    paires: [
+      ['Alouette (oiseau)', 'Alouette (comptine)', 1],
+    ],
+  },
+  {
+    entre: ['espace', 'comptines-enfance'],
+    paires: [
+      ['Lune', 'Au clair de la lune', 1],
+    ],
+  },
+  {
+    entre: ['metiers', 'comptines-enfance'],
+    paires: [
+      ['Pompier', 'Au feu les pompiers', 1],
+      ['Meunier', 'Meunier, tu dors', 1],
+      ['Bergère', 'Il était une bergère', 1],
+    ],
+  },
+  {
+    entre: ['fleurs-plantes', 'comptines-enfance'],
+    paires: [
+      ['Coquelicot', 'Gentil coquelicot', 1],
+    ],
+  },
+  {
+    entre: ['renaissance', 'rap-pop-feminin'],
+    paires: [
+      ['Renaissance (époque)', 'Renaissance (Beyoncé)', 2],
+    ],
+  },
+  {
+    entre: ['sodas-boissons', 'rap-pop-feminin'],
+    paires: [
+      ['Limonade', 'Lemonade', 1],
+    ],
+  },
+  {
+    entre: ['insectes', 'rap-pop-feminin'],
+    paires: [
+      ['Abeille', 'Beyhive', 2],
+    ],
+  },
+  {
+    entre: ['oiseaux', 'rap-pop-feminin'],
+    paires: [
+      ['Martinet', 'Taylor Swift', 3],
+    ],
+  },
+  {
+    entre: ['metiers', 'rap-pop-feminin'],
+    paires: [
+      ['Charpentier', 'Sabrina Carpenter', 2],
+    ],
+  },
+  {
+    entre: ['pays-villes', 'eurovision'],
+    paires: [
+      ['Suède', 'ABBA', 1],
+      ['Italie', 'Måneskin', 1],
+      ['Suisse', 'Céline Dion', 2],
+      ['Irlande', 'Johnny Logan', 3],
+    ],
+  },
+  {
+    entre: ['amerique-latine', 'danses'],
+    paires: [
+      ['Argentine', 'Tango', 1],
+      ['Brésil', 'Samba', 1],
+      ['Cuba', 'Mambo', 2],
+    ],
+  },
+  {
+    entre: ['italie-espagne', 'danses'],
+    paires: [
+      ['Andalousie', 'Flamenco', 1],
+      ['Pouilles', 'Tarentelle', 3],
+    ],
+  },
+  {
+    entre: ['etats-unis', 'jazz-blues'],
+    paires: [
+      ['La Nouvelle-Orléans', 'Louis Armstrong', 1],
+      ['Mississippi', 'B.B. King', 2],
+      ['Harlem', 'Duke Ellington', 2],
+    ],
+  },
+  {
+    entre: ['pays-villes', 'electro-dj'],
+    paires: [
+      ['Suède', 'Avicii', 1],
+      ['Pays-Bas', 'Martin Garrix', 2],
+      ['Écosse', 'Calvin Harris', 2],
+    ],
+  },
+  {
+    entre: ['capitales-du-monde', 'k-pop'],
+    paires: [
+      ['Séoul', 'Gangnam Style', 1],
+    ],
+  },
+  {
+    entre: ['amerique-latine', 'latino-reggaeton'],
+    paires: [
+      ['Porto Rico', 'Daddy Yankee', 1],
+      ['Colombie', 'J Balvin', 1],
+      ['Cuba', 'Celia Cruz', 2],
+    ],
+  },
+  {
+    entre: ['etats-unis', 'rap-us'],
+    paires: [
+      ['Detroit', 'Eminem', 1],
+      ['Compton', 'Kendrick Lamar', 2],
+      ['Houston', 'Travis Scott', 2],
+      ['Atlanta', 'OutKast', 2],
+    ],
+  },
+  {
+    entre: ['etats-unis', 'hip-hop-annees-90'],
+    paires: [
+      ['Brooklyn', 'Notorious B.I.G.', 2],
+      ['Californie', 'California Love', 1],
+    ],
+  },
+  {
+    entre: ['capitales-du-monde', 'musique-classique'],
+    paires: [
+      ['Vienne', 'Le Beau Danube bleu', 2],
+      ['Varsovie', 'Chopin', 2],
+    ],
+  },
+  {
+    entre: ['italie-espagne', 'opera'],
+    paires: [
+      ['Milan', 'La Scala', 1],
+      ['Séville', 'Carmen', 1],
+      ['Venise', 'La Fenice', 3],
+    ],
+  },
+  {
+    entre: ['films-d-espions', 'totally-spies'],
+    paires: [
+      ['MI6', 'WOOHP', 2],
+      ['James Bond', 'Sam', 2],
+      ['Gadget', 'Compowder', 2],
+    ],
+  },
+  {
+    entre: ['egypte-ancienne', 'gravity-falls'],
+    paires: [
+      ['Pyramide', 'Bill Cipher', 2],
+    ],
+  },
+  {
+    entre: ['classiques-etrangers', 'bridgerton'],
+    paires: [
+      ['Jane Austen', 'Julia Quinn', 2],
+      ['Mr Darcy', 'Simon Basset', 1],
+      ['Elizabeth Bennet', 'Daphné Bridgerton', 2],
+    ],
+  },
+  {
+    entre: ['noel', 'films-de-noel'],
+    paires: [
+      ['Lutin', 'Buddy', 1],
+      ['Renne', 'Rudolph', 1],
+      ['Bonhomme de neige', 'Frosty', 1],
+    ],
+  },
+  {
+    entre: ['halloween-monstres', 'films-de-noel'],
+    paires: [
+      ['Squelette', 'Jack Skellington', 1],
+      ['Croque-mitaine', 'Oogie Boogie', 2],
+      ['Fantôme', 'Fantôme des Noëls passés', 1],
+    ],
+  },
+  {
+    entre: ['classiques-etrangers', 'films-de-noel'],
+    paires: [
+      ['Charles Dickens', 'Scrooge', 1],
+    ],
+  },
+  {
+    entre: ['contes', 'kaamelott'],
+    paires: [
+      ['Enchanteur', 'Merlin', 1],
+      ['Fée', 'Dame du Lac', 1],
+      ['Épée magique', 'Excalibur', 1],
+    ],
+  },
+  {
+    entre: ['rome-antique', 'kaamelott'],
+    paires: [
+      ['Légionnaire', 'Arthur', 2],
+    ],
+  },
+  {
+    entre: ['jeux', 'kaamelott'],
+    paires: [
+      ['Jeu de société', 'Sloubi', 2],
+    ],
+  },
+  {
+    entre: ['astronomie', 'sitcoms-americaines'],
+    paires: [
+      ['Astrophysicien', 'Raj', 2],
+      ['Astronaute', 'Howard', 2],
+    ],
+  },
+  {
+    entre: ['metiers', 'sitcoms-americaines'],
+    paires: [
+      ['Architecte', 'Ted Mosby', 1],
+      ['Médecin', 'J.D.', 1],
+      ['Policier', 'Jake Peralta', 1],
+      ['Agent immobilier', 'Phil Dunphy', 2],
+    ],
+  },
+  {
+    entre: ['instruments', 'sitcoms-americaines'],
+    paires: [
+      ['Cor', 'Cor bleu', 2],
+    ],
+  },
+  {
+    entre: ['medecine-hopital', 'series-medicales'],
+    paires: [
+      ['Diagnostic', 'Dr House', 1],
+      ['Interne', 'Meredith Grey', 1],
+      ['Lupus', 'Gregory House', 2],
+    ],
+  },
+  {
+    entre: ['classiques-etrangers', 'lost'],
+    paires: [
+      ['Robinson Crusoé', 'Jack Shephard', 2],
+      ['Sa Majesté des mouches', 'Les Autres', 3],
+    ],
+  },
+  {
+    entre: ['transports', 'lost'],
+    paires: [
+      ['Avion', 'Oceanic 815', 1],
+    ],
+  },
+  {
+    entre: ['animaux-polaires', 'lost'],
+    paires: [
+      ['Ours polaire (animal)', 'Ours polaire (Lost)', 2],
+    ],
+  },
+  {
+    entre: ['jeux-de-societe', 'stranger-things'],
+    paires: [
+      ['Donjons et Dragons', 'Club Hellfire', 2],
+      ['Maître du jeu', 'Mike', 2],
+    ],
+  },
+  {
+    entre: ['bricolage', 'doctor-who'],
+    paires: [
+      ['Tournevis', 'Tournevis sonique', 1],
+    ],
+  },
+  {
+    entre: ['robots-machines', 'doctor-who'],
+    paires: [
+      ['Cyborg', 'Cybermen', 1],
+      ['Robot chien', 'K-9', 2],
+      ['Robot', 'Dalek', 1],
+    ],
+  },
+  {
+    entre: ['animaux-foret', 'twilight'],
+    paires: [
+      ['Loup', 'Jacob', 1],
+    ],
+  },
+  {
+    entre: ['meteo', 'twilight'],
+    paires: [
+      ['Pluie', 'Forks', 2],
+      ['Soleil', 'Edward', 2],
+    ],
+  },
+  {
+    entre: ['photographie', 'spider-man'],
+    paires: [
+      ['Appareil photo', 'Peter Parker', 1],
+    ],
+  },
+  {
+    entre: ['chine', 'avatar-dernier-maitre-de-l-air'],
+    paires: [
+      ['Grande Muraille', 'Ba Sing Se', 1],
+      ['Moine', 'Aang', 1],
+    ],
+  },
+  {
+    entre: ['chevaliers-chateaux', 'game-of-thrones'],
+    paires: [
+      ['Château fort', 'Winterfell', 1],
+      ['Rempart', 'Le Mur', 1],
+      ['Trône', 'Trône de fer', 1],
+    ],
+  },
+  {
+    entre: ['meteo', 'game-of-thrones'],
+    paires: [
+      ['Neige', 'Jon Snow', 1],
+      ['Tempête', 'Daenerys', 2],
+      ['Hiver', 'Marcheurs blancs', 1],
+    ],
+  },
+  {
+    entre: ['contes', 'game-of-thrones'],
+    paires: [
+      ['Dragon', 'Daenerys', 1],
+      ['Sorcière', 'Mélisandre', 2],
+      ['Princesse', 'Sansa', 2],
+    ],
+  },
+  {
+    entre: ['moyen-age', 'seigneur-des-anneaux'],
+    paires: [
+      ['Roi', 'Aragorn', 1],
+      ['Château fort', 'Minas Tirith', 2],
+      ['Archer', 'Legolas', 1],
+    ],
+  },
+  {
+    entre: ['ecologie-energies', 'simpson'],
+    paires: [
+      ['Centrale nucléaire', 'Monsieur Burns', 1],
+      ['Déchets radioactifs', 'Blinky', 2],
+    ],
+  },
+  {
+    entre: ['chine', 'kung-fu-panda'],
+    paires: [
+      ['Panda géant', 'Po', 1],
+      ['Taoïsme', 'Paix intérieure', 2],
+      ['Acupuncture', 'Point de pression', 2],
+      ['Lao Tseu', 'Maître Oogway', 2],
+      ['Danse du dragon', 'Guerrier Dragon', 2],
+    ],
+  },
+  {
+    entre: ['animaux-foret', 'asterix'],
+    paires: [
+      ['Sanglier', 'Obélix', 1],
+    ],
+  },
+  {
+    entre: ['metiers', 'harry-potter'],
+    paires: [
+      ['Garde-chasse', 'Hagrid', 1],
+      ['Concierge', 'Rusard', 1],
+      ['Journaliste', 'Rita Skeeter', 2],
+      ['Policier', 'Auror', 2],
+    ],
+  },
+  {
+    entre: ['pays-villes', 'harry-potter'],
+    paires: [
+      ['France', 'Beauxbâtons', 1],
+      ['Bulgarie', 'Viktor Krum', 2],
+    ],
+  },
+  {
+    entre: ['ferme', 'shrek-dreamworks'],
+    paires: [
+      ['Chat', 'Le Chat Potté', 1],
+      ['Cochon', 'Trois Petits Cochons', 1],
+    ],
+  },
+  {
+    entre: ['marins', 'pirates-des-caraibes'],
+    paires: [
+      ['Pieuvre', 'Davy Jones', 1],
+    ],
+  },
+  {
+    entre: ['iles-archipels', 'pirates-des-caraibes'],
+    paires: [
+      ['Jamaïque', 'Port Royal', 2],
+      ['Haïti', 'Tortuga', 2],
+    ],
+  },
+  {
+    entre: ['detectives', 'handball'],
+    paires: [
+      ['Les Experts (série)', 'Les Experts (hand)', 1],
+    ],
+  },
+  {
+    entre: ['danses', 'patinage'],
+    paires: [
+      ['Danse classique', 'Danse sur glace', 1],
+      ['Pas de deux', 'Patinage en couple', 2],
+    ],
+  },
+  {
+    entre: ['pays-villes', 'metal'],
+    paires: [
+      ['Allemagne', 'Rammstein', 1],
+      ['Brésil', 'Sepultura', 2],
+      ['Finlande', 'Nightwish', 2],
+      ['Suède', 'Sabaton', 2],
+      ['Australie', 'AC/DC', 2],
+    ],
+  },
+  {
+    entre: ['pays-villes', 'pop-internationale'],
+    paires: [
+      ['Colombie', 'Shakira', 1],
+      ['Australie', 'Kylie Minogue', 2],
+      ['Canada', 'Justin Bieber', 1],
+      ['Nouvelle-Zélande', 'Lorde', 2],
+    ],
+  },
+  {
+    entre: ['cafe-the', 'pop-internationale'],
+    paires: [
+      ['Expresso', 'Espresso', 1],
+    ],
+  },
+  {
+    entre: ['animaux', 'comptines-enfance'],
+    paires: [
+      ['Souris', 'Une souris verte', 1],
+      ['Escargot', 'Petit escargot', 1],
+    ],
+  },
+  {
+    entre: ['capitales-du-monde', 'danses'],
+    paires: [
+      ['Vienne', 'Valse', 1],
+      ['Madrid', 'Paso doble', 2],
+      ['La Havane', 'Cha-cha-cha', 2],
+    ],
+  },
+  {
+    entre: ['iles-archipels', 'danses'],
+    paires: [
+      ['Nouvelle-Zélande', 'Haka', 1],
+      ['Hawaï', 'Hula', 1],
+    ],
+  },
+  {
+    entre: ['rugby', 'danses'],
+    paires: [
+      ['All Blacks', 'Haka', 1],
+    ],
+  },
+  {
+    entre: ['inde', 'danses'],
+    paires: [
+      ['Bombay', 'Bollywood', 1],
+    ],
+  },
+  {
+    entre: ['royaume-uni', 'danses'],
+    paires: [
+      ['Écosse', 'Scottish', 2],
+    ],
+  },
+  {
+    entre: ['meteo', 'chansons-disney'],
+    paires: [
+      ['Neige', 'Libérée, délivrée', 1],
+      ['Vent', 'L’Air du vent', 1],
+    ],
+  },
+  {
+    entre: ['capitales-du-monde', 'latino-reggaeton'],
+    paires: [
+      ['La Havane', 'Havana', 1],
+    ],
+  },
+  {
+    entre: ['marvel', 'metal'],
+    paires: [
+      ['Iron Man (Marvel)', 'Iron Man (Sabbath)', 2],
+    ],
+  },
+  {
+    entre: ['opera', 'rap-francais'],
+    paires: [
+      ['Soprano (voix)', 'Soprano (rappeur)', 1],
+    ],
+  },
+  {
+    entre: ['etats-unis', 'madagascar'],
+    paires: [
+      ['New York', 'Zoo de Central Park', 1],
+    ],
+  },
+  {
+    entre: ['sport', 'harry-potter'],
+    paires: [
+      ['Ballon de rugby', 'Souafle', 2],
+      ['Arbitre', 'Madame Bibine', 3],
+      ['Vélo', 'Nimbus 2000', 2],
+    ],
+  },
+  {
+    entre: ['bonbons-gouters', 'harry-potter'],
+    paires: [
+      ['Dragibus', 'Dragées surprises', 1],
+      ['Barre chocolatée', 'Chocogrenouille', 1],
+    ],
+  },
+  {
+    entre: ['chevaliers-chateaux', 'star-wars'],
+    paires: [
+      ['Chevalier', 'Jedi', 1],
+      ['Écuyer', 'Padawan', 1],
+      ['Ordre des Templiers', 'Ordre Jedi', 2],
+      ['Épée', 'Sabre laser', 1],
+    ],
+  },
+  {
+    entre: ['cafe-the', 'harry-potter'],
+    paires: [
+      ['Feuilles de thé', 'Sybille Trelawney', 2],
+    ],
+  },
+  {
+    entre: ['jeux', 'harry-potter'],
+    paires: [
+      ['Bataille', 'Bataille explosive', 1],
+      ['Échecs', 'Échecs version sorcier', 1],
+    ],
+  },
+  {
+    entre: ['ferme', 'comedies-musicales'],
+    paires: [
+      ['Chat', 'Cats', 1],
+    ],
+  },
+  {
+    entre: ['villes-de-france', 'comedies-musicales'],
+    paires: [
+      ['Rochefort', 'Demoiselles de Rochefort', 1],
+      ['Cherbourg', 'Parapluies de Cherbourg', 1],
+    ],
+  },
+  {
+    entre: ['etats-unis', 'comedies-musicales'],
+    paires: [
+      ['Chicago (ville)', 'Chicago (spectacle)', 2],
+      ['New York', 'Broadway', 1],
+    ],
+  },
+  {
+    entre: ['grece-antique', 'asterix'],
+    paires: [
+      ['Jeux olympiques', 'Potion magique', 2],
+      ['Athlète', 'Claudius Cornedurus', 3],
+    ],
+  },
+  {
+    entre: ['chevaliers-chateaux', 'shrek-dreamworks'],
+    paires: [
+      ['Château fort', 'Duloc', 2],
+      ['Tour', 'Donjon de Fiona', 2],
+    ],
+  },
+  {
+    entre: ['espace', 'marvel'],
+    paires: [
+      ['Galaxie', 'Star-Lord', 1],
+      ['Trou noir', 'Thanos', 3],
+    ],
+  },
+  {
+    entre: ['oiseaux', 'pixar'],
+    paires: [
+      ['Mouette', 'Mien !', 2],
+      ['Oiseau géant', 'Kevin', 2],
+    ],
+  },
+  {
+    entre: ['fruits-legumes', 'dessins-animes-enfance'],
+    paires: [
+      ['Tomate', 'Bob la tomate', 2],
+    ],
+  },
+  {
+    entre: ['oiseaux', 'disney-classiques'],
+    paires: [
+      ['Corbeau', 'Diablo', 2],
+      ['Hibou', 'Archimède', 2],
+    ],
+  },
+  {
+    entre: ['contes', 'disney-classiques'],
+    paires: [
+      ['Cendrillon', 'Pantoufle de verre', 1],
+      ['La Belle au bois dormant', 'Aurore', 1],
+      ['Blanche-Neige', 'Les Sept Nains', 1],
+    ],
+  },
+  {
+    entre: ['fleurs-plantes', 'harry-potter'],
+    paires: [
+      ['Mandragore', 'Cours de botanique', 1],
+      ['Saule', 'Saule cogneur', 1],
+      ['Branchiflore', 'Neville Londubat', 2],
     ],
   },
 ];

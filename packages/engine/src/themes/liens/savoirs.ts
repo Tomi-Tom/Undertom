@@ -372,7 +372,10 @@ export const LIENS_SAVOIRS: readonly Lien[] = [
   },
   {
     entre: ['grands-scientifiques', 'iles-archipels'],
-    paires: [['Darwin', 'Îles Galápagos', 1]],
+    paires: [
+      ['Darwin', 'Îles Galápagos', 1],
+      ['Alfred Wallace', 'Bornéo', 3],
+    ],
   },
   {
     entre: ['grands-scientifiques', 'jardinage-potager'],
@@ -1050,7 +1053,10 @@ export const LIENS_SAVOIRS: readonly Lien[] = [
   },
   {
     entre: ['epices-aromates', 'reptiles-amphibiens'],
-    paires: [['Basilic (herbe)', 'Basilic (lézard)', 2]],
+    paires: [
+      ['Basilic (herbe)', 'Basilic (lézard)', 2],
+      ['Estragon', 'Dragon de Komodo', 3],
+    ],
   },
   {
     entre: ['noel', 'halloween-monstres'],
@@ -1409,7 +1415,11 @@ export const LIENS_SAVOIRS: readonly Lien[] = [
   },
   {
     entre: ['science-fiction-en-livres', 'dinosaures'],
-    paires: [['La Nuit des temps', 'Mammouth', 3]],
+    paires: [
+      ['La Nuit des temps', 'Mammouth', 3],
+      ['Le Monde perdu', 'Tyrannosaure', 2],
+      ['Jurassic Park', 'Vélociraptor', 1],
+    ],
   },
   {
     entre: ['classiques-etrangers', 'halloween-monstres'],
@@ -1579,7 +1589,10 @@ export const LIENS_SAVOIRS: readonly Lien[] = [
   },
   {
     entre: ['poesie', 'rapaces-oiseaux-monde'],
-    paires: [['L’Albatros (Baudelaire)', 'Albatros (oiseau)', 2]],
+    paires: [
+      ['L’Albatros (Baudelaire)', 'Albatros (oiseau)', 2],
+      ['Le Corbeau (Poe)', 'Grand corbeau', 2],
+    ],
   },
   {
     entre: ['poesie', 'dieux-grecs'],
@@ -2052,7 +2065,10 @@ export const LIENS_SAVOIRS: readonly Lien[] = [
   },
   {
     entre: ['cafe-the', 'litterature-francaise'],
-    paires: [['Expresso', 'Balzac', 3]],
+    paires: [
+      ['Expresso', 'Balzac', 3],
+      ['Tilleul', 'Proust', 2],
+    ],
   },
   // --- Explorations ---
   {
@@ -2100,6 +2116,323 @@ export const LIENS_SAVOIRS: readonly Lien[] = [
     paires: [
       ['Eldorado', 'Incas', 2],
       ['Nouveau Monde', 'Tenochtitlan', 2],
+    ],
+  },
+  // ——— Nouveaux liens ———
+  {
+    entre: ['astronomie', 'drapeaux-du-monde'],
+    paires: [
+      ['Croix du Sud', 'Drapeau australien', 2],
+      ['Soleil', 'Drapeau japonais', 1],
+      ['Croissant de lune', 'Drapeau turc', 2],
+      ['Étoile Polaire', 'Drapeau européen', 3],
+    ],
+  },
+  {
+    entre: ['arbres-forets', 'drapeaux-du-monde'],
+    paires: [
+      ['Érable', 'Drapeau canadien', 1],
+      ['Cèdre', 'Drapeau libanais', 2],
+    ],
+  },
+  {
+    entre: ['rapaces-oiseaux-monde', 'drapeaux-du-monde'],
+    paires: [
+      ['Aigle royal', 'Drapeau mexicain', 2],
+      ['Pygargue à tête blanche', 'Stars and Stripes', 2],
+    ],
+  },
+  {
+    entre: ['pirates', 'drapeaux-du-monde'],
+    paires: [
+      ['Jolly Roger', 'Drapeau pirate', 1],
+    ],
+  },
+  {
+    entre: ['chine', 'cuisine-asiatique'],
+    paires: [
+      ['Pékin', 'Canard laqué', 1],
+      ['Canton', 'Raviolis vapeur', 2],
+      ['Sichuan', 'Fondue chinoise', 3],
+    ],
+  },
+  {
+    entre: ['japon-aujourd-hui', 'cuisine-asiatique'],
+    paires: [
+      ['Osaka', 'Poulet karaage', 3],
+      ['Konbini', 'Onigiri', 1],
+    ],
+  },
+  {
+    entre: ['amerique-latine', 'cuisine-latino'],
+    paires: [
+      ['Mexique', 'Tacos al pastor', 1],
+      ['Pérou', 'Lomo saltado', 2],
+      ['Argentine', 'Asado', 2],
+      ['Brésil', 'Feijoada', 2],
+    ],
+  },
+  {
+    entre: ['azteques-mayas', 'cuisine-latino'],
+    paires: [
+      ['Maïs', 'Tortilla de maïs', 1],
+      ['Cacao', 'Mole poblano', 2],
+    ],
+  },
+  {
+    entre: ['egypte-ancienne', 'maquillage-beaute'],
+    paires: [
+      ['Khôl', 'Eye-liner', 1],
+      ['Cléopâtre', 'Rouge à lèvres', 2],
+    ],
+  },
+  {
+    entre: ['capitales-du-monde', 'voyages-aeroports'],
+    paires: [
+      ['Paris', 'Roissy', 1],
+      ['Londres', 'Heathrow', 2],
+    ],
+  },
+  {
+    entre: ['royaume-uni', 'petit-dejeuner-monde'],
+    paires: [
+      ['Angleterre', 'English breakfast', 1],
+      ['Écosse', 'Porridge', 2],
+    ],
+  },
+  {
+    entre: ['canada-quebec', 'petit-dejeuner-monde'],
+    paires: [
+      ['Québec', 'Sirop d’érable', 1],
+    ],
+  },
+  {
+    entre: ['italie-espagne', 'mode-haute-couture'],
+    paires: [
+      ['Milan', 'Prada', 1],
+      ['Rome', 'Valentino', 2],
+    ],
+  },
+  {
+    entre: ['capitales-du-monde', 'musees-du-monde'],
+    paires: [
+      ['Madrid', 'Musée du Prado', 1],
+      ['Londres', 'British Museum', 1],
+      ['Amsterdam', 'Rijksmuseum', 2],
+      ['Le Caire', 'Musée égyptien du Caire', 2],
+    ],
+  },
+  {
+    entre: ['capitales-du-monde', 'monuments-du-monde'],
+    paires: [
+      ['Rome', 'Colisée', 1],
+      ['Athènes', 'Parthénon', 1],
+      ['Pékin', 'Cité interdite', 1],
+      ['Moscou', 'Kremlin', 1],
+    ],
+  },
+  {
+    entre: ['photographie', 'cerveau-sens'],
+    paires: [
+      ['Objectif', 'Cristallin', 2],
+      ['Diaphragme', 'Pupille', 2],
+      ['Capteur', 'Rétine', 2],
+      ['Lunettes', 'Lunettes de vue', 1],
+    ],
+  },
+  {
+    entre: ['cuisine-francaise', 'regions-de-france'],
+    paires: [
+      ['Potjevleesch', 'Hauts-de-France', 3],
+      ['Kouign-amann', 'Bretagne', 1],
+      ['Aligot', 'Auvergne', 2],
+      ['Flammekueche', 'Alsace', 2],
+    ],
+  },
+  {
+    entre: ['cuisine-francaise', 'villes-de-france'],
+    paires: [
+      ['Salade niçoise', 'Nice', 1],
+      ['Tripes à la mode de Caen', 'Caen', 2],
+    ],
+  },
+  {
+    entre: ['patisserie-boulangerie', 'villes-de-france'],
+    paires: [
+      ['Cannelé', 'Bordeaux', 1],
+      ['Kouglof', 'Strasbourg', 2],
+      ['Bugne', 'Lyon', 3],
+    ],
+  },
+  {
+    entre: ['italie-espagne', 'fromages-du-monde'],
+    paires: [
+      ['Parme', 'Parmesan', 1],
+      ['La Manche', 'Manchego', 2],
+    ],
+  },
+  {
+    entre: ['canada-quebec', 'animaux-polaires'],
+    paires: [
+      ['Caribou', 'Renne', 2],
+    ],
+  },
+  {
+    entre: ['iles-archipels', 'animaux-australie'],
+    paires: [
+      ['Tasmanie', 'Diable de Tasmanie', 1],
+    ],
+  },
+  {
+    entre: ['grece-antique', 'couture-tricot'],
+    paires: [
+      ['Pénélope', 'Tapisserie', 2],
+      ['Moires', 'Fil à coudre', 3],
+    ],
+  },
+  {
+    entre: ['shakespeare', 'romance-young-adult'],
+    paires: [
+      ['Roméo et Juliette', 'Nos étoiles contraires', 2],
+      ['Coup de foudre', 'Premier baiser', 1],
+    ],
+  },
+  {
+    entre: ['climats-saisons-monde', 'japon-aujourd-hui'],
+    paires: [
+      ['Hanami', 'Cerisier en fleurs', 1],
+      ['Momiji', 'Érable rouge', 2],
+    ],
+  },
+  {
+    entre: ['climats-saisons-monde', 'afrique'],
+    paires: [
+      ['Harmattan', 'Sahel', 2],
+      ['Saison sèche', 'Savane africaine', 2],
+    ],
+  },
+  {
+    entre: ['grece-antique', 'percy-jackson'],
+    paires: [
+      ['Oracle de Delphes', 'Rachel Elizabeth Dare', 3],
+      ['Mont Olympe', 'Empire State Building', 2],
+    ],
+  },
+  {
+    entre: ['sculpture-street-art', 'musees-du-monde'],
+    paires: [
+      ['Le Penseur', 'Musée Rodin', 1],
+      ['Vénus de Milo', 'Louvre', 1],
+    ],
+  },
+  {
+    entre: ['courants-artistiques', 'musees-du-monde'],
+    paires: [
+      ['Impressionnisme', 'Musée d’Orsay', 1],
+      ['Art moderne', 'Centre Pompidou', 1],
+      ['Pop art', 'MoMA', 2],
+    ],
+  },
+  {
+    entre: ['architecture', 'paris'],
+    paires: [
+      ['Gustave Eiffel', 'Tour Eiffel', 1],
+      ['Haussmann', 'Grands boulevards', 2],
+      ['Ieoh Ming Pei', 'Pyramide du Louvre', 2],
+    ],
+  },
+  {
+    entre: ['belle-epoque', 'paris'],
+    paires: [
+      ['French cancan', 'Moulin-Rouge', 1],
+      ['Exposition universelle', 'Grand Palais', 2],
+    ],
+  },
+  {
+    entre: ['rois-reines-de-france', 'monuments-du-monde'],
+    paires: [
+      ['Louis XIV', 'Château de Versailles', 1],
+      ['François Ier', 'Chambord', 1],
+    ],
+  },
+  {
+    entre: ['architecture', 'monuments-du-monde'],
+    paires: [
+      ['Gaudí', 'Sagrada Família', 1],
+      ['Art déco', 'Chrysler Building', 2],
+      ['Gothique', 'Notre-Dame de Paris', 1],
+    ],
+  },
+  {
+    entre: ['peintres-celebres', 'courants-artistiques'],
+    paires: [
+      ['Monet', 'Impressionnisme', 1],
+      ['Picasso', 'Cubisme', 1],
+      ['Dalí', 'Surréalisme', 1],
+      ['Andy Warhol', 'Pop art', 1],
+    ],
+  },
+  {
+    entre: ['sculpture-street-art', 'grece-antique'],
+    paires: [
+      ['Le Penseur', 'Discobole', 2],
+      ['Rodin', 'Phidias', 2],
+    ],
+  },
+  {
+    entre: ['cafe-the', 'amerique-latine'],
+    paires: [
+      ['Café', 'Colombie', 1],
+      ['Maté', 'Argentine', 2],
+    ],
+  },
+  {
+    entre: ['cafe-the', 'chine'],
+    paires: [
+      ['Thé fumé', 'Lapsang souchong', 3],
+      ['Théière', 'Yixing', 3],
+    ],
+  },
+  {
+    entre: ['cafe-the', 'inde'],
+    paires: [
+      ['Thé noir', 'Darjeeling', 1],
+      ['Chaï', 'Masala', 2],
+    ],
+  },
+  {
+    entre: ['cafe-the', 'afrique'],
+    paires: [
+      ['Arabica', 'Éthiopie', 2],
+      ['Thé à la menthe', 'Maroc', 1],
+    ],
+  },
+  {
+    entre: ['cafe-the', 'italie-espagne'],
+    paires: [
+      ['Expresso', 'Italie', 1],
+      ['Cortado', 'Espagne', 2],
+    ],
+  },
+  {
+    entre: ['epices-aromates', 'afrique'],
+    paires: [
+      ['Ras el-hanout', 'Maroc', 2],
+      ['Clou de girofle', 'Zanzibar', 2],
+    ],
+  },
+  {
+    entre: ['epices-aromates', 'amerique-latine'],
+    paires: [
+      ['Piment', 'Mexique', 1],
+      ['Vanille', 'Mexique', 2],
+    ],
+  },
+  {
+    entre: ['inde', 'epices-aromates'],
+    paires: [
+      ['Kerala', 'Poivre noir', 3],
+      ['Garam masala', 'Cardamome', 2],
     ],
   },
 ];

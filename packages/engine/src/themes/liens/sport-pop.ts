@@ -33,6 +33,7 @@ export const LIENS_SPORT_POP: readonly Lien[] = [
     paires: [
       ['Coccinelle (insecte)', 'Coccinelle (VW)', 1],
       ['Scorpion', 'Abarth', 3],
+      ['Scarabée', 'Volkswagen Beetle', 1],
     ],
   },
   {
@@ -40,17 +41,23 @@ export const LIENS_SPORT_POP: readonly Lien[] = [
     paires: [
       ['Mustang', 'Ford Mustang', 1],
       ['Chariot bâché', 'Combi', 2],
+      ['Bronco', 'Ford Bronco', 2],
+      ['Cherokee', 'Jeep Cherokee', 2],
     ],
   },
   {
     entre: ['grands-scientifiques', 'voitures'],
-    paires: [['Nikola Tesla', 'Tesla', 1]],
+    paires: [
+      ['Nikola Tesla', 'Tesla', 1],
+      ['Ferdinand Porsche', 'Porsche', 2],
+    ],
   },
   {
     entre: ['espace', 'voitures'],
     paires: [
       ['Étoile', 'Mercedes', 2],
       ['Pléiades', 'Subaru', 3],
+      ['Galaxie', 'Ford Galaxy', 2],
     ],
   },
   {
@@ -71,7 +78,10 @@ export const LIENS_SPORT_POP: readonly Lien[] = [
   // ——— Formule 1 ———
   {
     entre: ['ferme', 'formule-1'],
-    paires: [['Cheval', 'Ferrari', 1]],
+    paires: [
+      ['Cheval', 'Ferrari', 1],
+      ['Taureau', 'Red Bull Racing', 1],
+    ],
   },
   {
     entre: ['equitation', 'formule-1'],
@@ -100,6 +110,7 @@ export const LIENS_SPORT_POP: readonly Lien[] = [
     paires: [
       ['Red Bull (boisson)', 'Red Bull (écurie)', 1],
       ['Michelin', 'Pirelli', 2],
+      ['Mercedes-Benz', 'Lewis Hamilton', 2],
     ],
   },
   {
@@ -162,7 +173,10 @@ export const LIENS_SPORT_POP: readonly Lien[] = [
   },
   {
     entre: ['emojis', 'clubs-foot'],
-    paires: [['Diablotin', 'Manchester United', 2]],
+    paires: [
+      ['Diablotin', 'Manchester United', 2],
+      ['Lion', 'Chelsea', 2],
+    ],
   },
   {
     entre: ['capitales-du-monde', 'clubs-foot'],
@@ -264,6 +278,7 @@ export const LIENS_SPORT_POP: readonly Lien[] = [
     paires: [
       ['Pélican', 'New Orleans Pelicans', 3],
       ['Faucon', 'Atlanta Hawks', 3],
+      ['Aigle', 'Boston Celtics', 3],
     ],
   },
   {
@@ -287,6 +302,7 @@ export const LIENS_SPORT_POP: readonly Lien[] = [
     paires: [
       ['Sorcier', 'Washington Wizards', 3],
       ['Tour de magie', 'Magic Johnson', 2],
+      ['Baguette magique', 'Orlando Magic', 2],
     ],
   },
   {
@@ -365,6 +381,7 @@ export const LIENS_SPORT_POP: readonly Lien[] = [
     paires: [
       ['Viking', 'Minnesota Vikings', 2],
       ['Titan', 'Tennessee Titans', 3],
+      ['Géant', 'New York Giants', 2],
     ],
   },
   {
@@ -392,7 +409,10 @@ export const LIENS_SPORT_POP: readonly Lien[] = [
   },
   {
     entre: ['ferme', 'tennis'],
-    paires: [['Taureau', 'Rafael Nadal', 2]],
+    paires: [
+      ['Taureau', 'Rafael Nadal', 2],
+      ['Chèvre', 'GOAT', 2],
+    ],
   },
   {
     entre: ['litterature-francaise', 'tennis'],
@@ -403,6 +423,7 @@ export const LIENS_SPORT_POP: readonly Lien[] = [
     paires: [
       ['Tigre', 'Tiger Woods', 1],
       ['Ours', 'Jack Nicklaus', 3],
+      ['Requin', 'Greg Norman', 3],
     ],
   },
   {
@@ -439,7 +460,10 @@ export const LIENS_SPORT_POP: readonly Lien[] = [
   },
   {
     entre: ['mythologie', 'jeux-olympiques'],
-    paires: [['Cheval de Troie', 'Cheval d’arçons', 2]],
+    paires: [
+      ['Cheval de Troie', 'Cheval d’arçons', 2],
+      ['Hercule', 'Haltérophilie', 2],
+    ],
   },
   {
     entre: ['revolution-empire', 'jeux-olympiques'],
@@ -497,6 +521,7 @@ export const LIENS_SPORT_POP: readonly Lien[] = [
     paires: [
       ['Colisée', 'Madison Square Garden', 2],
       ['Gladiateur', 'Rocky Balboa', 2],
+      ['Arène', 'Ring', 1],
     ],
   },
   {
@@ -550,7 +575,10 @@ export const LIENS_SPORT_POP: readonly Lien[] = [
   },
   {
     entre: ['oiseaux', 'arts-martiaux'],
-    paires: [['Grue', 'Karaté Kid', 2]],
+    paires: [
+      ['Grue', 'Karaté Kid', 2],
+      ['Aigle', 'Khabib Nurmagomedov', 3],
+    ],
   },
   {
     entre: ['contes', 'arts-martiaux'],
@@ -591,7 +619,12 @@ export const LIENS_SPORT_POP: readonly Lien[] = [
   },
   {
     entre: ['animaux', 'natation'],
-    paires: [['Grenouille', 'Brasse', 2]],
+    paires: [
+      ['Grenouille', 'Brasse', 2],
+      ['Dauphin', 'Ondulation', 2],
+      ['Poisson', 'Nage libre', 1],
+      ['Papillon', 'Nage papillon', 1],
+    ],
   },
   {
     entre: ['animaux', 'sports-d-hiver'],
@@ -602,7 +635,11 @@ export const LIENS_SPORT_POP: readonly Lien[] = [
   },
   {
     entre: ['meteo', 'sports-d-hiver'],
-    paires: [['Flocon (neige)', 'Flocon (ski)', 2]],
+    paires: [
+      ['Flocon (neige)', 'Flocon (ski)', 2],
+      ['Avalanche', 'Hors-piste', 2],
+      ['Neige', 'Poudreuse', 1],
+    ],
   },
   {
     entre: ['ustensiles', 'sports-d-hiver'],
@@ -623,7 +660,10 @@ export const LIENS_SPORT_POP: readonly Lien[] = [
   // ——— Deux-roues ———
   {
     entre: ['animaux', 'cyclisme'],
-    paires: [['Blaireau', 'Bernard Hinault', 2]],
+    paires: [
+      ['Blaireau', 'Bernard Hinault', 2],
+      ['Aigle', 'Federico Bahamontes', 3],
+    ],
   },
   {
     entre: ['insectes', 'cyclisme'],
@@ -658,6 +698,7 @@ export const LIENS_SPORT_POP: readonly Lien[] = [
     paires: [
       ['Médecin', 'Valentino Rossi', 2],
       ['Livreur', 'Scooter', 1],
+      ['Gendarme', 'Motard', 1],
     ],
   },
 
@@ -739,6 +780,7 @@ export const LIENS_SPORT_POP: readonly Lien[] = [
     paires: [
       ['Taureau', 'Red Bull', 1],
       ['Lapin', 'Duracell', 2],
+      ['Vache', 'Lactel', 2],
     ],
   },
   {
@@ -778,6 +820,7 @@ export const LIENS_SPORT_POP: readonly Lien[] = [
     paires: [
       ['Mars (planète)', 'Mars (barre)', 1],
       ['Voie lactée', 'Milky Way', 2],
+      ['Galaxie', 'Galaxy', 2],
     ],
   },
   {
@@ -882,7 +925,10 @@ export const LIENS_SPORT_POP: readonly Lien[] = [
   },
   {
     entre: ['espace', 'applis-smartphones'],
-    paires: [['Galaxie', 'Samsung Galaxy', 1]],
+    paires: [
+      ['Galaxie', 'Samsung Galaxy', 1],
+      ['Étoile', 'Favoris', 2],
+    ],
   },
   {
     entre: ['dieux-grecs', 'reseaux-sociaux'],
@@ -903,7 +949,10 @@ export const LIENS_SPORT_POP: readonly Lien[] = [
   },
   {
     entre: ['emojis', 'reseaux-sociaux'],
-    paires: [['Fantôme', 'Snapchat', 1]],
+    paires: [
+      ['Fantôme', 'Snapchat', 1],
+      ['Oiseau bleu', 'Twitter', 1],
+    ],
   },
   {
     entre: ['contes', 'ia-tech'],
@@ -1107,5 +1156,203 @@ export const LIENS_SPORT_POP: readonly Lien[] = [
   {
     entre: ['montagnes-deserts', 'youtubeurs'],
     paires: [['Everest', 'Inoxtag', 2]],
+  },
+  // ——— Nouveaux liens ———
+  {
+    entre: ['iles-archipels', 'sports-de-glisse'],
+    paires: [
+      ['Tahiti', 'Teahupoo', 1],
+    ],
+  },
+  {
+    entre: ['pays-villes', 'sports-de-glisse'],
+    paires: [
+      ['Portugal', 'Nazaré', 2],
+    ],
+  },
+  {
+    entre: ['oiseaux', 'badminton-tennis-de-table'],
+    paires: [
+      ['Oie', 'Volant en plumes', 2],
+    ],
+  },
+  {
+    entre: ['pirates', 'voile-nautisme'],
+    paires: [
+      ['Capitaine', 'Skipper', 1],
+      ['Mousse', 'Moussaillon', 1],
+      ['Vigie', 'Balise', 3],
+    ],
+  },
+  {
+    entre: ['grandes-explorations', 'voile-nautisme'],
+    paires: [
+      ['Magellan', 'Vendée Globe', 2],
+      ['Tour du monde', 'Trophée Jules Verne', 1],
+      ['Cap de Bonne-Espérance', 'Cap Horn', 2],
+    ],
+  },
+  {
+    entre: ['litterature-francaise', 'voile-nautisme'],
+    paires: [
+      ['Jules Verne', 'Trophée Jules Verne', 1],
+    ],
+  },
+  {
+    entre: ['fleuves-mers-oceans', 'voile-nautisme'],
+    paires: [
+      ['Atlantique', 'Transat Jacques Vabre', 1],
+    ],
+  },
+  {
+    entre: ['capitales-du-monde', 'rallye-sports-auto'],
+    paires: [
+      ['Monaco', 'Rallye de Monte-Carlo', 1],
+    ],
+  },
+  {
+    entre: ['iles-archipels', 'rallye-sports-auto'],
+    paires: [
+      ['Corse', 'Tour de Corse', 1],
+    ],
+  },
+  {
+    entre: ['montagnes-deserts', 'rallye-sports-auto'],
+    paires: [
+      ['Sahara', 'Dakar', 1],
+      ['Montagnes Rocheuses', 'Pikes Peak', 2],
+    ],
+  },
+  {
+    entre: ['villes-de-france', 'rallye-sports-auto'],
+    paires: [
+      ['Le Mans', '24 Heures du Mans', 1],
+    ],
+  },
+  {
+    entre: ['grece-antique', 'running-marathon'],
+    paires: [
+      ['Phidippidès', 'Marathonien', 2],
+    ],
+  },
+  {
+    entre: ['dieux-grecs', 'legendes-du-sport'],
+    paires: [
+      ['Hermès', 'Usain Bolt', 1],
+      ['Héraclès', 'Teddy Riner', 2],
+      ['Poséidon', 'Michael Phelps', 1],
+    ],
+  },
+  {
+    entre: ['regions-de-france', 'humoristes-francais'],
+    paires: [
+      ['Hauts-de-France', 'Dany Boon', 1],
+    ],
+  },
+  {
+    entre: ['informatique', 'nostalgie-annees-90'],
+    paires: [
+      ['Clé USB', 'Disquette', 1],
+      ['E-mail', 'Fax', 2],
+    ],
+  },
+  {
+    entre: ['applis-smartphones', 'nostalgie-annees-90'],
+    paires: [
+      ['Spotify', 'Walkman', 1],
+      ['Netflix', 'Cassette VHS', 1],
+      ['Wikipédia', 'Encarta', 2],
+    ],
+  },
+  {
+    entre: ['applis-smartphones', 'nostalgie-annees-2000'],
+    paires: [
+      ['Google Maps', 'GPS TomTom', 1],
+      ['Snapchat', 'MMS', 2],
+      ['Discord', 'MSN', 2],
+      ['Spotify', 'Lecteur MP3', 1],
+    ],
+  },
+  {
+    entre: ['desserts', 'nostalgie-annees-90'],
+    paires: [
+      ['Esquimau', 'Calippo', 1],
+      ['Sorbet', 'Mr Freeze', 2],
+    ],
+  },
+  {
+    entre: ['vetements', 'nostalgie-annees-2000'],
+    paires: [
+      ['Bermuda', 'Pantacourt', 1],
+      ['Baskets', 'Heelys', 1],
+      ['Casquette', 'Von Dutch', 2],
+    ],
+  },
+  {
+    entre: ['vetements', 'nostalgie-annees-90'],
+    paires: [
+      ['Sac à dos', 'Eastpak', 1],
+      ['Bottines', 'Kickers', 2],
+    ],
+  },
+  {
+    entre: ['fromages', 'fetes-soirees'],
+    paires: [
+      ['Raclette (fromage)', 'Raclette (soirée)', 1],
+    ],
+  },
+  {
+    entre: ['bricolage', 'enseignes-magasins'],
+    paires: [
+      ['Perceuse', 'Leroy Merlin', 1],
+      ['Pot de peinture', 'Castorama', 2],
+    ],
+  },
+  {
+    entre: ['jardin', 'enseignes-magasins'],
+    paires: [
+      ['Graines', 'Truffaut', 2],
+      ['Tondeuse', 'Jardiland', 2],
+    ],
+  },
+  {
+    entre: ['sport', 'enseignes-magasins'],
+    paires: [
+      ['Raquette', 'Decathlon', 1],
+      ['Ballon de foot', 'Intersport', 2],
+    ],
+  },
+  {
+    entre: ['fruits-legumes', 'sodas-boissons'],
+    paires: [
+      ['Cerise', 'Coca Cherry', 1],
+      ['Pêche', 'Ice Tea pêche', 1],
+      ['Citron', 'Sprite', 2],
+      ['Orange', 'Tropicana', 1],
+    ],
+  },
+  {
+    entre: ['transports', 'tennis'],
+    paires: [
+      ['Avion', 'Roland-Garros', 2],
+    ],
+  },
+  {
+    entre: ['rois-reines-de-france', 'echecs'],
+    paires: [
+      ['Triboulet', 'Fou', 2],
+    ],
+  },
+  {
+    entre: ['far-west', 'parcs-attractions'],
+    paires: [
+      ['Chercheur d’or', 'Big Thunder Mountain', 2],
+    ],
+  },
+  {
+    entre: ['espace', 'parcs-attractions'],
+    paires: [
+      ['Fusée', 'Space Mountain', 1],
+    ],
   },
 ];

@@ -78,7 +78,10 @@ export const LIENS_GENERALES: readonly Lien[] = [
   },
   {
     entre: ['oiseaux', 'mythologie-japonaise'],
-    paires: [['Corbeau', 'Tengu', 2]],
+    paires: [
+      ['Corbeau', 'Tengu', 2],
+      ['Faisan', 'Momotarō', 3],
+    ],
   },
   {
     entre: ['marins', 'dieux-grecs'],
@@ -161,6 +164,7 @@ export const LIENS_GENERALES: readonly Lien[] = [
     entre: ['oiseaux', 'halloween-monstres'],
     paires: [
       ['Vautour', 'Faucheuse', 2],
+      ['Corbeau', 'Sorcière', 1],
     ],
   },
   {
@@ -181,7 +185,10 @@ export const LIENS_GENERALES: readonly Lien[] = [
   },
   {
     entre: ['ferme', 'dinosaures'],
-    paires: [['Poule', 'Vélociraptor', 2]],
+    paires: [
+      ['Poule', 'Vélociraptor', 2],
+      ['Coq', 'Tyrannosaure', 2],
+    ],
   },
   {
     entre: ['marins', 'dinosaures'],
@@ -228,7 +235,10 @@ export const LIENS_GENERALES: readonly Lien[] = [
   },
   {
     entre: ['animaux', 'rome-antique'],
-    paires: [['Loup', 'Romulus et Rémus', 2]],
+    paires: [
+      ['Loup', 'Romulus et Rémus', 2],
+      ['Lion', 'Colisée', 2],
+    ],
   },
   {
     entre: ['oiseaux', 'rome-antique'],
@@ -253,7 +263,11 @@ export const LIENS_GENERALES: readonly Lien[] = [
   },
   {
     entre: ['ferme', 'litterature-jeunesse'],
-    paires: [['Chèvre', 'Heidi', 2]],
+    paires: [
+      ['Chèvre', 'Heidi', 2],
+      ['Lapin', 'Pierre Lapin', 1],
+      ['Cochon', 'Wilbur', 3],
+    ],
   },
   {
     entre: ['ferme', 'biologie-genetique'],
@@ -286,7 +300,10 @@ export const LIENS_GENERALES: readonly Lien[] = [
   },
   {
     entre: ['animaux', 'astrologie-zodiaque'],
-    paires: [['Lion (animal)', 'Lion (signe)', 1]],
+    paires: [
+      ['Lion (animal)', 'Lion (signe)', 1],
+      ['Tigre (animal)', 'Tigre (zodiaque)', 2],
+    ],
   },
   {
     entre: ['marins', 'astrologie-zodiaque'],
@@ -309,11 +326,17 @@ export const LIENS_GENERALES: readonly Lien[] = [
   },
   {
     entre: ['marins', 'classiques-etrangers'],
-    paires: [['Cachalot', 'Moby Dick', 1]],
+    paires: [
+      ['Cachalot', 'Moby Dick', 1],
+      ['Baleine', 'Pinocchio', 2],
+    ],
   },
   {
     entre: ['insectes', 'classiques-etrangers'],
-    paires: [['Cafard', 'La Métamorphose', 2]],
+    paires: [
+      ['Cafard', 'La Métamorphose', 2],
+      ['Mouche', 'Sa Majesté des mouches', 1],
+    ],
   },
   {
     entre: ['insectes', 'papillons-coleopteres'],
@@ -346,11 +369,17 @@ export const LIENS_GENERALES: readonly Lien[] = [
   },
   {
     entre: ['insectes', 'chine'],
-    paires: [['Ver à soie', 'Route de la soie', 2]],
+    paires: [
+      ['Ver à soie', 'Route de la soie', 2],
+      ['Grillon', 'Combat de grillons', 3],
+    ],
   },
   {
     entre: ['oiseaux', 'poesie'],
-    paires: [['Albatros', 'Baudelaire', 2]],
+    paires: [
+      ['Albatros', 'Baudelaire', 2],
+      ['Cygne', 'Mallarmé', 3],
+    ],
   },
   {
     entre: ['oiseaux', 'iles-archipels'],
@@ -372,11 +401,17 @@ export const LIENS_GENERALES: readonly Lien[] = [
   },
   {
     entre: ['oiseaux', 'peintres-celebres'],
-    paires: [['Colombe', 'Picasso', 2]],
+    paires: [
+      ['Colombe', 'Picasso', 2],
+      ['Corbeau', 'Van Gogh', 2],
+    ],
   },
   {
     entre: ['oiseaux', 'royaume-uni'],
-    paires: [['Corbeau', 'Tour de Londres', 3]],
+    paires: [
+      ['Corbeau', 'Tour de Londres', 3],
+      ['Rouge-gorge', 'Carte de Noël', 3],
+    ],
   },
   // ——— Il était une fois ———
   {
@@ -530,7 +565,10 @@ export const LIENS_GENERALES: readonly Lien[] = [
   },
   {
     entre: ['contes', 'monuments-du-monde'],
-    paires: [['Château enchanté', 'Neuschwanstein', 2]],
+    paires: [
+      ['Château enchanté', 'Neuschwanstein', 2],
+      ['Haricot magique', 'Burj Khalifa', 2],
+    ],
   },
   {
     entre: ['contes', 'arbres-forets'],
@@ -560,7 +598,10 @@ export const LIENS_GENERALES: readonly Lien[] = [
   },
   {
     entre: ['moyen-age', 'romans-policiers'],
-    paires: [['Moine', 'Le Nom de la rose', 2]],
+    paires: [
+      ['Moine', 'Le Nom de la rose', 2],
+      ['Moine', 'Frère Cadfael', 2],
+    ],
   },
   {
     entre: ['moyen-age', 'villes-de-france'],
@@ -633,7 +674,10 @@ export const LIENS_GENERALES: readonly Lien[] = [
   },
   {
     entre: ['pirates', 'villes-de-france'],
-    paires: [['Corsaire', 'Saint-Malo', 2]],
+    paires: [
+      ['Corsaire', 'Saint-Malo', 2],
+      ['Flibustier', 'La Rochelle', 3],
+    ],
   },
   {
     entre: ['pirates', 'philosophes'],
@@ -656,7 +700,10 @@ export const LIENS_GENERALES: readonly Lien[] = [
   },
   {
     entre: ['prehistoire', 'regions-de-france'],
-    paires: [['Menhir', 'Bretagne', 1]],
+    paires: [
+      ['Menhir', 'Bretagne', 1],
+      ['Peinture rupestre', 'Périgord', 2],
+    ],
   },
   {
     entre: ['prehistoire', 'fonds-marins'],
@@ -822,15 +869,24 @@ export const LIENS_GENERALES: readonly Lien[] = [
   },
   {
     entre: ['desserts', 'litterature-jeunesse'],
-    paires: [['Tablette de chocolat', 'Willy Wonka', 1]],
+    paires: [
+      ['Tablette de chocolat', 'Willy Wonka', 1],
+      ['Gâteau', 'Alice', 2],
+    ],
   },
   {
     entre: ['desserts', 'andersen-grimm'],
-    paires: [['Pain d’épices', 'Hansel et Gretel', 1]],
+    paires: [
+      ['Pain d’épices', 'Hansel et Gretel', 1],
+      ['Galette', 'Le Petit Chaperon rouge', 1],
+    ],
   },
   {
     entre: ['desserts', 'rois-reines-de-france'],
-    paires: [['Brioche', 'Marie-Antoinette', 1]],
+    paires: [
+      ['Brioche', 'Marie-Antoinette', 1],
+      ['Galette des rois', 'Roi', 1],
+    ],
   },
   {
     entre: ['desserts', 'montagnes-deserts'],
@@ -853,7 +909,10 @@ export const LIENS_GENERALES: readonly Lien[] = [
   },
   {
     entre: ['fromages', 'fables-la-fontaine'],
-    paires: [['Camembert', 'Maître Corbeau', 1]],
+    paires: [
+      ['Camembert', 'Maître Corbeau', 1],
+      ['Fromage', 'Le Corbeau et le Renard', 1],
+    ],
   },
   {
     entre: ['fruits-legumes', 'dieux-grecs'],
@@ -893,7 +952,10 @@ export const LIENS_GENERALES: readonly Lien[] = [
   // ——— La maison ———
   {
     entre: ['ustensiles', 'dieux-grecs'],
-    paires: [['Fourchette', 'Trident', 1]],
+    paires: [
+      ['Fourchette', 'Trident', 1],
+      ['Faucille', 'Cronos', 2],
+    ],
   },
   {
     entre: ['ustensiles', 'inventions-inventeurs'],
@@ -919,11 +981,17 @@ export const LIENS_GENERALES: readonly Lien[] = [
   },
   {
     entre: ['objets', 'magie-sorcellerie'],
-    paires: [['Boule à neige', 'Boule de cristal', 1]],
+    paires: [
+      ['Boule à neige', 'Boule de cristal', 1],
+      ['Bâton', 'Baguette magique', 1],
+    ],
   },
   {
     entre: ['objets', 'litterature-jeunesse'],
-    paires: [['Parapluie', 'Mary Poppins', 1]],
+    paires: [
+      ['Parapluie', 'Mary Poppins', 1],
+      ['Valise', 'Paddington', 2],
+    ],
   },
   {
     entre: ['objets', 'egypte-ancienne'],
@@ -955,15 +1023,25 @@ export const LIENS_GENERALES: readonly Lien[] = [
   },
   {
     entre: ['vetements', 'amerique-latine'],
-    paires: [['Châle', 'Poncho', 2]],
+    paires: [
+      ['Châle', 'Poncho', 2],
+      ['Chapeau', 'Sombrero', 1],
+      ['Bonnet', 'Chullo', 3],
+    ],
   },
   {
     entre: ['vetements', 'inde'],
-    paires: [['Robe', 'Sari', 1]],
+    paires: [
+      ['Robe', 'Sari', 1],
+      ['Écharpe', 'Turban', 2],
+    ],
   },
   {
     entre: ['bricolage', 'mythologie-nordique'],
-    paires: [['Marteau', 'Mjöllnir', 1]],
+    paires: [
+      ['Marteau', 'Mjöllnir', 1],
+      ['Enclume', 'Forge des nains', 2],
+    ],
   },
   {
     entre: ['bricolage', 'dieux-grecs'],
@@ -989,7 +1067,10 @@ export const LIENS_GENERALES: readonly Lien[] = [
   },
   {
     entre: ['jardin', 'litterature-jeunesse'],
-    paires: [['Rose', 'Le Petit Prince', 2]],
+    paires: [
+      ['Rose', 'Le Petit Prince', 2],
+      ['Potager', 'Pierre Lapin', 2],
+    ],
   },
   // ——— Au grand air ———
   {
@@ -1034,7 +1115,10 @@ export const LIENS_GENERALES: readonly Lien[] = [
   },
   {
     entre: ['meteo', 'azteques-mayas'],
-    paires: [['Pluie', 'Tlaloc', 3]],
+    paires: [
+      ['Pluie', 'Tlaloc', 3],
+      ['Soleil', 'Tonatiuh', 3],
+    ],
   },
   {
     entre: ['montagne', 'races-de-chiens'],
@@ -1126,15 +1210,25 @@ export const LIENS_GENERALES: readonly Lien[] = [
   },
   {
     entre: ['metiers', 'conquete-spatiale'],
-    paires: [['Astronaute', 'Thomas Pesquet', 1]],
+    paires: [
+      ['Astronaute', 'Thomas Pesquet', 1],
+      ['Pilote', 'Neil Armstrong', 1],
+    ],
   },
   {
     entre: ['metiers', 'japon-feodal'],
-    paires: [['Espion', 'Ninja', 1]],
+    paires: [
+      ['Espion', 'Ninja', 1],
+      ['Garde du corps', 'Samouraï', 2],
+    ],
   },
   {
     entre: ['metiers', 'noel'],
-    paires: [['Livreur', 'Père Noël', 1]],
+    paires: [
+      ['Livreur', 'Père Noël', 1],
+      ['Fabricant de jouets', 'Lutin', 1],
+      ['Facteur', 'Lettre au Père Noël', 2],
+    ],
   },
   {
     entre: ['metiers', 'egypte-ancienne'],
@@ -1210,7 +1304,10 @@ export const LIENS_GENERALES: readonly Lien[] = [
   },
   {
     entre: ['espace', 'regions-de-france'],
-    paires: [['Fusée', 'Guyane', 2]],
+    paires: [
+      ['Fusée', 'Guyane', 2],
+      ['Cosmodrome', 'Kourou', 2],
+    ],
   },
   {
     entre: ['ecole-bureau', 'langues-ecritures'],
@@ -1229,15 +1326,24 @@ export const LIENS_GENERALES: readonly Lien[] = [
   },
   {
     entre: ['corps-sante', 'moliere-theatre'],
-    paires: [['Nez', 'Cyrano de Bergerac', 1]],
+    paires: [
+      ['Nez', 'Cyrano de Bergerac', 1],
+      ['Hypocondriaque', 'Argan', 2],
+    ],
   },
   {
     entre: ['corps-sante', 'litterature-francaise'],
-    paires: [['Bosse', 'Quasimodo', 1]],
+    paires: [
+      ['Bosse', 'Quasimodo', 1],
+      ['Long nez', 'Cyrano', 1],
+    ],
   },
   {
     entre: ['corps-sante', 'egypte-ancienne'],
-    paires: [['Bandage', 'Momie', 1]],
+    paires: [
+      ['Bandage', 'Momie', 1],
+      ['Embaumement', 'Momie', 2],
+    ],
   },
   {
     entre: ['corps-sante', 'grands-scientifiques'],
@@ -1388,7 +1494,10 @@ export const LIENS_GENERALES: readonly Lien[] = [
   },
   {
     entre: ['cinema', 'inde'],
-    paires: [['Comédie musicale', 'Bollywood', 1]],
+    paires: [
+      ['Comédie musicale', 'Bollywood', 1],
+      ['Acteur', 'Shah Rukh Khan', 2],
+    ],
   },
   {
     entre: ['cinema', 'belle-epoque'],
@@ -1413,6 +1522,188 @@ export const LIENS_GENERALES: readonly Lien[] = [
   },
   {
     entre: ['fetes', 'etats-unis'],
-    paires: [['14 Juillet', '4 Juillet', 1]],
+    paires: [
+      ['14 Juillet', '4 Juillet', 1],
+      ['Mardi gras', 'La Nouvelle-Orléans', 2],
+      ['Repas de Noël', 'Thanksgiving', 2],
+    ],
+  },
+  // ——— Nouveaux liens ———
+  {
+    entre: ['corps-sante', 'maquillage-beaute'],
+    paires: [
+      ['Cils', 'Mascara', 1],
+      ['Ongles', 'Vernis à ongles', 1],
+      ['Joues', 'Fard à joues', 2],
+    ],
+  },
+  {
+    entre: ['cuisine', 'cuisine-asiatique'],
+    paires: [
+      ['Sandwich', 'Banh mi', 1],
+      ['Pot-au-feu', 'Phở', 2],
+      ['Fondue savoyarde', 'Fondue chinoise', 1],
+      ['Riz au lait', 'Riz gluant à la mangue', 2],
+    ],
+  },
+  {
+    entre: ['cuisine', 'cuisine-latino'],
+    paires: [
+      ['Crêpe', 'Tortilla de blé', 1],
+      ['Chausson', 'Empanada', 1],
+      ['Croque-monsieur', 'Quesadilla', 1],
+    ],
+  },
+  {
+    entre: ['desserts', 'cuisine-latino'],
+    paires: [
+      ['Crème caramel', 'Tres leches', 2],
+      ['Sablé', 'Alfajor', 2],
+    ],
+  },
+  {
+    entre: ['fetes', 'climats-saisons-monde'],
+    paires: [
+      ['Noël', 'Noël en été', 1],
+    ],
+  },
+  {
+    entre: ['espace', 'climats-saisons-monde'],
+    paires: [
+      ['Soleil', 'Soleil de minuit', 1],
+      ['Aurore boréale', 'Nuit polaire', 2],
+    ],
+  },
+  {
+    entre: ['ecole-bureau', 'philosophes'],
+    paires: [
+      ['Professeur particulier', 'Aristote', 2],
+      ['Dissertation', 'Sartre', 2],
+    ],
+  },
+  {
+    entre: ['transports', 'grandes-explorations'],
+    paires: [
+      ['Paquebot', 'Caravelle', 1],
+      ['Voilier', 'Santa María', 2],
+    ],
+  },
+  {
+    entre: ['objets', 'grandes-explorations'],
+    paires: [
+      ['Montre', 'Sablier', 2],
+      ['Carte routière', 'Portulan', 3],
+    ],
+  },
+  {
+    entre: ['vetements', 'rome-antique'],
+    paires: [
+      ['Robe de chambre', 'Toge', 1],
+    ],
+  },
+  {
+    entre: ['jeux', 'egypte-ancienne'],
+    paires: [
+      ['Jeu de dames', 'Senet', 2],
+    ],
+  },
+  {
+    entre: ['instruments', 'grece-antique'],
+    paires: [
+      ['Flûte', 'Aulos', 2],
+    ],
+  },
+  {
+    entre: ['fetes', 'chine'],
+    paires: [
+      ['Nouvel An', 'Nouvel An chinois', 1],
+      ['Carnaval', 'Danse du lion', 2],
+      ['Étrennes', 'Enveloppe rouge', 2],
+    ],
+  },
+  {
+    entre: ['fetes', 'rome-antique'],
+    paires: [
+      ['Carnaval', 'Saturnales', 2],
+    ],
+  },
+  {
+    entre: ['ferme', 'dieux-grecs'],
+    paires: [
+      ['Chèvre', 'Pan', 2],
+      ['Vache', 'Io', 3],
+      ['Cheval', 'Poséidon', 2],
+    ],
+  },
+  {
+    entre: ['animaux', 'dieux-grecs'],
+    paires: [
+      ['Serpent', 'Asclépios', 2],
+      ['Biche', 'Artémis', 2],
+      ['Ours', 'Callisto', 3],
+    ],
+  },
+  {
+    entre: ['insectes', 'fables-la-fontaine'],
+    paires: [
+      ['Cigale', 'La Cigale et la Fourmi', 1],
+      ['Moucheron', 'Le Lion et le Moucheron', 2],
+      ['Mouche', 'Le Coche et la Mouche', 3],
+    ],
+  },
+  {
+    entre: ['oiseaux', 'fables-la-fontaine'],
+    paires: [
+      ['Corbeau', 'Maître Corbeau', 1],
+      ['Coq', 'Le Coq et la Perle', 2],
+      ['Cigogne', 'Le Renard et la Cigogne', 1],
+      ['Pigeon', 'Les Deux Pigeons', 2],
+      ['Paon', 'Le Geai paré', 3],
+    ],
+  },
+  {
+    entre: ['marins', 'mythologie-nordique'],
+    paires: [
+      ['Serpent de mer', 'Jörmungand', 2],
+    ],
+  },
+  {
+    entre: ['meteo', 'grece-antique'],
+    paires: [
+      ['Éclair', 'Foudre de Zeus', 1],
+      ['Vent du nord', 'Borée', 3],
+      ['Tonnerre', 'Cyclopes', 3],
+    ],
+  },
+  {
+    entre: ['espace', 'mythologie-nordique'],
+    paires: [
+      ['Soleil', 'Sól', 3],
+      ['Lune', 'Máni', 3],
+      ['Éclipse', 'Sköll et Hati', 3],
+    ],
+  },
+  {
+    entre: ['fleurs-plantes', 'contes'],
+    paires: [
+      ['Rose', 'La Belle et la Bête', 1],
+      ['Haricot', 'Jack', 1],
+      ['Pois', 'Princesse au petit pois', 1],
+    ],
+  },
+  {
+    entre: ['pierres-mineraux', 'contes'],
+    paires: [
+      ['Diamant', 'Les Fées (Perrault)', 3],
+      ['Cristal', 'Pantoufle de verre', 2],
+    ],
+  },
+  {
+    entre: ['animaux-foret', 'contes'],
+    paires: [
+      ['Loup', 'Le Petit Chaperon rouge', 1],
+      ['Ours', 'Boucle d’or', 1],
+      ['Renard', 'Le Roman de Renart', 2],
+    ],
   },
 ];
