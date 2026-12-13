@@ -13,18 +13,23 @@ générale.
 
 ## Où sont les mots
 
-Un fichier par rayon dans `packages/engine/src/themes/` :
+Un ou deux fichiers par rayon dans `packages/engine/src/themes/` :
 
-| Fichier | Rayon | Thèmes | Paires |
+| Fichiers | Rayon | Thèmes | Paires |
 |---|---|---:|---:|
-| `mangas.ts` | Mangas et animés | 26 | 724 |
-| `jeux-video.ts` | Jeux vidéo | 28 | 823 |
-| `musique.ts` | Musique | 22 | 632 |
-| `ecrans.ts` | Films, séries et BD | 26 | 755 |
-| `sport.ts` | Sport | 18 | 527 |
-| `culture-pop.ts` | Internet et culture pop | 14 | 448 |
-| `passions.ts` | Passions et curiosités | 27 | 854 |
-| | **Total** | **161** | **4 763** |
+| `mangas.ts`, `mangas-plus.ts` | Mangas et animés | 50 | 1 655 |
+| `jeux-video.ts`, `jeux-video-plus.ts` | Jeux vidéo | 55 | 1 846 |
+| `musique.ts`, `musique-plus.ts` | Musique | 41 | 1 402 |
+| `ecrans.ts`, `ecrans-plus.ts` | Films, séries et BD | 52 | 1 752 |
+| `sport.ts`, `sport-plus.ts` | Sport | 38 | 1 301 |
+| `culture-pop.ts`, `culture-pop-plus.ts` | Internet et culture pop | 32 | 1 138 |
+| `livres-arts.ts` | Livres et arts | 20 | 573 |
+| `histoire-geo.ts` | Histoire et géographie | 24 | 778 |
+| `nature-sciences.ts` | Nature et sciences | 22 | 661 |
+| `passions.ts`, `passions-plus.ts` | Passions et curiosités | 47 | 1 745 |
+| | **Total** | **381** | **12 851** |
+
+Plus 1 129 liens entre thèmes (3 401 paires-ponts) dans `liens/`, voir plus bas.
 
 Un thème s'écrit ainsi :
 

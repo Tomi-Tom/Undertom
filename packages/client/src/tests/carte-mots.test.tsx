@@ -106,6 +106,17 @@ describe('la bibliothèque de thèmes', () => {
     expect(within(carte).getByText(`Toute la carte + ${theme.nom} : ${nb(total)} paires.`)).toBeInTheDocument();
   });
 
+  it('annonce les paires-ponts quand un thème rejoint des catégories voisines', async () => {
+    const carte = await ouvrirCarte();
+    expect(within(carte).getByText(/liens en réserve/)).toBeInTheDocument();
+    const rayon = RAYONS.find((r) => r.themes.some((t) => t.id === 'one-piece'))!;
+    fireEvent.click(plieur(carte, rayon.nom));
+    fireEvent.click(within(carte).getByRole('button', { name: debut('One Piece') }));
+    const n = liensDisponibles([...IDS_GENERALES, 'one-piece']).length;
+    expect(n).toBeGreaterThan(5);
+    expect(within(carte).getByText(`${nb(n)} paires-ponts`)).toBeInTheDocument();
+  });
+
   it('la recherche trouve un thème par son nom, ou par l’un de ses mots', async () => {
     const carte = await ouvrirCarte();
     const champ = within(carte).getByRole('searchbox', { name: 'Chercher dans la bibliothèque' });
