@@ -227,21 +227,42 @@ interface Trouve {
   mot: string | null;
 }
 
-/** Les thèmes qui répondent à la recherche : par le nom d'abord, puis par un mot. */
+/**
+ * À quel point un texte aplati répond à la recherche (plus petit = mieux) :
+ * 0 il commence par elle, 1 l'un de ses mots commence par elle, 2 il la
+ * contient, `null` pas du tout.
+ */
+function rang(texte: string, q: string): number | null {
+  if (texte.startsWith(q)) return 0;
+  if (texte.includes(` ${q}`)) return 1;
+  if (texte.includes(q)) return 2;
+  return null;
+}
+
+/**
+ * Les thèmes qui répondent à la recherche : par leur nom ou leur rayon
+ * d'abord, puis par l'un de leurs mots (« Pikachu » avant « Kurapika »), dans
+ * l'ordre de la bibliothèque à rang égal.
+ */
 export function chercher(requete: string): Trouve[] {
   const q = plat(requete);
   if (q === '') return [];
-  const parNom: Trouve[] = [];
-  const parMot: Trouve[] = [];
+  const trouves: (Trouve & { rang: number })[] = [];
   for (const fiche of FICHES) {
-    if (fiche.titre.includes(q)) {
-      parNom.push({ fiche, mot: null });
+    const parNom = rang(fiche.titre, q);
+    if (parNom !== null) {
+      trouves.push({ fiche, mot: null, rang: parNom });
       continue;
     }
-    const m = fiche.mots.find(([aplati]) => aplati.includes(q));
-    if (m) parMot.push({ fiche, mot: m[1] });
+    let meilleur: { mot: string; rang: number } | null = null;
+    for (const [aplati, mot] of fiche.mots) {
+      const r = rang(aplati, q);
+      if (r !== null && (meilleur === null || r < meilleur.rang)) meilleur = { mot, rang: r };
+      if (meilleur?.rang === 0) break;
+    }
+    if (meilleur) trouves.push({ fiche, mot: meilleur.mot, rang: 3 + meilleur.rang });
   }
-  return [...parNom, ...parMot];
+  return trouves.sort((x, y) => x.rang - y.rang).map(({ fiche, mot }) => ({ fiche, mot }));
 }
 
 interface BibliothequeProps {

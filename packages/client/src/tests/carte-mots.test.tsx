@@ -8,6 +8,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { CATEGORIES, estTheme, FAMILLES, IDS_GENERALES, PAIRES, RAYONS, type Partie } from '@undertom/engine';
 
 import { App } from '../App.js';
+import { chercher } from '../composants/CarteDesMots.js';
 import { rythme } from '../lib/scene.js';
 
 const lirePartie = (): Partie => (JSON.parse(localStorage.getItem('undertom.partie') ?? '{}') as { partie: Partie }).partie;
@@ -140,5 +141,21 @@ describe('la bibliothèque de thèmes', () => {
     expect(lirePartie().reglages.categories).toEqual([...IDS_GENERALES, theme.id]);
     fireEvent.click(within(carte).getByRole('button', { name: 'Décocher les thèmes' }));
     expect(lirePartie().reglages.categories).toEqual([...IDS_GENERALES]);
+  });
+});
+
+describe('chercher dans la bibliothèque', () => {
+  it('un mot qui commence par la recherche passe avant un mot qui la contient', () => {
+    const t = chercher('pika');
+    expect(t.length).toBeGreaterThan(0);
+    expect(t[0]!.mot?.toLowerCase().startsWith('pika')).toBe(true);
+  });
+
+  it('le nom d’un thème passe avant ses mots, et la casse ou les accents ne comptent pas', () => {
+    const rayon = RAYONS[0]!;
+    const t = chercher(rayon.themes[0]!.nom.toUpperCase());
+    expect(t[0]!.fiche.theme.id).toBe(rayon.themes[0]!.id);
+    expect(t[0]!.mot).toBeNull();
+    expect(chercher('   ')).toEqual([]);
   });
 });
