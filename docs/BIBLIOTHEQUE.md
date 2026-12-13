@@ -111,9 +111,12 @@ Les liens sont dans `packages/engine/src/themes/liens/` :
 ```
 
 Ce qui fait un bon lien : deux mots de deux univers différents qui se
-décrivent pareil au premier tour, parce qu'ils partagent un nom, une forme,
-une idée ou un symbole.
+décrivent pareil au premier tour, parce qu'ils ont **quelque chose en commun** :
+un rôle, une forme, une idée, un symbole, une couleur, un pouvoir. Ce ne sont
+pas forcément les mêmes mots ; l'homonyme n'est qu'un cas parmi d'autres.
 
+- **Incarnations et échos** d'abord (voir plus bas) : `Renne` / `Chopper`,
+  `Zeus` / `Barbe Blanche`, `Chouette` / `Athéna`.
 - **Homonymes** : un même nom dans deux univers (`Thor (mythologie)` /
   `Thor (Marvel)`, `Mercure (planète)` / `Sailor Mercure`). Quand les deux mots
   s'écriraient pareil, chacun prend une **précision entre parenthèses**, à la

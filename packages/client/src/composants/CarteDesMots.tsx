@@ -345,12 +345,12 @@ function Bibliotheque({ categories, difficultes, changer }: BibliothequeProps) {
         {liens > 0 ? (
           <>
             <b>{liens > 1 ? `${nombre(liens)} paires-ponts` : '1 paire-pont'}</b> relient ce que vous avez coché :
-            un mot d’un thème face à son homonyme ou son reflet dans un autre (Crocodile l’animal, Crocodile de One Piece).
+            un mot d’un thème face à un mot d’un autre qui lui ressemble (le renne et Chopper, Zeus et Barbe Blanche).
           </>
         ) : (
           <>
-            Cochez deux thèmes voisins pour faire entrer leurs <b>paires-ponts</b> : un mot d’un thème face à son
-            reflet dans un autre ({nombre(LIENS.length)} liens en réserve).
+            Cochez deux thèmes voisins pour faire entrer leurs <b>paires-ponts</b> : deux mots de deux univers qui
+            ont quelque chose en commun ({nombre(LIENS.length)} liens en réserve).
           </>
         )}
       </p>
