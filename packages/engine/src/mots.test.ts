@@ -3,23 +3,29 @@ import {
   ANCIENNE_CARTE,
   CATEGORIES,
   estIdCategorie,
+  estTheme,
   FAMILLES,
   IDS_CATEGORIES,
+  IDS_GENERALES,
+  IDS_THEMES,
   idPaire,
   PAIRES,
   paireParId,
   pairesDisponibles,
+  RAYONS,
+  rayonDuTheme,
+  THEMES,
 } from './mots.js';
 import { formeCanonique, memeMot } from './normalisation.js';
 
 describe('réserve de mots', () => {
-  it('au moins 1 500 paires, dans au moins 40 catégories', () => {
-    expect(PAIRES.length).toBeGreaterThanOrEqual(1500);
-    expect(IDS_CATEGORIES.length).toBeGreaterThanOrEqual(40);
+  it('au moins 1 500 paires générales, dans au moins 40 catégories', () => {
+    expect(PAIRES.filter((p) => !estTheme(p.categorie)).length).toBeGreaterThanOrEqual(1500);
+    expect(IDS_GENERALES.length).toBeGreaterThanOrEqual(40);
   });
 
-  it('chaque catégorie est assez fournie (≥ 25 paires, trois difficultés)', () => {
-    for (const c of IDS_CATEGORIES) {
+  it('chaque catégorie générale est assez fournie (≥ 25 paires, trois difficultés)', () => {
+    for (const c of IDS_GENERALES) {
       const liste = PAIRES.filter((p) => p.categorie === c);
       expect(liste.length, c).toBeGreaterThanOrEqual(25);
       expect(new Set(liste.map((p) => p.difficulte)).size, c).toBe(3);
@@ -33,7 +39,7 @@ describe('réserve de mots', () => {
   });
 
   it('les familles rangent chaque catégorie une fois et une seule, dans l’ordre d’affichage', () => {
-    expect(FAMILLES.flatMap((f) => f.categories)).toEqual([...IDS_CATEGORIES]);
+    expect(FAMILLES.flatMap((f) => f.categories)).toEqual([...IDS_GENERALES]);
     expect(new Set(FAMILLES.map((f) => f.id)).size).toBe(FAMILLES.length);
   });
 
@@ -105,9 +111,55 @@ describe('réserve de mots', () => {
     expect(pairesDisponibles([], [1, 2, 3])).toEqual([]);
   });
 
+  it('les identifiants de catégorie sont uniques, en kebab-case, générales puis thèmes', () => {
+    expect(new Set(IDS_CATEGORIES).size).toBe(IDS_CATEGORIES.length);
+    expect(IDS_CATEGORIES).toEqual([...IDS_GENERALES, ...IDS_THEMES]);
+    for (const id of IDS_CATEGORIES) expect(id, id).toMatch(/^[a-z0-9]+(-[a-z0-9]+)*$/);
+  });
+
   it('les paires du brief sont là', () => {
     for (const [a, b] of [['Café', 'Thé'], ['Piscine', 'Plage'], ['Guitare', 'Violon'], ['Boulanger', 'Pâtissier']] as const) {
       expect(paireParId(idPaire(a, b)), `${a}/${b}`).toBeDefined();
     }
+  });
+});
+
+describe('la bibliothèque de thèmes', () => {
+  it('des rayons fournis : au moins 7 rayons, 90 thèmes et 2 000 paires', () => {
+    expect(RAYONS.length).toBeGreaterThanOrEqual(7);
+    expect(THEMES.length).toBeGreaterThanOrEqual(90);
+    expect(PAIRES.filter((p) => estTheme(p.categorie)).length).toBeGreaterThanOrEqual(2000);
+  });
+
+  it('chaque rayon a au moins quatre thèmes, et des identifiants uniques', () => {
+    expect(new Set(RAYONS.map((r) => r.id)).size).toBe(RAYONS.length);
+    for (const r of RAYONS) expect(r.themes.length, r.nom).toBeGreaterThanOrEqual(4);
+  });
+
+  it('chaque thème est assez fourni (≥ 20 paires, au moins deux difficultés)', () => {
+    for (const t of THEMES) {
+      expect(t.paires.length, t.nom).toBeGreaterThanOrEqual(20);
+      expect(new Set(t.paires.map((p) => p[2])).size, t.nom).toBeGreaterThanOrEqual(2);
+    }
+  });
+
+  it('les noms de thèmes sont uniques et propres', () => {
+    const noms = THEMES.map((t) => t.nom);
+    expect(new Set(noms).size).toBe(noms.length);
+    for (const n of noms) {
+      expect(n.trim(), n).toBe(n);
+      expect(n.length, n).toBeLessThanOrEqual(40);
+      expect(n, n).not.toMatch(/\s{2}|'/);
+    }
+  });
+
+  it('un thème se retrouve dans son rayon, une catégorie générale n’en a pas', () => {
+    for (const r of RAYONS) for (const t of r.themes) expect(rayonDuTheme(t.id)).toBe(r);
+    expect(rayonDuTheme('cuisine')).toBeUndefined();
+    expect(estTheme('cuisine')).toBe(false);
+  });
+
+  it('un thème se joue seul', () => {
+    for (const t of THEMES) expect(pairesDisponibles([t.id]).length, t.nom).toBe(t.paires.length);
   });
 });

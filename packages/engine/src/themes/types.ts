@@ -1,0 +1,30 @@
+/**
+ * La forme de la bibliothèque : des rayons (Mangas et animés, Jeux vidéo…),
+ * chacun rangeant des thèmes précis (One Piece, Pokémon…), chacun avec ses
+ * paires de mots.
+ *
+ * À la différence de la réserve générale, la bibliothèque parle de culture
+ * populaire : les noms d'œuvres, de personnages, de marques, et de personnes
+ * publiques (artistes, sportifs) y ont leur place. Elle reste tout public.
+ */
+
+import type { Difficulte } from '../mots.js';
+
+/** Une paire telle qu'on l'écrit : deux mots et une difficulté. */
+export type Brute = readonly [string, string, Difficulte];
+
+/** Un thème : une catégorie de la bibliothèque. */
+export interface Theme {
+  /** Identifiant stable, en kebab-case, unique dans toute la réserve. */
+  id: string;
+  /** Le nom à afficher. */
+  nom: string;
+  paires: readonly Brute[];
+}
+
+/** Un rayon de la bibliothèque : des thèmes voisins. */
+export interface Rayon {
+  id: string;
+  nom: string;
+  themes: readonly Theme[];
+}

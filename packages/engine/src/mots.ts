@@ -17,10 +17,20 @@
  *
  * Tout public : ni marque, ni personne réelle, ni alcool, ni violence.
  * Liste écrite pour Undertom.
+ *
+ * À côté de cette réserve générale, la bibliothèque (`themes/`) range des
+ * thèmes précis de culture populaire (One Piece, Rap français, Formule 1…) en
+ * rayons repliés. Ses thèmes sont des catégories comme les autres pour le
+ * moteur, mais ne sont pas cochés d'office.
  */
 
-/** Les identifiants des catégories, dans l'ordre d'affichage (famille par famille). */
-export const IDS_CATEGORIES = [
+import { RAYONS, type Brute, type Rayon, type Theme } from './themes/index.js';
+
+export { RAYONS };
+export type { Rayon, Theme };
+
+/** Les identifiants des catégories générales, dans l'ordre d'affichage (famille par famille). */
+export const IDS_GENERALES = [
   // À table
   'cuisine',
   'desserts',
@@ -75,7 +85,15 @@ export const IDS_CATEGORIES = [
   'annees-folles',
 ] as const;
 
-export type IdCategorie = (typeof IDS_CATEGORIES)[number];
+/** Une catégorie de la réserve générale. */
+export type IdGenerale = (typeof IDS_GENERALES)[number];
+
+/**
+ * Une catégorie : générale ou thème de la bibliothèque. Les thèmes sont
+ * nombreux et changent souvent : le type reste une chaîne, et
+ * `estIdCategorie` dit si elle existe.
+ */
+export type IdCategorie = string;
 
 export type Difficulte = 1 | 2 | 3;
 
@@ -85,7 +103,8 @@ export interface Categorie {
   nom: string;
 }
 
-export const CATEGORIES: readonly Categorie[] = [
+/** Les catégories générales, cochées d'office. */
+export const CATEGORIES_GENERALES: readonly (Categorie & { id: IdGenerale })[] = [
   { id: 'cuisine', nom: 'Plats et cuisine' },
   { id: 'desserts', nom: 'Desserts et douceurs' },
   { id: 'fromages', nom: 'Fromages et crèmerie' },
@@ -137,7 +156,7 @@ export const CATEGORIES: readonly Categorie[] = [
 export interface Famille {
   id: string;
   nom: string;
-  categories: readonly IdCategorie[];
+  categories: readonly IdGenerale[];
 }
 
 export const FAMILLES: readonly Famille[] = [
@@ -167,7 +186,7 @@ export const FAMILLES: readonly Famille[] = [
 ];
 
 /** Les quatorze catégories d'avant la carte : cochées toutes, elles voulaient dire « toute la réserve ». */
-export const ANCIENNE_CARTE: readonly IdCategorie[] = [
+export const ANCIENNE_CARTE: readonly IdGenerale[] = [
   'cuisine',
   'animaux',
   'maison',
@@ -184,10 +203,7 @@ export const ANCIENNE_CARTE: readonly IdCategorie[] = [
   'culture',
 ];
 
-/** Une paire telle qu'on l'écrit : deux mots et une difficulté. */
-type Brute = readonly [string, string, Difficulte];
-
-const BRUTES: Record<IdCategorie, readonly Brute[]> = {
+const BRUTES: Record<IdGenerale, readonly Brute[]> = {
   // ——— À table ———
   cuisine: [
     ['Raclette', 'Fondue', 1],
@@ -1854,15 +1870,47 @@ export function idPaire(a: string, b: string): string {
   return [slug(a), slug(b)].sort().join('+');
 }
 
-/** Toutes les paires, catégorie par catégorie. */
-export const PAIRES: readonly Paire[] = IDS_CATEGORIES.flatMap((categorie) =>
-  BRUTES[categorie].map(([a, b, difficulte]) => ({
-    id: idPaire(a, b),
-    categorie,
-    mots: [a, b] as const,
-    difficulte,
-  })),
-);
+// ——— La bibliothèque ———
+
+/** Tous les thèmes de la bibliothèque, rayon par rayon. */
+export const THEMES: readonly Theme[] = RAYONS.flatMap((r) => r.themes);
+
+/** Les identifiants des thèmes, dans l'ordre d'affichage. */
+export const IDS_THEMES: readonly string[] = THEMES.map((t) => t.id);
+
+/** Toutes les catégories, générales puis thèmes, dans l'ordre d'affichage. */
+export const IDS_CATEGORIES: readonly IdCategorie[] = [...IDS_GENERALES, ...IDS_THEMES];
+
+/** Toutes les catégories avec leur nom à afficher. */
+export const CATEGORIES: readonly Categorie[] = [
+  ...CATEGORIES_GENERALES,
+  ...THEMES.map((t) => ({ id: t.id, nom: t.nom })),
+];
+
+const RAYON_DU_THEME = new Map(RAYONS.flatMap((r) => r.themes.map((t) => [t.id, r] as const)));
+
+/** Vrai si la catégorie est un thème de la bibliothèque. */
+export function estTheme(id: IdCategorie): boolean {
+  return RAYON_DU_THEME.has(id);
+}
+
+/** Le rayon d'un thème (ou `undefined` pour une catégorie générale). */
+export function rayonDuTheme(id: IdCategorie): Rayon | undefined {
+  return RAYON_DU_THEME.get(id);
+}
+
+const vers = (categorie: IdCategorie) => ([a, b, difficulte]: Brute): Paire => ({
+  id: idPaire(a, b),
+  categorie,
+  mots: [a, b] as const,
+  difficulte,
+});
+
+/** Toutes les paires, catégorie par catégorie (la réserve générale, puis la bibliothèque). */
+export const PAIRES: readonly Paire[] = [
+  ...IDS_GENERALES.flatMap((categorie) => BRUTES[categorie].map(vers(categorie))),
+  ...THEMES.flatMap((t) => t.paires.map(vers(t.id))),
+];
 
 const PAR_ID = new Map(PAIRES.map((p) => [p.id, p]));
 
@@ -1884,6 +1932,8 @@ export function pairesDisponibles(
   );
 }
 
+const IDS_CONNUS = new Set<string>(IDS_CATEGORIES);
+
 export function estIdCategorie(valeur: unknown): valeur is IdCategorie {
-  return typeof valeur === 'string' && (IDS_CATEGORIES as readonly string[]).includes(valeur);
+  return typeof valeur === 'string' && IDS_CONNUS.has(valeur);
 }

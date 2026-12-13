@@ -24,6 +24,7 @@ import {
 import { ErreurUndertom } from './erreurs.js';
 import {
   CATEGORIES,
+  IDS_GENERALES,
   estIdCategorie,
   pairesDisponibles,
   type Difficulte,
@@ -186,7 +187,7 @@ export function nouvellePartie(options: OptionsPartie): Partie {
     reglages: {
       composition: suggestionBornee(0),
       compositionManuelle: false,
-      categories: CATEGORIES.map((c) => c.id),
+      categories: [...IDS_GENERALES],
       difficultes: [1, 2, 3],
       modeVote: 'main-levee',
       minuteurParole: null,

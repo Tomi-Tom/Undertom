@@ -9,7 +9,7 @@ import {
   votantsRestants,
   commencerParole,
 } from './partie.js';
-import { ANCIENNE_CARTE, IDS_CATEGORIES } from './mots.js';
+import { ANCIENNE_CARTE, IDS_GENERALES } from './mots.js';
 import { problemesPartie, restaurer, serialiser } from './sauvegarde.js';
 import { eliminerAMainLevee, idsDeRole, partie } from './outils-test.js';
 import type { Partie } from './types.js';
@@ -109,7 +109,7 @@ describe('sauvegarde et reprise', () => {
       q.reglages.categories = categories as Partie['reglages']['categories'];
       return restaurer(serialiser(q)).reglages.categories;
     };
-    expect(avant([...ANCIENNE_CARTE].reverse())).toEqual([...IDS_CATEGORIES]);
+    expect(avant([...ANCIENNE_CARTE].reverse())).toEqual([...IDS_GENERALES]);
     expect(avant(['cuisine', 'animaux'])).toEqual(['cuisine', 'animaux']);
     expect(avant(['desserts'])).toEqual(['desserts']);
   });
