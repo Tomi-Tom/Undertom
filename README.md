@@ -44,7 +44,7 @@ Règles complètes, telles que codées : [`docs/REGLES.md`](docs/REGLES.md).
   (vibrations, mouvements réduits, texte grand, contraste) et les usages de la table
   (minuteur, rôle dévoilé ou seulement le camp, dernière chance de l'Ardoise, l'Ardoise
   qui parle la première, barème).
-- Rien n'est publié (pas de dépôt distant).
+- Publié sur GitHub (Tomi-Tom/Undertom) ; le site se déploie sur Vercel à chaque push.
 
 ## En ligne : le salon privé
 
