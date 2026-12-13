@@ -26,9 +26,10 @@ export const LONGUEUR_CODE = 4;
 /**
  * Le plus gros message accepté d'un téléphone (en caractères). Le plus gros
  * message légitime est le choix de la carte des mots : avec toute la
- * bibliothèque cochée, ses identifiants pèsent environ 4 000 caractères.
+ * bibliothèque cochée (555 thèmes), ses identifiants pèsent près de 10 000
+ * caractères.
  */
-export const TAILLE_MESSAGE_MAX = 8192;
+export const TAILLE_MESSAGE_MAX = 16384;
 
 /** Met un code saisi au propre : majuscules, sans espaces ni tirets, O→… refusé. */
 export function normaliserCode(brut: string): string | null {
