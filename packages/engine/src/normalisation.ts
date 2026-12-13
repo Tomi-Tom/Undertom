@@ -55,11 +55,15 @@ export function formeCanonique(texte: string): string {
  * Les formes sous lesquelles une saisie peut être reconnue : pluriel ôté mot
  * par mot (« pains au chocolat »), ou seulement à la fin une fois les espaces
  * retirés (« sousmarin » pour « sous-marin », dont le « sous » perdrait
- * sinon son s).
+ * sinon son s). Un titre qui commence par un article se reconnaît aussi
+ * collé d'un bloc, article compris (« lesdeuxtours » pour « Les Deux Tours »).
  */
 function formes(texte: string): string[] {
   const mots = motsSansArticle(texte);
-  return [mots.map(singulier).join(''), singulier(mots.join(''))];
+  const tous = aplatir(texte).split(' ').filter((m) => m.length > 0);
+  const f = [mots.map(singulier).join(''), singulier(mots.join(''))];
+  if (tous.length > mots.length) f.push(singulier(tous.join('')));
+  return f;
 }
 
 /** Vrai si la proposition désigne le même mot que la référence. */

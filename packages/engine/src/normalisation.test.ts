@@ -111,6 +111,8 @@ describe('comparaison tolérante du mot de l’Ardoise', () => {
     expect(memeMot('grinch', 'Le Grinch')).toBe(true);
     expect(memeMot('l’attaque des titans', 'L’Attaque des Titans')).toBe(true);
     expect(memeMot('les Les Misérables', 'Les Misérables')).toBe(true);
+    expect(memeMot('LesDeuxTours', 'Les Deux Tours')).toBe(true);
+    expect(memeMot('deux tours', 'Les Deux Tours')).toBe(true);
     expect(formeCanonique('La La')).toBe('la');
   });
 

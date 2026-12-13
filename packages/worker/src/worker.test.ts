@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import type { MessageServeur } from '@undertom/server';
+import { TAILLE_MESSAGE_MAX, type MessageServeur } from '@undertom/server';
 
 import { origineAdmise, porte, type Env } from './porte.js';
 import { CoeurSalon, OUBLI_MS, type SocketSalon, type StockageSalon } from './salon-do.js';
@@ -107,7 +107,7 @@ describe('le cœur du Durable Object', () => {
     await c.creer('ABCD');
     const a = new FauxSocket();
     c.brancher(a);
-    a.dire({ t: 'entrer', nom: 'x'.repeat(5000) });
+    a.dire({ t: 'entrer', nom: 'x'.repeat(TAILLE_MESSAGE_MAX + 1) });
     expect(a.recus.at(-1)).toMatchObject({ t: 'erreur', code: 'message' });
     for (let i = 0; i < 20; i++) a.dire({ t: 'ping' });
     expect(a.recus.some((m) => m.t === 'erreur' && m.code === 'debit')).toBe(true);

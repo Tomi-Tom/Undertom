@@ -15,7 +15,7 @@ import {
   renommerJoueur,
   retirerJoueur,
 } from './partie.js';
-import { CATEGORIES } from './mots.js';
+import { IDS_GENERALES } from './mots.js';
 import { noms, partie } from './outils-test.js';
 import type { Partie } from './types.js';
 
@@ -29,11 +29,11 @@ function codeErreur(f: () => unknown): string | undefined {
 }
 
 describe('nouvelle partie', () => {
-  it('commence aux réglages, toutes catégories, vote à main levée, barème du brief', () => {
+  it('commence aux réglages, toutes les catégories générales (pas les thèmes), vote à main levée, barème du brief', () => {
     const p = nouvellePartie({ graine: 1 });
     expect(p.phase).toBe('reglages');
     expect(p.joueurs).toEqual([]);
-    expect(p.reglages.categories).toEqual(CATEGORIES.map((c) => c.id));
+    expect(p.reglages.categories).toEqual([...IDS_GENERALES]);
     expect(p.reglages.modeVote).toBe('main-levee');
     expect(p.reglages.bareme).toEqual({ civil: 2, taupe: 10, ardoise: 6 });
     expect(BAREME_PAR_DEFAUT).toEqual({ civil: 2, taupe: 10, ardoise: 6 });
