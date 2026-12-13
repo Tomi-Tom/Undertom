@@ -8,7 +8,7 @@
  *  - les majuscules ;
  *  - les espaces, tirets, apostrophes et la ponctuation (« pomme-de-terre »,
  *    « pomme de terre » et « pommedeterre » se valent) ;
- *  - un article en tête : le, la, les, l', un, une, des ;
+ *  - les articles en tête : le, la, les, l', un, une, des (« le Le Grinch ») ;
  *  - le pluriel simple : un s ou un x final sur chaque mot.
  * Elle reste stricte sur tout le reste : pas de tolérance aux fautes de
  * frappe, sinon « Thé » finirait par valoir « Té ».
@@ -38,7 +38,8 @@ function singulier(mot: string): string {
 /** Les mots d'une saisie, aplatis, sans l'article de tête. */
 function motsSansArticle(texte: string): string[] {
   const mots = aplatir(texte).split(' ').filter((m) => m.length > 0);
-  if (mots.length > 1 && ARTICLES.has(mots[0] as string)) mots.shift();
+  // « le Le Grinch », « les Les Misérables » : un titre qui commence déjà par un article.
+  while (mots.length > 1 && ARTICLES.has(mots[0] as string)) mots.shift();
   return mots;
 }
 

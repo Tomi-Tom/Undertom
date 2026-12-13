@@ -106,6 +106,14 @@ describe('comparaison tolérante du mot de l’Ardoise', () => {
     expect(formeCanonique('Unicorne')).toBe('unicorne');
   });
 
+  it('un titre qui commence par un article se reconnaît avec ou sans, même précédé d’un autre', () => {
+    expect(memeMot('le Le Grinch', 'Le Grinch')).toBe(true);
+    expect(memeMot('grinch', 'Le Grinch')).toBe(true);
+    expect(memeMot('l’attaque des titans', 'L’Attaque des Titans')).toBe(true);
+    expect(memeMot('les Les Misérables', 'Les Misérables')).toBe(true);
+    expect(formeCanonique('La La')).toBe('la');
+  });
+
   it('le pluriel ne raccourcit pas les mots de deux lettres', () => {
     expect(formeCanonique('Os')).toBe('os');
     expect(memeMot('o', 'Os')).toBe(false);
