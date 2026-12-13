@@ -15,6 +15,9 @@ const bouton = (nom: string | RegExp) => screen.getByRole('button', { name: nom 
 const echapper = (texte: string) => texte.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const debut = (texte: string) => new RegExp(`^${echapper(texte)}`);
 const nb = (n: number) => n.toLocaleString('fr-FR').replace(/\s/g, ' ');
+/** Le bouton qui plie ou déplie un rayon de la bibliothèque. */
+const plieur = (carte: HTMLElement, nom: string) =>
+  within(carte).getByRole('button', { name: new RegExp(`^${echapper(nom)} \\d+ thèmes?`) });
 const GENERALES = PAIRES.filter((p) => !estTheme(p.categorie)).length;
 
 beforeEach(() => {
@@ -86,17 +89,17 @@ describe('la bibliothèque de thèmes', () => {
   it('ses rayons sont repliés ; on en ouvre un, on coche un thème, il s’ajoute à la carte', async () => {
     const carte = await ouvrirCarte();
     for (const r of RAYONS) {
-      expect(within(carte).getByRole('button', { name: debut(r.nom) })).toHaveAttribute('aria-expanded', 'false');
+      expect(plieur(carte, r.nom)).toHaveAttribute('aria-expanded', 'false');
     }
     expect(within(carte).queryByRole('button', { name: debut(theme.nom) })).toBeNull();
 
-    fireEvent.click(within(carte).getByRole('button', { name: debut(rayon.nom) }));
-    expect(within(carte).getByRole('button', { name: debut(rayon.nom) })).toHaveAttribute('aria-expanded', 'true');
+    fireEvent.click(plieur(carte, rayon.nom));
+    expect(plieur(carte, rayon.nom)).toHaveAttribute('aria-expanded', 'true');
     const ligne = within(carte).getByRole('button', { name: debut(theme.nom) });
     expect(ligne).toHaveAttribute('aria-pressed', 'false');
     fireEvent.click(ligne);
     expect(lirePartie().reglages.categories).toEqual([...IDS_GENERALES, theme.id]);
-    expect(within(carte).getByRole('button', { name: debut(rayon.nom) })).toHaveAccessibleName(/1 coché/);
+    expect(plieur(carte, rayon.nom)).toHaveAccessibleName(/1 coché/);
     const total = GENERALES + theme.paires.length;
     expect(within(carte).getByText(`Toute la carte + ${theme.nom} : ${nb(total)} paires.`)).toBeInTheDocument();
   });
@@ -125,7 +128,7 @@ describe('la bibliothèque de thèmes', () => {
 
   it('on peut ne jouer que les thèmes, et la carte ne se vide toujours pas', async () => {
     const carte = await ouvrirCarte();
-    fireEvent.click(within(carte).getByRole('button', { name: debut(rayon.nom) }));
+    fireEvent.click(plieur(carte, rayon.nom));
     fireEvent.click(within(carte).getByRole('button', { name: debut(theme.nom) }));
     fireEvent.click(within(carte).getByRole('button', { name: 'Jouer seulement les thèmes' }));
     expect(lirePartie().reglages.categories).toEqual([theme.id]);

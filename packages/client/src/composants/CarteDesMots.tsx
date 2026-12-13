@@ -373,7 +373,7 @@ function Bibliotheque({ categories, difficultes, changer }: BibliothequeProps) {
                   onClick={() => plier(r.id)}
                 >
                   <Chevron />
-                  <span className="biblio-rayon-nom">{r.nom}</span>
+                  <span className="biblio-rayon-nom">{r.nom}</span>{' '}
                   <span className="biblio-rayon-nb">
                     {r.themes.length} thème{r.themes.length > 1 ? 's' : ''}
                     {coches > 0 && <b> · {coches} coché{coches > 1 ? 's' : ''}</b>}
