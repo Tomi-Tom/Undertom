@@ -88,3 +88,45 @@ difficultés (idéalement les trois).
 cd packages/engine
 npx vitest run src/mots.test.ts
 ```
+
+## Les liens entre thèmes
+
+Un **lien** relie deux catégories (deux thèmes, ou un thème et une catégorie
+générale) par des paires dont le premier mot vient de l'une et le second de
+l'autre. Ses paires ne sortent que si **les deux catégories sont cochées** :
+cocher One Piece avec « Animaux sauvages » fait entrer
+`Crocodile (animal)` / `Crocodile (One Piece)` dans la soirée.
+
+Les liens sont dans `packages/engine/src/themes/liens/` :
+
+```ts
+{
+  entre: ['animaux', 'one-piece'],   // deux identifiants de catégorie existants
+  paires: [
+    ['Crocodile (animal)', 'Crocodile (One Piece)', 1],   // homonymes : précision obligatoire
+    ['Renne', 'Chopper', 1],                              // un animal / un personnage qui en est un
+    ['Requin', 'Arlong', 2],
+  ],
+},
+```
+
+Ce qui fait un bon lien : deux mots de deux univers différents qui se
+décrivent pareil au premier tour, parce qu'ils partagent un nom, une forme,
+une idée ou un symbole.
+
+- **Homonymes** : un même nom dans deux univers (`Thor (mythologie)` /
+  `Thor (Marvel)`, `Mercure (planète)` / `Sailor Mercure`). Quand les deux mots
+  s'écriraient pareil, chacun prend une **précision entre parenthèses**, à la
+  fin du mot, courte (le nom du thème ou un mot comme « animal », « planète »).
+  L'Ardoise qui tape seulement « Thor » trouve le mot.
+- **Incarnations** : un personnage et ce qu'il est (`Renne` / `Chopper`,
+  `Hérisson` / `Sonic`, `Plombier` / `Mario`).
+- **Échos** : un même motif (`Excalibur` / `Épée de Gryffondor`,
+  `Atlantide` / `Fishman Island`, `Zeus` / `Barbe Blanche`).
+
+Règles : les deux identifiants de `entre` existent et diffèrent, et l'un au
+moins est un thème de la bibliothèque (deux catégories générales sont
+toujours cochées ensemble : leurs paires vont dans `mots.ts`). Le premier mot
+de chaque paire appartient à `entre[0]`, le second à `entre[1]`. Toutes les
+règles d'écriture ci-dessus s'appliquent (24 caractères au plus, précision
+comprise ; pas de doublon dans toute la réserve).

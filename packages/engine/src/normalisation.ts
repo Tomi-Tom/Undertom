@@ -66,10 +66,21 @@ function formes(texte: string): string[] {
   return f;
 }
 
+/**
+ * Une référence sans sa précision entre parenthèses : « Crocodile (One Piece) »
+ * donne « Crocodile ». Les liens entre thèmes distinguent ainsi deux
+ * homonymes ; l'Ardoise qui trouve le mot n'a pas à taper la précision.
+ */
+function sansPrecision(texte: string): string | null {
+  const nu = texte.replace(/\s*\([^)]*\)\s*$/, '').trim();
+  return nu !== texte.trim() && nu.length > 0 ? nu : null;
+}
+
 /** Vrai si la proposition désigne le même mot que la référence. */
 export function memeMot(proposition: string, reference: string): boolean {
   const p = formes(proposition).filter((f) => f.length > 0);
-  const r = formes(reference);
+  const nu = sansPrecision(reference);
+  const r = nu === null ? formes(reference) : [...formes(reference), ...formes(nu)];
   return p.some((f) => r.includes(f));
 }
 

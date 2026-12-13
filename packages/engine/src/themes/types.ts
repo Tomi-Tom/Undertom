@@ -28,3 +28,15 @@ export interface Rayon {
   nom: string;
   themes: readonly Theme[];
 }
+
+/**
+ * Un lien entre deux catégories (thèmes ou catégories générales) : des paires
+ * dont le premier mot vient de la première, le second de la seconde. Elles ne
+ * sortent que si les deux sont cochées. Deux homonymes se distinguent par une
+ * précision entre parenthèses : « Crocodile (animal) » / « Crocodile (One Piece) ».
+ */
+export interface Lien {
+  /** Les identifiants des deux catégories reliées. */
+  entre: readonly [string, string];
+  paires: readonly Brute[];
+}

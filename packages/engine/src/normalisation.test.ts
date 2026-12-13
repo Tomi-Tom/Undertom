@@ -116,6 +116,15 @@ describe('comparaison tolérante du mot de l’Ardoise', () => {
     expect(formeCanonique('La La')).toBe('la');
   });
 
+  it('la précision entre parenthèses d’un homonyme se tape ou non, mais ne confond pas les deux sens', () => {
+    expect(memeMot('crocodile', 'Crocodile (One Piece)')).toBe(true);
+    expect(memeMot('Crocodile (One Piece)', 'Crocodile (One Piece)')).toBe(true);
+    expect(memeMot('crocodile one piece', 'Crocodile (One Piece)')).toBe(true);
+    expect(memeMot('Crocodile (One Piece)', 'Crocodile (animal)')).toBe(false);
+    expect(formeCanonique('Crocodile (One Piece)')).not.toBe(formeCanonique('Crocodile (animal)'));
+    expect(memeMot('alligator', 'Crocodile (animal)')).toBe(false);
+  });
+
   it('le pluriel ne raccourcit pas les mots de deux lettres', () => {
     expect(formeCanonique('Os')).toBe('os');
     expect(memeMot('o', 'Os')).toBe(false);
