@@ -5,13 +5,17 @@
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
-import { CATEGORIES, FAMILLES, IDS_CATEGORIES, PAIRES, type Partie } from '@undertom/engine';
+import { CATEGORIES, estTheme, FAMILLES, IDS_GENERALES, PAIRES, RAYONS, type Partie } from '@undertom/engine';
 
 import { App } from '../App.js';
 import { rythme } from '../lib/scene.js';
 
 const lirePartie = (): Partie => (JSON.parse(localStorage.getItem('undertom.partie') ?? '{}') as { partie: Partie }).partie;
 const bouton = (nom: string | RegExp) => screen.getByRole('button', { name: nom });
+const echapper = (texte: string) => texte.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+const debut = (texte: string) => new RegExp(`^${echapper(texte)}`);
+const nb = (n: number) => n.toLocaleString('fr-FR').replace(/\s/g, ' ');
+const GENERALES = PAIRES.filter((p) => !estTheme(p.categorie)).length;
 
 beforeEach(() => {
   rythme.instantane = true;
@@ -23,7 +27,7 @@ async function ouvrirCarte() {
   render(<App />);
   fireEvent.click(bouton('Frapper trois coups'));
   await screen.findByLabelText('Nom du nouveau membre');
-  expect(screen.getByText(`Toute la carte : ${IDS_CATEGORIES.length} catégories, ${PAIRES.length.toLocaleString('fr-FR').replace(/\s/g, ' ')} paires.`, { selector: '.carte-resume' })).toBeInTheDocument();
+  expect(screen.getByText(`Toute la carte : ${IDS_GENERALES.length} catégories, ${nb(GENERALES)} paires.`, { selector: '.carte-resume' })).toBeInTheDocument();
   fireEvent.click(bouton('La carte des mots'));
   return screen.getByRole('dialog', { name: 'La carte des mots' });
 }
@@ -43,17 +47,17 @@ describe('la carte des mots', () => {
     const carte = await ouvrirCarte();
     fireEvent.click(within(carte).getByRole('button', { name: /^Oiseaux/ }));
     expect(lirePartie().reglages.categories).not.toContain('oiseaux');
-    expect(lirePartie().reglages.categories).toHaveLength(IDS_CATEGORIES.length - 1);
+    expect(lirePartie().reglages.categories).toHaveLength(IDS_GENERALES.length - 1);
 
     // La famille n'est plus pleine : on la recoche d'un coup…
     fireEvent.click(within(carte).getByRole('button', { name: 'Tout cocher : Les bêtes' }));
-    expect(lirePartie().reglages.categories).toEqual([...IDS_CATEGORIES]);
+    expect(lirePartie().reglages.categories).toEqual([...IDS_GENERALES]);
     // …puis on la décoche d'un coup.
     fireEvent.click(within(carte).getByRole('button', { name: 'Tout décocher : Les bêtes' }));
     expect(lirePartie().reglages.categories.some((c) => ['animaux', 'ferme', 'marins', 'insectes', 'oiseaux'].includes(c))).toBe(false);
 
     fireEvent.click(within(carte).getByRole('button', { name: 'Toute la carte' }));
-    expect(lirePartie().reglages.categories).toEqual([...IDS_CATEGORIES]);
+    expect(lirePartie().reglages.categories).toEqual([...IDS_GENERALES]);
   });
 
   it('ne se vide jamais : la dernière famille cochée ne se décoche pas', async () => {
@@ -74,3 +78,64 @@ describe('la carte des mots', () => {
   });
 });
 
+
+describe('la bibliothèque de thèmes', () => {
+  const rayon = RAYONS[0]!;
+  const theme = rayon.themes[0]!;
+
+  it('ses rayons sont repliés ; on en ouvre un, on coche un thème, il s’ajoute à la carte', async () => {
+    const carte = await ouvrirCarte();
+    for (const r of RAYONS) {
+      expect(within(carte).getByRole('button', { name: debut(r.nom) })).toHaveAttribute('aria-expanded', 'false');
+    }
+    expect(within(carte).queryByRole('button', { name: debut(theme.nom) })).toBeNull();
+
+    fireEvent.click(within(carte).getByRole('button', { name: debut(rayon.nom) }));
+    expect(within(carte).getByRole('button', { name: debut(rayon.nom) })).toHaveAttribute('aria-expanded', 'true');
+    const ligne = within(carte).getByRole('button', { name: debut(theme.nom) });
+    expect(ligne).toHaveAttribute('aria-pressed', 'false');
+    fireEvent.click(ligne);
+    expect(lirePartie().reglages.categories).toEqual([...IDS_GENERALES, theme.id]);
+    expect(within(carte).getByRole('button', { name: debut(rayon.nom) })).toHaveAccessibleName(/1 coché/);
+    const total = GENERALES + theme.paires.length;
+    expect(within(carte).getByText(`Toute la carte + ${theme.nom} : ${nb(total)} paires.`)).toBeInTheDocument();
+  });
+
+  it('la recherche trouve un thème par son nom, ou par l’un de ses mots', async () => {
+    const carte = await ouvrirCarte();
+    const champ = within(carte).getByRole('searchbox', { name: 'Chercher dans la bibliothèque' });
+
+    fireEvent.change(champ, { target: { value: theme.nom.toUpperCase() } });
+    const parNom = within(carte).getByRole('region', { name: 'Résultats de la recherche' });
+    expect(within(parNom).getByRole('button', { name: debut(theme.nom) })).toBeInTheDocument();
+
+    // Un mot du thème, tapé sans accents : le thème sort, avec le mot qui l'a trouvé.
+    const mot = theme.paires[theme.paires.length - 1]![0];
+    const sansAccents = mot.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+    fireEvent.change(champ, { target: { value: sansAccents } });
+    const parMot = within(carte).getByRole('region', { name: 'Résultats de la recherche' });
+    expect(within(parMot).getAllByRole('button').some((b) => b.textContent?.startsWith(theme.nom))).toBe(true);
+
+    fireEvent.change(champ, { target: { value: 'zzqxwv' } });
+    expect(within(carte).getByText('Rien dans la bibliothèque pour « zzqxwv ».')).toBeInTheDocument();
+
+    fireEvent.change(champ, { target: { value: '' } });
+    expect(within(carte).queryByRole('region', { name: 'Résultats de la recherche' })).toBeNull();
+  });
+
+  it('on peut ne jouer que les thèmes, et la carte ne se vide toujours pas', async () => {
+    const carte = await ouvrirCarte();
+    fireEvent.click(within(carte).getByRole('button', { name: debut(rayon.nom) }));
+    fireEvent.click(within(carte).getByRole('button', { name: debut(theme.nom) }));
+    fireEvent.click(within(carte).getByRole('button', { name: 'Jouer seulement les thèmes' }));
+    expect(lirePartie().reglages.categories).toEqual([theme.id]);
+    // Le dernier thème coché ne se décoche pas…
+    fireEvent.click(within(carte).getByRole('button', { name: debut(theme.nom) }));
+    expect(lirePartie().reglages.categories).toEqual([theme.id]);
+    // …et « Toute la carte » remet la réserve générale sans retirer le thème.
+    fireEvent.click(within(carte).getByRole('button', { name: 'Toute la carte' }));
+    expect(lirePartie().reglages.categories).toEqual([...IDS_GENERALES, theme.id]);
+    fireEvent.click(within(carte).getByRole('button', { name: 'Décocher les thèmes' }));
+    expect(lirePartie().reglages.categories).toEqual([...IDS_GENERALES]);
+  });
+});

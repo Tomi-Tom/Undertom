@@ -49,7 +49,9 @@ qu'il est l'Ardoise. Jamais le mot « civil » ni « taupe ».
   | 19–20   | 5      | 2        | 12–13  |
 
 - **Catégories** de mots (au moins une) et **difficultés** (1 facile, 2 moyen,
-  3 difficile ; au moins une).
+  3 difficile ; au moins une). Les catégories générales sont cochées d'office ;
+  les thèmes de la bibliothèque (One Piece, Rap français…) s'y ajoutent à la
+  demande, ou se jouent seuls.
 - **Mode de vote** par défaut : à main levée ou secret.
 - **Minuteur** de parole : une durée conseillée en secondes, ou aucun (le moteur la
   garde pour le client, il ne la décompte pas).

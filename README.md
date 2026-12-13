@@ -139,6 +139,7 @@ packages/engine/src/
   types.ts          l'état (Partie, Manche, Vote…) et les étapes
   composition.ts    composition suggérée et règle dure
   mots.ts           la réserve de paires et les catégories
+  themes/           la bibliothèque : un fichier par rayon (voir docs/BIBLIOTHEQUE.md)
   normalisation.ts  comparaison tolérante du mot de l'Ardoise, noms des joueurs
   partie.ts         les transitions
   sauvegarde.ts     serialiser / restaurer / problemesPartie

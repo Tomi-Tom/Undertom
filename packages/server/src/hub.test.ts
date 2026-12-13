@@ -4,14 +4,14 @@ import WebSocket from 'ws';
 import { Garde, RAFALE_MAX, REFUS_AVANT_FERMETURE } from './garde.js';
 import { Hub, SALON_VIDE_MS } from './hub.js';
 import { creerServeur } from './noeud.js';
-import type { MessageServeur } from './protocole.js';
+import { TAILLE_MESSAGE_MAX, type MessageServeur } from './protocole.js';
 import { Horloge } from './essais.js';
 
 describe('la garde', () => {
   it('refuse les messages trop gros, le JSON cassé et les rafales ; ferme qui insiste', () => {
     const h = new Horloge();
     const g = new Garde(h.maintenant);
-    expect(g.examiner('x'.repeat(5000))).toMatchObject({ ok: false, raison: 'taille' });
+    expect(g.examiner('x'.repeat(TAILLE_MESSAGE_MAX + 1))).toMatchObject({ ok: false, raison: 'taille' });
     expect(g.examiner('{pas du json')).toMatchObject({ ok: false, raison: 'json' });
     expect(g.examiner(null)).toMatchObject({ ok: false, raison: 'taille' });
     const g2 = new Garde(h.maintenant);

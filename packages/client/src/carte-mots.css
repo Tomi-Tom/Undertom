@@ -124,17 +124,22 @@
   margin-top: 6px;
 }
 
-/* Les familles, en deux rangées de quatre au grand écran (une colonne au téléphone). */
-.carte-familles {
+/* Ce qui défile entre l'en-tête et le pied : les familles, puis la bibliothèque. */
+.carte-defile {
   flex: 1 1 auto;
   min-width: 0;
   min-height: 0;
-  margin: 0;
-  padding: 18px 4px 4px;
-  border: 0;
   border-top: 2px solid #2a1e12;
   overflow: auto;
   overscroll-behavior: contain;
+}
+
+/* Les familles, en deux rangées de quatre au grand écran (une colonne au téléphone). */
+.carte-familles {
+  min-width: 0;
+  margin: 0;
+  padding: 18px 4px 4px;
+  border: 0;
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   align-items: start;
@@ -335,4 +340,213 @@
   min-width: 0;
   min-height: 48px;
   font-size: 17px;
+}
+
+/* ---------- La bibliothèque ----------
+   Sous les familles, séparée par un double filet : des rayons repliés comme
+   les pages d'un supplément glissé dans la carte, et un champ pour chercher. */
+.biblio {
+  margin: 26px 4px 6px;
+  padding-top: 18px;
+  border-top: 2px solid #2a1e12;
+  box-shadow: inset 0 4px 0 -2px #efe3c6, inset 0 5px 0 -2px #2a1e12;
+}
+.biblio-tete h3 {
+  font-size: 30px;
+}
+.biblio-compte {
+  font: italic 400 19px/1 var(--plume);
+  color: #6b5841;
+}
+.biblio-aide {
+  margin: 8px 0 12px;
+  font: italic 400 19px/1.35 var(--plume);
+  color: #6b5841;
+}
+.biblio-aide b {
+  font-style: normal;
+  font-weight: 600;
+  font-family: var(--texte);
+  font-size: 16px;
+  color: var(--sceau);
+}
+.biblio-outils {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+  margin-bottom: 14px;
+}
+.biblio-chercher {
+  flex: 1 1 420px;
+  min-width: 0;
+  min-height: 48px;
+  padding: 0 16px 0 46px;
+  border: 1.5px solid #2a1e12;
+  border-radius: 0;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='10' cy='10' r='6.5' fill='none' stroke='%232a1e12' stroke-width='2'/%3E%3Cpath d='M15 15l6 6' stroke='%232a1e12' stroke-width='2.4'/%3E%3C/svg%3E")
+      no-repeat 14px 50% / 20px 20px,
+    #f7efdc;
+  font: 500 19px/1 var(--texte);
+  color: #2a1e12;
+  -webkit-appearance: none;
+  appearance: none;
+}
+.biblio-chercher::placeholder {
+  font-style: italic;
+  font-family: var(--plume);
+  color: #9c8664;
+}
+.biblio-chercher:focus-visible {
+  outline: 3px solid var(--sceau);
+  outline-offset: 2px;
+}
+
+.biblio-rayons {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 0 44px;
+}
+.biblio-rayon {
+  border-bottom: 1px solid rgb(42 30 18 / 0.35);
+}
+/* Un rayon ouvert prend toute la largeur : ses thèmes ont de la place. */
+.biblio-rayon[data-ouvert='true'] {
+  grid-column: 1 / -1;
+  padding-bottom: 10px;
+}
+.biblio-plier {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 50px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #2a1e12;
+  text-align: left;
+  cursor: pointer;
+}
+.biblio-plier svg {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  transition: transform 0.18s ease;
+}
+.biblio-plier[aria-expanded='true'] svg {
+  transform: rotate(90deg);
+}
+.biblio-rayon-nom {
+  flex: 1 1 auto;
+  font: 400 23px/1.2 var(--titre);
+}
+.biblio-rayon-nb {
+  flex: none;
+  font: italic 400 18px/1 var(--plume);
+  color: #6b5841;
+}
+.biblio-rayon-nb b {
+  font-weight: 600;
+  color: var(--sceau);
+}
+@media (hover: hover) {
+  .biblio-plier:hover .biblio-rayon-nom {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+}
+.biblio-plier:focus-visible {
+  outline: 3px solid var(--sceau);
+  outline-offset: 2px;
+}
+
+.biblio-themes {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0 40px;
+}
+.biblio-themes .carte-ligne:disabled {
+  cursor: default;
+}
+.biblio-indice {
+  display: block;
+  margin-top: 1px;
+  font: italic 400 15px/1.15 var(--plume);
+  color: #8a7454;
+}
+.biblio-nb,
+.biblio-rien {
+  margin: 4px 0 8px;
+  font: italic 400 19px/1.3 var(--plume);
+  color: #6b5841;
+}
+.biblio-rien {
+  padding: 18px 0 10px;
+  text-align: center;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .biblio-plier svg {
+    transition: none;
+  }
+}
+.reduit .biblio-plier svg {
+  transition: none;
+}
+
+/* Au téléphone : une colonne partout. */
+.por .biblio {
+  margin: 14px 2px 4px;
+  padding-top: 10px;
+}
+.por .biblio-tete h3 {
+  font-size: 21px;
+}
+.por .biblio-compte,
+.por .biblio-aide,
+.por .biblio-nb,
+.por .biblio-rien {
+  font-size: 13px;
+}
+.por .biblio-aide b {
+  font-size: 12px;
+}
+.por .biblio-outils {
+  gap: 2px 16px;
+  margin-bottom: 8px;
+}
+.por .biblio-chercher {
+  flex-basis: 100%;
+  min-height: 44px;
+  padding-left: 38px;
+  background-position: 11px 50%, 0 0;
+  background-size: 17px 17px, auto;
+  font-size: 15px;
+}
+.por .biblio-rayons,
+.por .biblio-themes {
+  grid-template-columns: minmax(0, 1fr);
+}
+.por .biblio-plier {
+  min-height: 46px;
+  gap: 8px;
+}
+.por .biblio-plier svg {
+  width: 16px;
+  height: 16px;
+}
+.por .biblio-rayon-nom {
+  font-size: 17px;
+}
+.por .biblio-rayon-nb {
+  font-size: 13px;
+}
+.por .biblio-indice {
+  font-size: 12px;
 }
