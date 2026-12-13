@@ -5,7 +5,7 @@
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
-import { CATEGORIES, estTheme, FAMILLES, IDS_GENERALES, PAIRES, RAYONS, type Partie } from '@undertom/engine';
+import { CATEGORIES, estTheme, FAMILLES, IDS_GENERALES, liensDisponibles, PAIRES, RAYONS, type Partie } from '@undertom/engine';
 
 import { App } from '../App.js';
 import { chercher } from '../composants/CarteDesMots.js';
@@ -19,7 +19,7 @@ const nb = (n: number) => n.toLocaleString('fr-FR').replace(/\s/g, ' ');
 /** Le bouton qui plie ou déplie un rayon de la bibliothèque. */
 const plieur = (carte: HTMLElement, nom: string) =>
   within(carte).getByRole('button', { name: new RegExp(`^${echapper(nom)} \\d+ thèmes?`) });
-const GENERALES = PAIRES.filter((p) => !estTheme(p.categorie)).length;
+const GENERALES = PAIRES.filter((p) => !p.lien && !estTheme(p.categorie)).length;
 
 beforeEach(() => {
   rythme.instantane = true;
@@ -43,7 +43,7 @@ describe('la carte des mots', () => {
       const section = within(carte).getByRole('region', { name: f.nom });
       expect(within(section).getAllByRole('button', { pressed: true })).toHaveLength(f.categories.length);
     }
-    const desserts = PAIRES.filter((p) => p.categorie === 'desserts').length;
+    const desserts = PAIRES.filter((p) => !p.lien && p.categorie === 'desserts').length;
     expect(within(carte).getByRole('button', { name: new RegExp(`^Desserts et douceurs.*${desserts} paires`) })).toHaveAttribute('aria-pressed', 'true');
   });
 
@@ -101,7 +101,8 @@ describe('la bibliothèque de thèmes', () => {
     fireEvent.click(ligne);
     expect(lirePartie().reglages.categories).toEqual([...IDS_GENERALES, theme.id]);
     expect(plieur(carte, rayon.nom)).toHaveAccessibleName(/1 coché/);
-    const total = GENERALES + theme.paires.length;
+    // Le thème amène ses paires, et ses paires-ponts avec les catégories générales.
+    const total = GENERALES + theme.paires.length + liensDisponibles([...IDS_GENERALES, theme.id]).length;
     expect(within(carte).getByText(`Toute la carte + ${theme.nom} : ${nb(total)} paires.`)).toBeInTheDocument();
   });
 
