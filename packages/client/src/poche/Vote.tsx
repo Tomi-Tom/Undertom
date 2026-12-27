@@ -330,7 +330,7 @@ export function DepouillementPoche({
           {abstentions > 0 && ` ${abstentions} abstention${abstentions > 1 ? 's' : ''}.`}
         </p>
       </div>
-      <Tablee n={d.ids.length} libelle="Les jetons de chacun" className={elu ? 'designe' : ''}>
+      <Tablee n={d.ids.length} enListe libelle="Les jetons de chacun" className={elu ? 'designe' : ''}>
         {d.ids.map((id) => {
           const n = d.ordreJetons.slice(0, d.sortis).filter((x) => x === id).length;
           return (

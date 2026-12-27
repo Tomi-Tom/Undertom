@@ -32,6 +32,11 @@ export function attentePatron(v: VueSalon, quoi: string): string | null {
   return nom ? `${nom}, le patron, ${quoi}` : `Le patron ${quoi}`;
 }
 
+/** « Zoé, Paul et 4 autres » : jamais une ligne coupée. */
+export function liste(noms: readonly string[]): string {
+  return noms.length <= 3 ? noms.join(', ') : `${noms.slice(0, 2).join(', ')} et ${noms.length - 2} autres`;
+}
+
 /** L'horloge du salon, à la seconde, pour les minuteurs. */
 export function useSecondes(jusqua: number | null, decalage: number): number | null {
   const calc = () => (jusqua === null ? null : Math.max(0, Math.ceil((jusqua - (Date.now() + decalage)) / 1000)));

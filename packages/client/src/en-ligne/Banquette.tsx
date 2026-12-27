@@ -19,7 +19,7 @@ import { Carte, Jeton } from '../composants/Insignes.js';
 import { tailleCartes } from '../ecrans/Distribution.js';
 import { attendre, useScene } from '../lib/scene.js';
 import { jouer } from '../lib/sons.js';
-import { attentePatron, lire, type Envoyer } from './commun.js';
+import { liste, attentePatron, lire, type Envoyer } from './commun.js';
 
 export function Banquette({ vue, envoyer, enLigne, surRevoir }: { vue: VueSalon; envoyer: Envoyer; enLigne: boolean; surRevoir: () => void }) {
   const { mode } = useScene();
@@ -72,10 +72,10 @@ export function Banquette({ vue, envoyer, enLigne, surRevoir }: { vue: VueSalon;
     dit = decouvert ? 'Touche la carte, puis pose ton jeton. Tout le monde verra pour qui.' : 'Touche la carte, puis glisse ton jeton dans le seau. Personne ne saura.';
   } else if (jeVote) {
     titre = 'Ton jeton est dans le seau';
-    dit = manquent.length ? `On attend ${manquent.map(nomDe).join(', ')}.` : 'Le seau est plein.';
+    dit = manquent.length ? `On attend ${liste(manquent.map(nomDe))}.` : 'Le seau est plein.';
   } else {
     titre = revote ? 'On revote entre eux' : 'La table vote';
-    dit = manquent.length ? `Tu ne votes pas cette fois. On attend ${manquent.map(nomDe).join(', ')}.` : 'Le seau est plein.';
+    dit = manquent.length ? `Tu ne votes pas cette fois. On attend ${liste(manquent.map(nomDe))}.` : 'Le seau est plein.';
   }
 
   return (

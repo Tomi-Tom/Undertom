@@ -251,7 +251,7 @@
 .po-membre {
   position: relative;
   display: grid !important;
-  grid-template-columns: 34px minmax(0, 1fr);
+  grid-template-columns: auto minmax(0, 1fr);
   align-items: center;
   align-content: center;
   gap: 0 9px;
@@ -282,9 +282,8 @@
 .po-membre-nom {
   grid-column: 2;
   grid-row: 1 / span 2;
-  font: 700 17px/1.12 var(--texte);
+  font: 700 max(14px, min(19px, calc((78cqw - 9px) / var(--lettres, 6) / 0.55))) / 1.12 var(--texte);
   overflow-wrap: anywhere;
-  hyphens: auto;
 }
 .po-membre:has(.po-membre-note) .po-membre-nom {
   grid-row: 1;
@@ -846,7 +845,7 @@ button.po-membre:active {
 .po-invitation > div:first-child {
   flex: 1;
 }
-.po-invitation span {
+.po-invitation > div:first-child span {
   display: block;
   font: 500 14px/1.1 var(--texte);
 }
@@ -1058,7 +1057,7 @@ button.po-membre:active {
 /* ---------- Le comptoir ---------- */
 .po-comptoir {
   background:
-    radial-gradient(ellipse 90% 45% at 50% 18%, rgb(255 205 125 / 0.28), transparent 75%),
+    radial-gradient(ellipse 90% 45% at 50% 18%, rgb(255 205 125 / 0.14), transparent 75%),
     repeating-linear-gradient(90deg, #4a2e1b 0 34px, #432917 34px 40px);
 }
 .poche .po-comptoir .lampe {
@@ -1076,8 +1075,9 @@ button.po-membre:active {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: clamp(6px, 2cqh, 20px);
-  margin: 16px var(--marge) 8px;
+  gap: 5px;
+  container: orateur / size;
+  margin: 14px var(--marge) 8px;
   padding: 10px 12px;
   text-align: center;
   background: linear-gradient(170deg, #fffaec, var(--carton-2));
@@ -1085,11 +1085,11 @@ button.po-membre:active {
   box-shadow: 0 0 0 2px #b98d3a, 0 12px 26px rgb(0 0 0 / 0.45);
 }
 .po-orateur .po-rang {
-  font: 700 clamp(17px, calc(var(--po-haut, 660px) * 0.029), 22px) / 1.1 var(--texte);
+  font: 700 clamp(16px, 7cqh, 24px) / 1.1 var(--texte);
   color: #7a1c12;
 }
 .po-orateur .po-medaille {
-  --cote: clamp(64px, calc((var(--po-haut, 660px) - 400px) * 0.3), 128px);
+  --cote: min(25cqh, 140px);
   width: var(--cote);
   height: var(--cote);
   padding: calc(var(--cote) * 0.21);
@@ -1097,7 +1097,7 @@ button.po-membre:active {
 .po-orateur h2 {
   margin: 0;
   max-width: 100%;
-  font: 700 min(132px, calc(var(--po-haut, 660px) * 0.17), calc((100 * var(--po-vw, 1vw) - 48px) / var(--lettres, 6) / 0.58)) / 0.98 var(--texte);
+  font: 700 min(150px, 34cqh, calc(100cqw / var(--lettres, 6) / 0.57)) / 0.98 var(--texte);
   letter-spacing: -0.01em;
   color: var(--encre-franche);
   overflow-wrap: anywhere;
@@ -1105,7 +1105,7 @@ button.po-membre:active {
 .po-orateur p {
   margin: 0;
   max-width: 15em;
-  font: 600 clamp(19px, calc(var(--po-haut, 660px) * 0.037), 30px) / 1.18 var(--texte);
+  font: 600 clamp(17px, 9.6cqh, 32px) / 1.15 var(--texte);
   color: #2b1d0e;
   text-wrap: balance;
 }
@@ -1192,34 +1192,35 @@ button.po-membre:active {
   flex: 1 1 0;
   position: relative;
   min-height: 0;
-  margin: 0;
-  padding: 0 var(--marge);
+  margin: 6px 12px 0;
+  padding: 0;
   list-style: none;
   overflow-y: auto;
   overscroll-behavior: contain;
 }
 .po-zinc li {
+  background: #fbf3df;
   display: grid;
   grid-template-columns: 30px minmax(0, 0.8fr) minmax(0, 1.2fr);
   align-items: center;
   gap: 10px;
   min-height: 44px;
   padding: 5px 8px;
-  border-bottom: 1px solid rgb(201 162 74 / 0.28);
+  border-bottom: 1px solid #cdb98c;
 }
 .po-zinc .n {
-  font: 600 16px/1.15 var(--texte);
-  color: var(--ivoire-franc);
+  font: 600 17px/1.15 var(--texte);
+  color: var(--encre-franche);
   overflow-wrap: anywhere;
 }
 .po-zinc .dit {
-  font: 700 19px/1.15 var(--texte);
-  color: #fff3d0;
+  font: 700 21px/1.15 var(--texte);
+  color: #5e120a;
   overflow-wrap: anywhere;
 }
 .po-zinc .actif {
-  background: #3a2c16;
-  box-shadow: inset 4px 0 0 var(--laiton-clair);
+  background: #f2d58b;
+  box-shadow: inset 5px 0 0 #7a1c12;
 }
 .po-zinc .hors-ligne .jeton {
   filter: grayscale(1);
@@ -1397,6 +1398,7 @@ button.po-membre:active {
 }
 .poche .porte-sortie .plaque-sortie {
   top: 8px;
+  font-size: 26px;
 }
 .poche .v-carte {
   left: 50%;
@@ -1409,7 +1411,7 @@ button.po-membre:active {
 }
 /* Il se découpe dans l'encadrement éclairé, la carte à la main ; puis la porte claque et la carte vient à nous. */
 .poche .salle-elim {
-  background: radial-gradient(ellipse 95% 48% at 50% 34%, #a8573a, #5a1a24 62%, #40111b 100%);
+  background: radial-gradient(ellipse 95% 48% at 50% 34%, #7d3329, #5a1a24 62%, #40111b 100%);
 }
 .poche .videur {
   left: 50%;
@@ -1979,11 +1981,6 @@ button.po-membre:active {
   .poche:not([data-couche]) .po-passe .po-approche {
     padding-top: 14px;
   }
-  .poche:not([data-couche]) .po-orateur .po-medaille {
-    width: 56px;
-    height: 56px;
-    padding: 12px;
-  }
   .poche:not([data-couche]) .po-entrees .laiton,
   .poche:not([data-couche]) .po-entrees .cuivre {
     min-height: 58px;
@@ -2098,17 +2095,6 @@ button.po-membre:active {
 [data-couche] .po-comptoir .po-ordre {
   padding-bottom: 12px;
 }
-[data-couche] .po-orateur {
-  gap: 5px;
-}
-[data-couche] .po-orateur .po-medaille {
-  width: 48px;
-  height: 48px;
-  padding: 10px;
-}
-[data-couche] .po-orateur h2 {
-  font-size: min(120px, calc(var(--po-haut, 390px) * 0.17), calc((58 * var(--po-vw, 1vw) - 60px) / var(--lettres, 6) / 0.58));
-}
 [data-couche].poche .po-comptoir:not(.po-salle) .minuteur {
   inset: 10px 37% auto auto;
 }
@@ -2172,20 +2158,90 @@ button.po-membre:active {
 /* ---------- Finitions de lecture ---------- */
 /* « Entré » : la coche se pose sur la médaille quand la plaque est couchée, jamais sur le prénom. */
 .po-tablee:not([data-large]):not([data-serre]) .po-membre.entre::after {
-  left: 29px;
+  left: 1px;
   right: auto;
   top: auto;
-  bottom: 4px;
+  bottom: 2px;
 }
 .po-avancee {
   color: var(--ivoire-franc);
-}
-.poche .plaque-sortie {
-  font-size: 24px;
 }
 .poche .defile-carnet .role {
   color: var(--encre-franche);
 }
 [data-couche].poche .rayons-elim.on {
   opacity: 0.2;
+}
+
+/* Au comptoir en ligne, le prénom de qui parle se lit de loin. */
+.po-salle .po-entete h2 {
+  font-size: clamp(30px, calc(9 * var(--po-vw, 1vw)), 40px);
+}
+[data-couche] .po-salle .po-entete h2,
+[data-clavier] .po-salle .po-entete h2 {
+  font-size: 28px;
+}
+.po-jetons {
+  color: var(--encre-franche);
+}
+.po-jetons[data-n='0'] {
+  opacity: 1;
+}
+.po-invitation .coin-son button,
+.po-invitation button:not(.po-encre) {
+  color: #ffeec2;
+  border-color: rgb(240 213 144 / 0.75);
+}
+.poche .ard-titre p {
+  text-wrap: balance;
+}
+
+.po-membre {
+  container-type: inline-size;
+}
+.po-tablee[data-large] .po-membre-nom {
+  font-size: min(22px, calc((100cqw - 14px) / var(--lettres, 6) / 0.56));
+}
+.po-tablee[data-serre] .po-membre-nom {
+  font-size: min(17px, calc((100cqw - 6px) / var(--lettres, 6) / 0.56));
+}
+[data-couche][data-tablette] .po-tablee[data-large] .po-membre-nom {
+  font-size: min(26px, calc((100cqw - 14px) / var(--lettres, 6) / 0.56));
+}
+.po-comptoir.po-salle {
+  background: repeating-linear-gradient(90deg, #4a2e1b 0 34px, #432917 34px 40px);
+}
+
+.po-tablee:not([data-large]):not([data-serre]) .po-membre .po-medaille {
+  --cote: clamp(24px, 22cqw, 34px);
+  width: var(--cote);
+  height: var(--cote);
+  padding: calc(var(--cote) * 0.2);
+}
+/* Trop peu de place pour tout : la médaille s'efface, le prénom et la consigne restent. */
+@container orateur (max-height: 175px) {
+  .po-orateur .po-medaille {
+    display: none;
+  }
+}
+/* Petits écrans : à six au plus, toutes les plaques tiennent sans défiler, prénoms composés sur une ligne. */
+@media (max-height: 600px) {
+  .poche:not([data-couche]) .po-tablee[data-large] {
+    gap: 6px 8px;
+  }
+  .poche:not([data-couche]) .po-tablee[data-large] .po-membre {
+    min-height: 74px;
+    padding-top: 7px;
+    padding-bottom: 5px;
+  }
+  .poche:not([data-couche]) .po-tablee[data-large] .po-membre-nom {
+    font-size: min(17px, calc((100cqw - 8px) / var(--lettres, 6) / 0.56));
+  }
+}
+/* Pendant que le videur l'emmène, la carte est petite : le prénom y prend plus de place. */
+.poche .v-elim:is([data-etape='debut'], [data-etape='videur']) .carte .nom {
+  font-size: min(calc(var(--w, 190px) * 0.2), calc(var(--w, 190px) * 1.75 / var(--lettres, 6)));
+}
+.poche .defile-carnet td.vide {
+  color: var(--encre-douce);
 }

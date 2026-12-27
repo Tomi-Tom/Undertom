@@ -83,7 +83,7 @@ export function Ardoise({ partie, instant, surTenter, surContinuer, fin, peutTen
       </div>
       <div className="ard-titre">
         <h2>{nom} tente le culot</h2>
-        <p>Elle frappe une dernière fois. Le judas s’ouvre : il lui faut le mot des civils.</p>
+        <p>Elle frappe une dernière fois. Le judas s’ouvre : il lui faut le mot des civils.</p>
       </div>
       <div className="ard-judas">
         <Judas ouvert={ouvert} yeux={ouvert} />

@@ -10,18 +10,13 @@ import type { VueSalon } from '@undertom/server/protocole';
 
 import { Jeton } from '../composants/Insignes.js';
 import { Anneau, type ComptoirProps } from '../en-ligne/Comptoir.js';
-import { attentePatron, lire, useSecondes, type Envoyer } from '../en-ligne/commun.js';
+import { liste, attentePatron, lire, useSecondes, type Envoyer } from '../en-ligne/commun.js';
 import { attendre, useScene } from '../lib/scene.js';
 import { jouer } from '../lib/sons.js';
 import { GuichetPoche } from './Judas.js';
 import { Membre, Pied, Tablee } from './pieces.js';
 import { vibrer } from './telephone.js';
 import { Confirmer } from './Vote.js';
-
-/** « Zoé, Paul et 4 autres » : jamais une ligne coupée. */
-function liste(noms: readonly string[]): string {
-  return noms.length <= 3 ? noms.join(', ') : `${noms.slice(0, 2).join(', ')} et ${noms.length - 2} autres`;
-}
 
 export function JudasPersoPoche({ vue, libelle, surRetenu }: { vue: VueSalon; libelle: string; surRetenu: () => void }) {
   const { secret } = vue;
@@ -66,7 +61,7 @@ export function VestibulePoche({ vue, envoyer }: { vue: VueSalon; envoyer: Envoy
               : 'Tout le monde est entré. Le comptoir ouvre.'}
         </p>
       </div>
-      <Tablee n={ids.length} libelle="Qui est entré">
+      <Tablee n={ids.length} enListe libelle="Qui est entré">
         {ids.map((id) => {
           const vu = m.vus.includes(id);
           const coupe = vue.membres.find((x) => x.id === id)?.connecte === false;

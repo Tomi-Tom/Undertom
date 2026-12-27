@@ -341,7 +341,7 @@ export function useDepouillement(scrutin: Scrutin, nomDe: (id: string) => string
     dit = `${max} jeton${max > 1 ? 's' : ''} contre ${nomDe(designe)}.`;
   } else if (scrutin.suite === 'revote') {
     titre = 'Égalité';
-    dit = `${scrutin.enTete.map(nomDe).join(', ')} : ${max} jeton${max > 1 ? 's' : ''} chacun. On revote entre eux.`;
+    dit = `${scrutin.enTete.map(nomDe).join(', ')} : ${max} jeton${max > 1 ? 's' : ''} chacun. On revote entre eux.`;
   } else if (sortFait && designe) {
     titre = 'Le sort a parlé';
     dit = scrutin.mainLevee ? 'La table hésitait : le hasard tranche.' : 'Deux fois l’égalité : le hasard tranche.';
@@ -349,7 +349,7 @@ export function useDepouillement(scrutin: Scrutin, nomDe: (id: string) => string
     titre = scrutin.mainLevee ? 'Le sort tourne' : 'Encore une égalité';
     dit = scrutin.mainLevee
       ? `Entre ${scrutin.enTete.map(nomDe).join(', ')}.`
-      : `${scrutin.enTete.map(nomDe).join(', ')} : ${max} jeton${max > 1 ? 's' : ''} chacun. Le sort va décider.`;
+      : `${scrutin.enTete.map(nomDe).join(', ')} : ${max} jeton${max > 1 ? 's' : ''} chacun. Le sort va décider.`;
   }
 
   return { ids, ordreJetons, sortis, fini, designe, roulette, sortFait, sortLance, lancerSort, titre, dit };

@@ -6,7 +6,7 @@
 import { useRef, type CSSProperties, type PointerEvent, type ReactNode } from 'react';
 
 import { Dialogue } from '../composants/Dialogue.js';
-import { DessinInsigne, allure } from '../composants/Insignes.js';
+import { DessinInsigne, allure, lettresDuNom } from '../composants/Insignes.js';
 import { useScene } from '../lib/scene.js';
 
 /** La barre du haut : ce qui se consulte. L'action, elle, reste sous le pouce. */
@@ -48,6 +48,7 @@ export interface FeuilleProps {
 /** Une fenêtre tirée du bas : « Fermer », un glissé vers le bas, le fond ou le bouton retour la referment. */
 export function Feuille({ titre, dit, className = '', surFermer, pied, children }: FeuilleProps) {
   const depart = useRef<number | null>(null);
+  const { k } = useScene();
   const boite = (e: PointerEvent<HTMLElement>) => e.currentTarget.closest<HTMLElement>('[role="dialog"]');
   const lacher = (e: PointerEvent<HTMLElement>) => {
     const el = boite(e);
@@ -76,7 +77,7 @@ export function Feuille({ titre, dit, className = '', surFermer, pied, children 
           }}
           onPointerMove={(e) => {
             const el = boite(e);
-            if (depart.current !== null && el) el.style.translate = `0 ${Math.max(0, e.clientY - depart.current)}px`;
+            if (depart.current !== null && el) el.style.translate = `0 ${Math.max(0, (e.clientY - depart.current) / k)}px`;
           }}
           onPointerUp={lacher}
           onPointerCancel={lacher}
@@ -111,7 +112,7 @@ export interface MembreProps {
 export function Membre({ place, nom, note, className = '', libelle, presse, desactive = false, surClic }: MembreProps) {
   const a = allure(place);
   const classe = `po-membre ${className}`.trim();
-  const style = { '--c': a.couleur } as CSSProperties;
+  const style = { '--c': a.couleur, ...lettresDuNom(nom) } as CSSProperties;
   const contenu = (
     <>
       <span className="po-medaille" aria-hidden="true">
