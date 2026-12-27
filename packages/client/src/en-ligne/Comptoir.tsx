@@ -15,7 +15,7 @@ import { INDICE_LONGUEUR_MAX, survivants } from '@undertom/engine';
 import type { VueSalon } from '@undertom/server/protocole';
 
 import { ArriereBar } from '../composants/Decor.js';
-import { Carte, Jeton } from '../composants/Insignes.js';
+import { Carte, Jeton, lettresDuNom } from '../composants/Insignes.js';
 import { Lampe } from '../ecrans/Parole.js';
 import { useScene } from '../lib/scene.js';
 import { jouer } from '../lib/sons.js';
@@ -100,7 +100,8 @@ export function Comptoir({ vue, envoyer, enLigne, decalage, surRevoir, surCarnet
     champ.current?.focus({ preventScroll: true });
   }, [nRefus]);
 
-  const w = pay ? Math.min(176, Math.floor(1760 / Math.max(1, total)) - 18) : 0;
+  // À plus de dix, des pastilles nommées : sur une carte trop petite, le prénom ne se lit plus.
+  const w = pay && total <= 10 ? Math.min(176, Math.floor(1760 / Math.max(1, total)) - 18) : 0;
   useLayoutEffect(() => {
     if (!pay || debat) {
       setLampe(null);
@@ -127,7 +128,7 @@ export function Comptoir({ vue, envoyer, enLigne, decalage, surRevoir, surCarnet
   };
 
   const serie = m.tourEntreVotes;
-  const enTete = debat ? `TOUR ${serie} SUR ${tours} · TOUT LE MONDE A PARLÉ` : `TOUR ${serie} SUR ${tours} · ${pos + 1} SUR ${n}`;
+  const enTete = debat ? `Tour ${serie} sur ${tours} · tout le monde a parlé` : `Tour ${serie} sur ${tours} · parole ${pos + 1} sur ${n}`;
   const actuelMembre = actuel ? vue.membres.find((x) => x.id === actuel) : undefined;
 
   let texte: string;
@@ -152,7 +153,7 @@ export function Comptoir({ vue, envoyer, enLigne, decalage, surRevoir, surCarnet
       )}
       <div className={`parle${monTour ? ' a-moi' : ''}`}>
         <div className="tour">{enTete}</div>
-        <h2 aria-live="polite">{debat ? 'Le débat' : monTour ? 'À toi de parler' : nomDe(actuel ?? '')}</h2>
+        <h2 aria-live="polite" style={lettresDuNom(debat || monTour ? 'parler' : nomDe(actuel ?? ''))}>{debat ? 'Le débat' : monTour ? 'À toi de parler' : nomDe(actuel ?? '')}</h2>
         <p>{texte}</p>
       </div>
       {!debat && duree !== null && secondes !== null && <Anneau reste={secondes} duree={duree} />}
@@ -177,16 +178,23 @@ export function Comptoir({ vue, envoyer, enLigne, decalage, surRevoir, surCarnet
         </form>
       )}
       {pay ? (
-        <div className="rangee rangee-mots" ref={rangee} aria-label="Ce que chacun a dit à ce tour">
+        <div className={`rangee rangee-mots${w === 0 ? ' jetons' : ''}`} ref={rangee} aria-label="Ce que chacun a dit à ce tour">
           {[...ordre, ...sortis].map((id, k) => {
             const dehors = k >= n;
             const dit = motDuTour(id);
             const mb = vue.membres.find((x) => x.id === id);
-            const cls = ['place', !dehors && k < pos && 'passe', !dehors && k === pos && 'actif', dehors && 'dehors', mb && !mb.connecte && 'hors-ligne'].filter(Boolean).join(' ');
+            const cls = ['place', !dehors && !debat && k < pos && 'passe', !dehors && k === pos && 'actif', dehors && 'dehors', mb && !mb.connecte && 'hors-ligne'].filter(Boolean).join(' ');
             return (
               <div className={cls} key={id}>
-                <Carte place={placeDe(id)} nom={nomDe(id)} w={w} dehors={dehors} />
-                <div className={`rang${dit ? ' dit' : ''}`}>{dehors ? 'dehors' : dit ? `« ${dit} »` : passe(id) ? 'passe' : String(k + 1)}</div>
+                {w === 0 ? (
+                  <>
+                    <Jeton place={placeDe(id)} />
+                    <span className="qui">{nomDe(id)}</span>
+                  </>
+                ) : (
+                  <Carte place={placeDe(id)} nom={nomDe(id)} w={w} dehors={dehors} />
+                )}
+                <div className={`rang${dit ? ' dit' : ''}`}>{dehors ? 'dehors' : dit ? `« ${dit} »` : passe(id) ? 'passe' : k === pos ? 'parle' : String(k + 1)}</div>
               </div>
             );
           })}

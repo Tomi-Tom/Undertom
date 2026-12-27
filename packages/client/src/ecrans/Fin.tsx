@@ -97,7 +97,7 @@ export function Fin({ partie, instant, surMancheSuivante, surRegistre, actions, 
     tete && tete.pointsTotal > 0 ? `En tête de la soirée : ${tete.nom}, ${tete.pointsTotal} points.` : 'La soirée ne fait que commencer.',
   ];
   const n = r.joueurs.length;
-  const wCarte = n <= 4 ? 150 : n <= 8 ? 128 : n <= 12 ? 92 : 62;
+  const wCarte = n <= 5 ? 170 : 150;
   const classement = r.joueurs
     .map((j, i) => ({ j, i }))
     .sort((a, c) => c.j.pointsTotal - a.j.pointsTotal || a.i - c.i);
@@ -129,15 +129,15 @@ export function Fin({ partie, instant, surMancheSuivante, surRegistre, actions, 
           {attente && <p className="attente-patron">{attente}</p>}
           <div className="mots-fin">
             <div>
-              <span>LE MOT DES CIVILS</span>
+              <span>Le mot des civils</span>
               <b>{r.motCivils}</b>
             </div>
             <div className="t">
-              <span>{taupes > 1 ? 'LE MOT DES TAUPES' : 'LE MOT DE LA TAUPE'}</span>
+              <span>{taupes > 1 ? 'Le mot des taupes' : 'Le mot de la taupe'}</span>
               <b>{r.motTaupes}</b>
             </div>
           </div>
-          {pay && (
+          {pay && n <= 8 && (
             <div className="cartes-fin" aria-label="Toutes les cartes retournées">
               {r.joueurs.map((j, i) => (
                 <Carte key={j.id} place={i} nom={j.nom} w={wCarte} role={j.role} retournee dehors={false} className={j.elimine ? 'raccompagnee' : ''} libelle={`${j.nom} : ${ROLES[j.role].nom}`} />

@@ -134,20 +134,20 @@ describe('plusieurs tours avant le vote', () => {
     const p = auComptoir(2);
     ranger(p, p.manche!.ordre.length - 1);
     render(<App />);
-    expect(screen.getByText(/TOUR 1 SUR 2/)).toBeInTheDocument();
+    expect(screen.getByText(/Tour 1 sur 2/)).toBeInTheDocument();
     expect(bouton('Voter tout de suite')).toBeInTheDocument();
     fireEvent.click(bouton('Tour suivant (2 sur 2)'));
     let q = lirePartie();
     expect([q.phase, q.manche!.tour, q.manche!.tourEntreVotes]).toEqual(['parole', 2, 2]);
-    expect(screen.getByText(/TOUR 2 SUR 2 · 1 SUR 6/)).toBeInTheDocument();
+    expect(screen.getByText(/Tour 2 sur 2 · parole 1 sur 6/)).toBeInTheDocument();
     // « Précédent » et Échap reviennent d'un orateur.
     fireEvent.click(bouton(/^Suivant/));
     fireEvent.click(bouton(/^Suivant/));
-    expect(screen.getByText(/3 SUR 6/)).toBeInTheDocument();
+    expect(screen.getByText(/parole 3 sur 6/)).toBeInTheDocument();
     fireEvent.click(bouton(/^Revenir à /));
-    expect(screen.getByText(/2 SUR 6/)).toBeInTheDocument();
+    expect(screen.getByText(/parole 2 sur 6/)).toBeInTheDocument();
     echap();
-    expect(screen.getByText(/1 SUR 6/)).toBeInTheDocument();
+    expect(screen.getByText(/parole 1 sur 6/)).toBeInTheDocument();
     fireEvent.click(bouton('Passer au vote'));
     q = lirePartie();
     expect(q.phase).toBe('vote');

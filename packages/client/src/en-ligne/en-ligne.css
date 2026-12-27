@@ -34,11 +34,11 @@
   width: auto;
   height: auto;
   padding: 4px 6px 2px;
-  font-size: 20px;
+  font-size: 22px;
   clip-path: none;
 }
 .por .code-salon.petit b {
-  font-size: 13px;
+  font-size: 14px;
   padding: 2px 3px 1px;
 }
 
@@ -52,7 +52,7 @@
   border: 1px solid rgba(201, 162, 74, 0.55);
   background: rgba(12, 11, 10, 0.82);
   color: var(--laiton-clair);
-  font: 400 18px/1 var(--fin);
+  font: 600 22px/1 var(--texte);
   letter-spacing: 0.08em;
   text-transform: uppercase;
 }
@@ -67,7 +67,7 @@
   transform: translateX(-50%);
   padding: 4px 8px;
   gap: 5px;
-  font-size: 11px;
+  font-size: 14px;
 }
 .plaque-salon i {
   width: 10px;
@@ -82,13 +82,13 @@
   animation: gresille 0.9s steps(2) infinite;
 }
 .plaque-salon em {
-  font: italic 400 15px/1 var(--plume);
+  font: 500 22px/1.2 var(--texte);
   text-transform: none;
   letter-spacing: 0;
   color: #e0c48a;
 }
 .por .plaque-salon em {
-  font-size: 11px;
+  font-size: 14px;
 }
 @keyframes gresille {
   50% {
@@ -106,15 +106,15 @@
 /* ---------- Les attentes : « le patron reprend la main » ---------- */
 .attente-patron {
   margin: 0;
-  font: italic 400 26px/1.3 var(--plume);
-  color: #d9c79f;
+  font: 500 26px/1.3 var(--texte);
+  color: #fff1d0;
   text-align: center;
 }
 .por .attente-patron {
   font-size: 14px;
 }
 .page .attente-patron {
-  color: #6b5841;
+  color: #46341f;
   flex: 1;
 }
 
@@ -164,7 +164,7 @@
   transform: translateX(-50%);
   padding: 8px 24px 4px;
   border: 2px solid var(--laiton);
-  font: 400 34px/1 var(--titre);
+  font: 700 34px/1 var(--texte);
   letter-spacing: 0.2em;
   color: var(--laiton-clair);
 }
@@ -198,8 +198,8 @@
 .carton h2 small {
   display: block;
   margin-top: 12px;
-  font: italic 400 26px/1.25 var(--plume);
-  color: #6b5841;
+  font: 500 26px/1.25 var(--texte);
+  color: #46341f;
 }
 .por .carton h2 {
   font-size: 32px;
@@ -236,14 +236,14 @@
 }
 .champ-nom span,
 .titre-porte {
-  font: 400 20px/1 var(--fin);
+  font: 600 22px/1 var(--texte);
   letter-spacing: 0.12em;
   text-transform: uppercase;
   color: #7a5a1e;
 }
 .por .champ-nom span,
 .por .titre-porte {
-  font-size: 13px;
+  font-size: 14px;
 }
 .deux-portes {
   display: flex;
@@ -269,7 +269,7 @@
 }
 .deux-portes .ou {
   align-self: center;
-  font: italic 400 26px/1 var(--plume);
+  font: 500 26px/1.2 var(--texte);
   color: #8a7351;
 }
 .por .deux-portes .ou {
@@ -286,7 +286,7 @@
 }
 .reserver p {
   margin: 0;
-  font: italic 400 22px/1.3 var(--plume);
+  font: 500 25px/1.3 var(--texte);
   color: #5d4a33;
   flex: 1;
 }
@@ -313,11 +313,11 @@
 }
 .bientot p {
   margin: 34px 0 0;
-  font: italic 400 28px/1.35 var(--plume);
+  font: 500 28px/1.35 var(--texte);
   color: #4a3a26;
 }
 .bientot b {
-  font: 400 1.1em/1 var(--titre);
+  font: 700 1.1em / 1 var(--texte);
   font-style: normal;
   color: #8e2a1e;
 }
@@ -354,14 +354,14 @@
   align-items: center;
 }
 .note-invit {
-  font: italic 400 19px/1.2 var(--plume);
-  color: #6b5841;
+  font: 500 22px/1.2 var(--texte);
+  color: #46341f;
 }
 .por .note-invit {
-  font-size: 12px;
+  font-size: 14px;
 }
 .membres .patron {
-  font: 400 15px/1 var(--fin);
+  font: 600 22px/1 var(--texte);
   letter-spacing: 0.1em;
   text-transform: uppercase;
   color: #fff3d6;
@@ -369,21 +369,21 @@
   padding: 4px 8px 2px;
 }
 .por .membres .patron {
-  font-size: 10px;
+  font-size: 14px;
   padding: 2px 4px 1px;
 }
 .membres .etat-membre {
-  font: italic 400 16px/1 var(--plume);
+  font: 500 22px/1.2 var(--texte);
   color: #a2412f;
 }
 .por .membres .etat-membre {
-  font-size: 11px;
+  font-size: 14px;
 }
 .membres li.hors-ligne .n {
   opacity: 0.55;
 }
 .membres li.moi .n em {
-  font: italic 400 0.75em/1 var(--plume);
+  font: 500 0.75em / 1.2 var(--texte);
   color: #8a7351;
 }
 .page.d.lecture .categories button:disabled,
@@ -462,9 +462,12 @@
   text-align: center;
 }
 .rangee-mots .place .rang.dit {
-  font: italic 400 24px/1.15 var(--plume);
+  font: 500 25px/1.2 var(--texte);
   color: #fff3d6;
   letter-spacing: 0;
+}
+.por .rangee-mots .place .rang.dit {
+  font-size: 18px;
 }
 .zinc-mots {
   position: absolute;
@@ -491,8 +494,11 @@
   align-items: center;
   gap: 6px;
   min-width: 0;
-  font: 600 14px/1 var(--texte);
+  font: 600 22px/1 var(--texte);
   color: #e8dcc0;
+}
+.por .zinc-mots li {
+  font-size: 14px;
 }
 .zinc-mots li .jeton {
   width: 22px;
@@ -506,11 +512,14 @@
   max-width: 40%;
 }
 .zinc-mots li .dit {
-  font: italic 400 15px/1 var(--plume);
+  font: 500 22px/1.2 var(--texte);
   color: #fff3d6;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+}
+.por .zinc-mots li .dit {
+  font-size: 15px;
 }
 .zinc-mots li.actif .n {
   color: var(--laiton-clair);
@@ -588,22 +597,22 @@
   right: 0;
   margin: 0;
   text-align: center;
-  font: italic 400 22px/1 var(--plume);
-  color: #bfb196;
+  font: 500 25px/1.2 var(--texte);
+  color: #fff1d0;
 }
 .pay .abstentions {
   top: 200px;
 }
 .por .abstentions {
   top: 136px;
-  font-size: 13px;
+  font-size: 14px;
 }
 
 /* ---------- Le culot vu des autres ---------- */
 .ard-attente p {
   margin: 10px 0 0;
-  font: italic 400 30px/1.3 var(--plume);
-  color: #e3d3ae;
+  font: 500 30px/1.3 var(--texte);
+  color: #fff1d0;
   text-align: center;
 }
 .por .ard-attente p {
@@ -617,8 +626,11 @@
 /* ---------- Le menu du salon ---------- */
 .menu-salon .note-menu {
   margin: 12px 0 0;
-  font: italic 400 20px/1.2 var(--plume);
-  color: #d9c79f;
+  font: 500 25px/1.2 var(--texte);
+  color: #fff1d0;
+}
+.por .menu-salon .note-menu {
+  font-size: 18px;
 }
 
 /* ---------- L'accueil : la petite porte du salon privé ---------- */
@@ -630,26 +642,22 @@
   text-align: left;
 }
 .porte-privee small {
-  font: italic 400 17px/1.1 var(--plume);
-  color: #cbb98f;
+  font: 500 17px/1.2 var(--texte);
+  color: #fff1d0;
   letter-spacing: 0;
   text-transform: none;
 }
 .por .porte-privee small {
-  font-size: 13px;
+  font-size: 14px;
 }
 .porte-privee .bientot-tag {
-  font: 400 14px/1 var(--fin);
+  font: 600 14px/1 var(--texte);
   font-style: normal;
   letter-spacing: 0.14em;
   text-transform: uppercase;
   color: #e0a33a;
 }
 
-/* Au salon, le numéro de place cède la largeur au nom et à la mention « patron ». */
-.salon-membres .membres .no {
-  display: none;
-}
 .pay .salon-membres .membres {
   height: 520px;
 }

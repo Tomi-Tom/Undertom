@@ -85,6 +85,9 @@ export function Banquette({ vue, envoyer, enLigne, surRevoir }: { vue: VueSalon;
         <BoutonSon />
       </div>
       <div className="entete">
+        <p className="moment">
+          Manche {vue.partie.manche?.numero} · le vote · {v.ontVote.length} sur {v.votants.length} ont voté
+        </p>
         <h2>{titre}</h2>
         <p>{dit}</p>
       </div>

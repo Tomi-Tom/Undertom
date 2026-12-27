@@ -183,6 +183,7 @@ export function Vote({ partie, scrutin, surDesigner, surSort, surBulletin, surRe
         <BoutonSon />
       </div>
       <div className="entete">
+        <p className="moment">Manche {partie.manche?.numero} · le vote</p>
         <h2>{titre}</h2>
         <p>{dit}</p>
       </div>

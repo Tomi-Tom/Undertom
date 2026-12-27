@@ -7,9 +7,14 @@ import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from '
 
 import { lirePreferences, peutVibrer } from '../lib/preferences.js';
 
-/** Un doigt, et un petit écran, debout ou couché. Tablettes et ordinateurs gardent leur salle. */
+/** Un doigt, et un écran qui se tient en main : téléphone ou tablette, debout ou couché. L'ordinateur garde sa salle. */
 export const REQUETE_POCHE =
-  '(pointer: coarse) and (max-width: 760px), (pointer: coarse) and (max-height: 500px)';
+  '(pointer: coarse) and (max-width: 1400px), (pointer: coarse) and (max-height: 500px)';
+
+/** De combien agrandir les écrans de la main sur une tablette : on la pose au milieu de la table, on la lit de loin. */
+export function agrandissement(W: number, H: number, couche: boolean): number {
+  return Math.max(1, couche ? Math.min(W / 844, H / 480) : Math.min(W / 480, H / 740));
+}
 
 function media(): MediaQueryList | null {
   try {

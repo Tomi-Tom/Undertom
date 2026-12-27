@@ -27,7 +27,7 @@ import { Depouillement, type Scrutin } from '../ecrans/Vote.js';
 import { useAmbiance } from '../lib/ambiance.js';
 import { useConfort } from '../lib/confort.js';
 import { ecrirePalier, type Palier } from '../lib/memoire.js';
-import { SceneContexte, palierInitial, rythme, useDimensions, useMouvementReduit, useScene, type Scene } from '../lib/scene.js';
+import { SceneContexte, palierInitial, placement, rythme, useDimensions, useMouvementReduit, useScene, type Scene } from '../lib/scene.js';
 import { tailleCartes } from '../ecrans/Distribution.js';
 import { BanquettePoche, ComptoirPoche, JudasPersoPoche, VestibulePoche } from '../poche/EnLigne.js';
 import { FinPoche } from '../poche/Fin.js';
@@ -433,9 +433,7 @@ export function AppEnLigne({ surQuitter }: { surQuitter: () => void }) {
   };
 
   const scene: Scene = useMemo(() => ({ ...dims, palier, reduit }), [dims, palier, reduit]);
-  const decalX = (window.innerWidth - dims.W * dims.k) / 2;
-  const decalY = (window.innerHeight - dims.H * dims.k) / 2;
-  const transformation = poche ? 'none' : `translate(${decalX}px, ${decalY}px) scale(${dims.k})`;
+  const transformation = placement(dims);
   useEffect(() => ecrirePalier(palier), [palier]);
 
   return (
@@ -444,6 +442,7 @@ export function AppEnLigne({ surQuitter }: { surQuitter: () => void }) {
         className={`scene-racine en-ligne ${dims.mode} ${palier}${reduit ? ' reduit' : ''}${poche ? ' poche' : ''}`}
         data-phase={vue ? vue.partie.phase : 'seuil'}
         data-couche={dims.couche || undefined}
+        data-tablette={(poche && dims.k > 1) || undefined}
         data-clavier={dims.clavier || undefined}
       >
         <DefinitionsSvg />

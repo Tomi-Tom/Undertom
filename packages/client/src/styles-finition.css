@@ -47,7 +47,7 @@
 .dos-undertom .ce-soir { order: 6; }
 .sous-maison {
   margin: 14px 0 0;
-  font: italic 400 30px/1.2 var(--plume);
+  font: 500 30px/1.2 var(--texte);
   color: var(--ivoire);
 }
 .pay .dos-undertom .arcade-dos-corps {
@@ -72,7 +72,7 @@
   gap: 6px;
 }
 .deux-lignes small {
-  font: italic 500 19px/1 var(--plume);
+  font: 500 22px/1.2 var(--texte);
   letter-spacing: 0;
   color: #3d2a0b;
   text-shadow: none;
@@ -100,7 +100,7 @@
   padding: 0 18px;
   border: 1px solid rgba(201, 162, 74, 0.55);
   background: rgba(12, 11, 10, 0.55);
-  font: 600 20px/1 var(--texte);
+  font: 600 22px/1 var(--texte);
   letter-spacing: 0.06em;
   color: var(--laiton-clair);
   cursor: pointer;
@@ -136,7 +136,7 @@
   gap: 4px;
 }
 .por .deux-lignes small {
-  font-size: 13px;
+  font-size: 14px;
 }
 .por .v-accueil .porte-privee {
   min-height: 56px;
@@ -249,7 +249,7 @@
 .pay .carte-maison .arcade-fin-actions .arcade-lien {
   min-height: 64px;
   padding: 0 26px;
-  font-size: 19px;
+  font-size: 22px;
 }
 .pay .carte-maison .arcade-fin-action.est-premiere {
   padding: 0 48px;
@@ -259,10 +259,10 @@
   justify-content: space-evenly;
 }
 .carte-maison .arcade-fin-chiffre {
-  color: #c9bb9a;
+  color: #fff1d0;
 }
 .mots-fin span {
-  color: #c9bb9a;
+  color: #fff1d0;
 }
 
 /* ===================== Le carnet du barman =====================
@@ -302,16 +302,16 @@
   height: 18px;
 }
 .por .carnet.serre .defile-carnet .n {
-  font-size: 12px;
+  font-size: 14px;
 }
 .por .carnet.serre .defile-carnet .nr {
   gap: 1px;
 }
 .por .carnet.serre .defile-carnet .role {
-  font-size: 7.5px;
+  font-size: 14px;
 }
 .defile-carnet thead th {
-  color: #5a4834;
+  color: #3a2a18;
 }
 
 /* ===================== Le comptoir =====================
@@ -325,11 +325,11 @@
 }
 .por .parle .tour {
   padding: 4px 9px 3px;
-  font: 600 12px/1 var(--texte);
+  font: 600 14px/1 var(--texte);
   letter-spacing: 0.12em;
 }
 .por .parle .indice label {
-  font: 600 12px/1.1 var(--texte);
+  font: 600 14px/1.1 var(--texte);
   letter-spacing: 0.04em;
   color: #d9c69c;
   max-width: 64px;
@@ -364,13 +364,13 @@
    de passe » tient sur une ligne. */
 .tours-vote > span,
 .eclairage > span {
-  font: 500 17px/1.1 var(--texte);
+  font: 500 22px/1.1 var(--texte);
   letter-spacing: 0.02em;
-  color: #4e3d2a;
+  color: #3a2a18;
 }
 .por .tours-vote > span,
 .por .eclairage > span {
-  font-size: 12.5px;
+  font-size: 14px;
 }
 .por .page.d .pied {
   gap: 10px;
@@ -389,26 +389,11 @@
 }
 
 /* ===================== Le jus =====================
-   Trois gestes qui ont un sens dans la maison, tous coupés en mouvement réduit
+   Deux gestes qui ont un sens dans la maison, tous coupés en mouvement réduit
    et en éclairage Économie :
-   1. le laiton qui s'allume (« Tout le monde est entré », « Distribuer… ») attrape
-      un reflet de la suspension, une fois, au moment où il devient possible ;
-   2. au poinçon d'entrée, la pastille de carton tombe du trou ;
-   3. au comptoir, au téléphone, la carte de l'orateur arrive en glissant sur le
+   1. au poinçon d'entrée, la pastille de carton tombe du trou ;
+   2. au comptoir, au téléphone, la carte de l'orateur arrive en glissant sur le
       zinc, comme un verre qu'on pousse. */
-.v-distrib .pied-vue .laiton:not(:disabled)::after,
-.page.d .pied .laiton:not(:disabled)::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background: linear-gradient(105deg, transparent 35%, rgba(255, 250, 225, 0.85) 48%, transparent 60%);
-  transform: translateX(-110%);
-  animation: reflet-laiton 1.1s 0.15s cubic-bezier(0.4, 0, 0.2, 1) 1 both;
-}
-@keyframes reflet-laiton {
-  to { transform: translateX(110%); }
-}
 .carte.vient-entrer::before {
   content: '';
   position: absolute;
@@ -435,26 +420,17 @@
   from { transform: translateX(150px) rotate(4deg); }
   to { transform: none; }
 }
-.eco .v-distrib .pied-vue .laiton::after,
-.eco .page.d .pied .laiton::after,
-.reduit .v-distrib .pied-vue .laiton::after,
-.reduit .page.d .pied .laiton::after,
 .eco .carte.vient-entrer::before,
 .reduit .carte.vient-entrer::before,
 .eco .por .vedette .carte,
 .reduit .vedette .carte {
   animation: none;
 }
-.reduit .v-distrib .pied-vue .laiton::after,
-.reduit .page.d .pied .laiton::after,
-.eco .v-distrib .pied-vue .laiton::after,
-.eco .page.d .pied .laiton::after,
 .reduit .carte.vient-entrer::before,
 .eco .carte.vient-entrer::before {
   content: none;
 }
 @media (prefers-reduced-motion: reduce) {
-  .laiton::after,
   .carte.vient-entrer::before {
     content: none !important;
   }
@@ -477,10 +453,10 @@
    lisibles) deviennent des libellés simples, d'encre. */
 .champ-nom span,
 .titre-porte {
-  font: 600 18px/1.2 var(--texte);
+  font: 600 22px/1.2 var(--texte);
   letter-spacing: 0.02em;
   text-transform: none;
-  color: #4e3d2a;
+  color: #3a2a18;
 }
 .por .champ-nom span,
 .por .titre-porte {

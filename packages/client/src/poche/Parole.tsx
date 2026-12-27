@@ -8,10 +8,10 @@ import { useEffect, useState, type FormEvent } from 'react';
 
 import { INDICE_LONGUEUR_MAX, indiceDuTour, ordreDeParole, toursRestants } from '@undertom/engine';
 
-import { DessinInsigne, Jeton, allure } from '../composants/Insignes.js';
+import { DessinInsigne, Jeton, allure, lettresDuNom } from '../composants/Insignes.js';
 import { Lampe, Minuteur, type ParoleProps } from '../ecrans/Parole.js';
 import { useScene } from '../lib/scene.js';
-import { Pied, lettresDuNom } from './pieces.js';
+import { Pied } from './pieces.js';
 import { vibrer } from './telephone.js';
 
 export function ParolePoche({ partie, pos, surSuivant, surPrecedent, surTourSuivant, surVote, surIndice, surRevoir }: ParoleProps) {
@@ -51,10 +51,13 @@ export function ParolePoche({ partie, pos, surSuivant, surPrecedent, surTourSuiv
         <span className="po-medaille" style={{ color: a.couleur }} aria-hidden="true">
           <DessinInsigne insigne={a.insigne} />
         </span>
+        <p className="po-rang">
+          {i === 0 ? 'Premier à parler' : `Parole ${i + 1} sur ${n}`}
+        </p>
         <h2 aria-live="polite" style={lettresDuNom(nom)}>
           {nom}
         </h2>
-        <p>{i === 0 ? 'ouvre le tour : un seul mot, en rapport avec le sien.' : 'dit un seul mot, en rapport avec le sien.'}</p>
+        <p>dit un seul mot, en rapport avec le sien.</p>
       </div>
       {partie.reglages.minuteurParole !== null && <Minuteur duree={partie.reglages.minuteurParole} cle={`${m.numero}-${m.tour}-${i}`} />}
       <form
@@ -83,6 +86,7 @@ export function ParolePoche({ partie, pos, surSuivant, surPrecedent, surTourSuiv
           {ordre.map((id, k) => (
             <li key={id} className={k < i ? 'passe' : k === i ? 'actif' : ''} aria-current={k === i ? 'step' : undefined}>
               <Jeton place={place(id)} />
+              {k < i && <i aria-hidden="true">✓</i>}
               <span className="sr">{nomDe(id)}</span>
             </li>
           ))}

@@ -16,10 +16,9 @@ describe('les polices chargées', () => {
   const main = lire('src/main.tsx');
   const imports = [...main.matchAll(/^import '(@fontsource[^']+)';$/gm)].map((m) => m[1] ?? '');
 
-  it('Limelight, Poiret One, Bodoni Moda italique et Josefin Sans, rien d’autre', () => {
+  it('Limelight, Bodoni Moda italique et Josefin Sans, rien d’autre', () => {
     expect(imports).toEqual([
       '@fontsource/limelight/latin-400.css',
-      '@fontsource/poiret-one/latin-400.css',
       '@fontsource-variable/bodoni-moda/opsz-italic.css',
       '@fontsource-variable/josefin-sans/wght.css',
     ]);
@@ -39,7 +38,16 @@ describe('les polices chargées', () => {
     expect(css).toContain("--titre: 'Limelight'");
     expect(css).toContain("--plume: 'Bodoni Moda Variable'");
     expect(css).toContain("--texte: 'Josefin Sans Variable'");
-    expect(css).toContain("--fin: 'Poiret One'");
     expect(lire('index.html')).not.toMatch(/fonts\.googleapis/);
+  });
+
+  it('l’italique fin ne sert qu’aux répliques d’ambiance : jamais à une consigne', () => {
+    const permis = /bulle|chuchote|accroche/;
+    for (const feuille of ['styles.css', 'styles-finition.css', 'styles-lecture.css', 'arriere-boutique.css', 'carte-mots.css', 'en-ligne/en-ligne.css', 'poche/poche.css']) {
+      const css = lire(`src/${feuille}`).replace(/\/\*[\s\S]*?\*\//g, '');
+      for (const [, selecteur = '', corps = ''] of css.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
+        if (corps.includes('var(--plume)')) expect(selecteur.trim(), feuille).toMatch(permis);
+      }
+    }
   });
 });

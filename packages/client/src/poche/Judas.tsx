@@ -17,7 +17,8 @@ import { useCallback, useEffect, useRef, useState, type KeyboardEvent, type Reac
 import type { VueSecrete } from '@undertom/engine';
 
 import { ecrireSecret } from '../composants/Guichet.js';
-import { DessinInsigne, allure } from '../composants/Insignes.js';
+import { DessinInsigne, allure, lettresDuNom } from '../composants/Insignes.js';
+import { useScene } from '../lib/scene.js';
 import { jouer } from '../lib/sons.js';
 import { Pied } from './pieces.js';
 import { vibrer } from './telephone.js';
@@ -61,6 +62,7 @@ export function GuichetPoche({ place, nom, surtitre, lireSecret, surRetenu, libe
   const [dejaLu, setDejaLu] = useState(false);
   /** Le doigt qui lâche « maintiens ici » ne doit pas appuyer sur le bouton qui prend sa place. */
   const fermeA = useRef(0);
+  const { k } = useScene();
 
   /** Place le volet : -1 à gauche, 0 fermé, 1 à droite. */
   const placer = (course: number) => {
@@ -146,7 +148,7 @@ export function GuichetPoche({ place, nom, surtitre, lireSecret, surRetenu, libe
     <section className="po-vue po-guichet" aria-label="Le judas">
       <div className="po-approche">
         <p>{surtitre}</p>
-        <h2>
+        <h2 style={lettresDuNom(nom)}>
           <span className="po-medaille" style={{ color: a.couleur }} aria-hidden="true">
             <DessinInsigne insigne={a.insigne} />
           </span>
@@ -175,7 +177,7 @@ export function GuichetPoche({ place, nom, surtitre, lireSecret, surRetenu, libe
         onPointerMove={(e) => {
           const g = geste.current;
           if (!g || g.id !== e.pointerId) return;
-          const dx = e.clientX - g.x;
+          const dx = (e.clientX - g.x) / k;
           const course = Math.max(-1, Math.min(1, dx / COURSE));
           if (Math.abs(dx) < JEU) {
             if (ouvert.current) {

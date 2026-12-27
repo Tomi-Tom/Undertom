@@ -136,11 +136,6 @@ export function Membre({ place, nom, note, className = '', libelle, presse, desa
   );
 }
 
-/** De quoi écrire un nom en grand sans jamais couper un mot : la longueur du plus long. */
-export function lettresDuNom(nom: string): CSSProperties {
-  return { '--lettres': Math.max(4, ...nom.split(/[\s-]+/).map((mot, i, tous) => mot.length + (i < tous.length - 1 ? 1 : 0))) } as CSSProperties;
-}
-
 /** La tablée : plus on est nombreux, plus les plaques se serrent — jamais au point de couper un nom. */
 export function Tablee({ n, libelle, className = '', enListe = false, children }: { n: number; libelle: string; className?: string; /** Toujours en plaques basses, même à trois. */ enListe?: boolean; children: ReactNode }) {
   const { couche } = useScene();
@@ -156,6 +151,11 @@ export function Tablee({ n, libelle, className = '', enListe = false, children }
       {children}
     </ul>
   );
+}
+
+/** Ce qu'on se passe de main en main. */
+export function useAppareil(): string {
+  return useScene().k > 1.1 ? 'la tablette' : 'le téléphone';
 }
 
 /** Le pied de l'écran : l'action principale, là où tombe le pouce. */

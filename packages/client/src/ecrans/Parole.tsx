@@ -16,7 +16,7 @@ import { INDICE_LONGUEUR_MAX, indiceDuTour, ordreDeParole, survivants, toursRest
 import { useEchap } from '../composants/Dialogue.js';
 import { QuitterManche } from '../composants/Quitter.js';
 import { ArriereBar } from '../composants/Decor.js';
-import { Carte, Jeton } from '../composants/Insignes.js';
+import { Carte, Jeton, lettresDuNom } from '../composants/Insignes.js';
 import { useScene } from '../lib/scene.js';
 import { jouer } from '../lib/sons.js';
 
@@ -145,8 +145,8 @@ export function Parole({ partie, pos, surSuivant, surPrecedent, surTourSuivant, 
   };
   useEchap(i > 0 ? surPrecedent : null);
 
-  // Taille des cartes sur le zinc.
-  const w = pay ? Math.min(176, Math.floor(1760 / total) - 18) : total <= 6 ? 54 : total <= 12 ? 50 : 0;
+  // Taille des cartes sur le zinc ; au portrait ou à plus de dix, des pastilles nommées (sur une carte trop petite, le prénom ne se lit plus).
+  const w = pay && total <= 10 ? Math.min(176, Math.floor(1760 / total) - 18) : 0;
 
   useLayoutEffect(() => {
     if (!pay) {
@@ -177,9 +177,11 @@ export function Parole({ partie, pos, surSuivant, surPrecedent, surTourSuivant, 
       )}
       <div className="parle">
         <div className="tour">
-          {tav > 1 ? `TOUR ${m.tourEntreVotes} SUR ${tav}` : `TOUR ${m.tour}`} · {i + 1} SUR {n}
+          {tav > 1 ? `Tour ${m.tourEntreVotes} sur ${tav}` : `Tour ${m.tour}`} · parole {i + 1} sur {n}
         </div>
-        <h2 aria-live="polite">{nomDe(actuel)}</h2>
+        <h2 aria-live="polite" style={lettresDuNom(nomDe(actuel))}>
+          {nomDe(actuel)}
+        </h2>
         <p>
           {i === 0
             ? 'Commence. Un seul mot, ou une courte expression, en rapport avec le tien.'
@@ -236,8 +238,13 @@ export function Parole({ partie, pos, surSuivant, surPrecedent, surTourSuivant, 
           const cls = ['place', !dehors && k < i && 'passe', !dehors && k === i && 'actif', dehors && 'dehors'].filter(Boolean).join(' ');
           return (
             <div className={cls} key={id}>
-              {w === 0 ? <Jeton place={place(id)} /> : <Carte place={place(id)} nom={nomDe(id)} w={w} dehors={dehors} />}
-              <div className="rang">{dehors ? 'dehors' : String(k + 1)}</div>
+              {w === 0 ? (
+                <>
+                  <Jeton place={place(id)} />
+                  <span className="qui">{nomDe(id)}</span>
+                </>
+              ) : <Carte place={place(id)} nom={nomDe(id)} w={w} dehors={dehors} />}
+              <div className="rang">{dehors ? 'dehors' : k < i ? '✓' : k === i ? 'parle' : String(k + 1)}</div>
             </div>
           );
         })}

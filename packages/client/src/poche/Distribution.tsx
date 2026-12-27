@@ -13,10 +13,11 @@ import { restentAVoir, survivants, vueSecrete } from '@undertom/engine';
 import type { DistributionProps } from '../ecrans/Distribution.js';
 import { jouer } from '../lib/sons.js';
 import { GuichetPoche } from './Judas.js';
-import { Feuille, Membre, Pied, Tablee } from './pieces.js';
+import { Feuille, Membre, Pied, Tablee, useAppareil } from './pieces.js';
 import { vibrer } from './telephone.js';
 
 export function DistributionPoche({ partie, revoir, surVu, surCommencer, surRetour }: DistributionProps) {
+  const appareil = useAppareil();
   const [choisi, setChoisi] = useState<string | null>(null);
   const [choix, setChoix] = useState(false);
   const m = partie.manche;
@@ -33,7 +34,7 @@ export function DistributionPoche({ partie, revoir, surVu, surCommencer, surReto
         <section className="po-vue po-laque" aria-label="Revoir un mot">
           <div className="po-entete">
             <h2>Qui relit son mot ?</h2>
-            <p>Touche ta plaque, prends le téléphone pour toi.</p>
+            <p>Touche ta plaque, prends {appareil} pour toi.</p>
           </div>
           <Tablee n={ids.length} libelle="Les membres au comptoir">
             {ids.map((id) => (
@@ -74,7 +75,7 @@ export function DistributionPoche({ partie, revoir, surVu, surCommencer, surReto
       <section className="po-vue po-laque" aria-label="Tout le monde a son mot">
         <div className="po-entete">
           <h2>Tout le monde est entré</h2>
-          <p>Posez le téléphone au milieu de la table.</p>
+          <p>Posez {appareil} au milieu de la table.</p>
         </div>
         <Tablee n={total} libelle="Les membres entrés">
           {partie.joueurs.map((j, i) => (
@@ -98,7 +99,7 @@ export function DistributionPoche({ partie, revoir, surVu, surCommencer, surReto
         key={qui}
         place={place(qui)}
         nom={nomDe(qui)}
-        surtitre={entres === 0 ? 'Donne le téléphone à' : 'Passe le téléphone à'}
+        surtitre={`${entres === 0 ? 'Donne' : 'Passe'} ${appareil} à`}
         avancee={
           <>
             <span className="po-jauge" style={{ '--part': entres / total } as CSSProperties} aria-hidden="true" />
@@ -122,7 +123,7 @@ export function DistributionPoche({ partie, revoir, surVu, surCommencer, surReto
         }
       />
       {choix && (
-        <Feuille titre="Qui tient le téléphone ?" surFermer={() => setChoix(false)}>
+        <Feuille titre={`Qui tient ${appareil} ?`} surFermer={() => setChoix(false)}>
           <Tablee n={restent.length} libelle="Ceux qui n’ont pas encore lu leur mot">
             {restent.map((id) => (
               <Membre

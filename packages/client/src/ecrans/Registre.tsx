@@ -121,7 +121,6 @@ export function Registre({ partie, agir, surDistribuer, palier, surPalier, surFe
         {partie.joueurs.map((j, i) => (
           <li key={j.id}>
             <Jeton place={i} />
-            <span className="no">N° {String(i + 1).padStart(2, '0')}</span>
             <span className="n">{j.nom}</span>
             {j.points > 0 && <span className="pts">{j.points} pts</span>}
             <button type="button" className="suppr" aria-label={`Rayer ${j.nom}`} onClick={() => setErreur(agir((p) => retirerJoueur(p, j.id)))}>

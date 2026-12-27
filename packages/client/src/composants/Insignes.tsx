@@ -231,7 +231,12 @@ export interface CarteProps {
   presse?: boolean;
 }
 
-/** La carte de membre : bandeau, médaillon de laiton, nom, numéro ; au dos, le rôle. */
+/** De quoi écrire un prénom en grand sans jamais couper un mot : la longueur du plus long. */
+export function lettresDuNom(nom: string): CSSProperties {
+  return { '--lettres': Math.max(4, ...nom.split(/[\s-]+/).map((mot, i, tous) => mot.length + (i < tous.length - 1 ? 1 : 0))) } as CSSProperties;
+}
+
+/** La carte de membre : bandeau de couleur, médaillon, prénom à l'encre ; au dos, le rôle. */
 export const Carte = memo(function Carte({
   place,
   nom,
@@ -261,7 +266,7 @@ export const Carte = memo(function Carte({
   ]
     .filter(Boolean)
     .join(' ');
-  const css = { '--c': a.couleur, '--w': `${w}px`, ...style } as CSSProperties;
+  const css = { '--c': a.couleur, '--w': `${w}px`, ...lettresDuNom(nom), ...style } as CSSProperties;
   const contenu = (
     <div className="flip">
       <div className="face avant">
@@ -269,8 +274,6 @@ export const Carte = memo(function Carte({
           <DessinInsigne insigne={a.insigne} />
         </div>
         <div className="nom">{nom}</div>
-        <div className="num">MEMBRE N° {String(place + 1).padStart(2, '0')}</div>
-        <div className="chev" />
         <div className="entre">ENTRÉ</div>
       </div>
       <div className="face dos">

@@ -1,0 +1,1591 @@
+/* ===================== Undertom — la lecture d'abord =====================
+   Le bar reste clandestin, mais on y voit : noyer chaud et velours franc à la
+   place du noir, et ce qui se lit est posé sur du carton clair, à l'encre.
+   Trois règles, partout :
+    - Josefin Sans droite et épaisse pour tout ce qui sert à jouer ; Limelight
+      pour l'enseigne et les très grands titres ; l'italique fin seulement pour
+      une réplique d'ambiance, en grand ;
+    - rien sous 14 pixels réels (22 sur le plateau de 1920) ;
+    - 7:1 de contraste pour ce qui sert à jouer, et jamais la couleur seule.
+   Chargé après styles-finition.css, pour l'emporter à spécificité égale. */
+
+:root {
+  --noyer: #3a2416;
+  --noyer-clair: #5a3a24;
+  --noyer-fonce: #26170d;
+  --velours-franc: #17553f;
+  --carton: #f7edd4;
+  --carton-2: #eaddbb;
+  --encre-franche: #1a1108;
+  --encre-douce: #46341f;
+  --ivoire-franc: #fff4d9;
+}
+
+/* ---------- Les boutons : un laiton uni, une encre presque noire ---------- */
+.laiton {
+  color: #160d03;
+  text-shadow: none;
+  letter-spacing: 0.02em;
+  background: linear-gradient(180deg, #f2d58b, #e6c270);
+  box-shadow: inset 0 -5px 0 #b98d3a;
+}
+.laiton::before {
+  border-color: rgb(60 38 8 / 0.35);
+}
+.laiton:disabled {
+  filter: none;
+  background: #5b4937;
+  color: #f3e6c8;
+  box-shadow: none;
+}
+.laiton:disabled::before {
+  border-style: dashed;
+  border-color: rgb(243 230 200 / 0.5);
+}
+.deux-lignes small {
+  color: #2c1c06;
+}
+.cuivre {
+  letter-spacing: 0.02em;
+  color: var(--ivoire-franc);
+  border-color: #e6c270;
+  background: #4a2e1b;
+  box-shadow: none;
+}
+.cuivre:hover {
+  background: #5d3b24;
+}
+.filet {
+  color: #ffeec2;
+  text-decoration-thickness: 2px;
+  text-decoration-color: rgb(240 213 144 / 0.75);
+}
+.plaquette {
+  letter-spacing: 0.02em;
+}
+
+/* ---------- La barre du haut : son, clé, carnet côte à côte, jamais sur un titre ---------- */
+.bouton-arriere-boutique,
+.bouton-carnet {
+  background: #2b1b10;
+  border-color: rgb(240 213 144 / 0.75);
+  color: #ffeec2;
+}
+.pay .bouton-arriere-boutique {
+  top: 24px;
+  right: 104px;
+  width: 60px;
+  height: 60px;
+}
+.pay .coin-son button,
+.pay .barre-cadre button {
+  min-width: 60px;
+  min-height: 60px;
+}
+.pay .bouton-carnet {
+  top: 24px;
+  right: 180px;
+  min-height: 60px;
+  border-radius: 30px;
+}
+.por .bouton-arriere-boutique {
+  top: 8px;
+  right: 58px;
+}
+.por .bouton-carnet {
+  right: 108px;
+}
+
+/* ---------- La carte de membre : la couleur en haut, le prénom à l'encre sur du carton ---------- */
+.carte .avant {
+  background: linear-gradient(180deg, var(--c) 0 31%, transparent 31%), linear-gradient(170deg, #fbf3df, var(--carton-2));
+}
+.carte .avant::before {
+  border-color: rgb(26 17 8 / 0.18);
+}
+.carte .avant::after {
+  height: 3px;
+  background: #1a1108;
+}
+.carte .medaille {
+  box-shadow: 0 0 0 3px #e6c270, 0 0 0 5px #1a1108;
+}
+.carte .nom,
+.carte .dos .r-nom {
+  overflow: visible;
+  overflow-wrap: anywhere;
+  text-overflow: clip;
+  white-space: normal;
+}
+.carte .nom,
+.carte.petite .nom {
+  left: 5%;
+  right: 5%;
+  top: 56%;
+  bottom: 4%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font: 700 min(calc(var(--w, 190px) * 0.155), calc(var(--w, 190px) * 1.6 / var(--lettres, 6))) / 1.05 var(--texte);
+  color: var(--encre-franche);
+}
+.carte .dos {
+  background: var(--carton);
+}
+.carte .dos .r-nom {
+  top: 37%;
+  font: 700 min(calc(var(--w, 190px) * 0.12), calc(var(--w, 190px) * 1.55 / var(--lettres, 6))) / 1 var(--texte);
+}
+.carte .dos .r-dit {
+  font: 600 calc(var(--w, 190px) * 0.075) / 1.15 var(--texte);
+  color: var(--encre-douce);
+}
+.carte .entre {
+  right: 5%;
+  top: 4%;
+  bottom: auto;
+  font-size: max(22px, calc(var(--w, 190px) * 0.09));
+  letter-spacing: 0.04em;
+  color: var(--encre-franche);
+  background: var(--carton);
+  border: 2px solid var(--encre-franche);
+  transform: rotate(4deg);
+}
+.por .carte .entre {
+  font-size: 14px;
+}
+.carte.poinconnee .entre {
+  opacity: 1;
+}
+
+/* ---------- Les titres d'un moment ---------- */
+.entete .moment {
+  margin: 0 auto 10px;
+  font: 700 26px/1.1 var(--texte);
+  letter-spacing: 0.02em;
+  color: #ffe7ab;
+}
+.por .entete .moment {
+  margin-bottom: 4px;
+  font-size: 15px;
+}
+.entete h2 {
+  color: var(--ivoire-franc);
+}
+.entete p {
+  font-weight: 600;
+  color: var(--ivoire-franc);
+}
+.por .entete h2 {
+  font: 700 25px/1.1 var(--texte);
+}
+.por .entete p {
+  font-size: 16px;
+}
+
+/* ===================== La porte : la ruelle s'éclaire, l'invitation est un carton ===================== */
+.mur {
+  background-color: #5a342b;
+  background-image: linear-gradient(90deg, rgb(0 0 0 / 0.28) 0 3px, transparent 3px), linear-gradient(0deg, rgb(0 0 0 / 0.32) 0 3px, transparent 3px);
+}
+.mur-ton {
+  background: radial-gradient(ellipse 40% 60% at 27% 34%, rgb(255 196 120 / 0.42), transparent 72%), linear-gradient(180deg, rgb(20 10 8 / 0.25), rgb(20 10 8 / 0.5));
+}
+.por .mur-ton {
+  background: radial-gradient(ellipse 80% 40% at 50% 20%, rgb(255 196 120 / 0.42), transparent 72%), linear-gradient(180deg, rgb(20 10 8 / 0.2), rgb(20 10 8 / 0.5));
+}
+.trottoir,
+.por .trottoir {
+  background: linear-gradient(180deg, #3a2f2b, #241c19);
+  border-top-color: #6a5249;
+}
+.pay .porte {
+  left: 220px;
+}
+.pay .flaque {
+  left: 240px;
+}
+.pay .bulle {
+  left: 616px;
+  z-index: 6;
+}
+.bulle {
+  background: var(--carton);
+  color: var(--encre-franche);
+}
+.por .bulle {
+  font-size: 18px;
+}
+.dos-undertom .arcade-dos-corps {
+  background: linear-gradient(170deg, #fbf3df, var(--carton-2));
+  color: var(--encre-franche);
+  box-shadow: 0 0 0 3px #b98d3a, 0 26px 60px rgb(0 0 0 / 0.55);
+}
+.pay .dos-undertom .arcade-dos-corps {
+  left: 890px;
+  top: 118px;
+  width: 850px;
+  padding: 40px 54px 44px;
+}
+.por .dos-undertom .arcade-dos-corps {
+  left: 10px;
+  right: 10px;
+  top: 392px;
+  padding: 14px 14px 16px;
+}
+.por .porte {
+  top: 54px;
+  height: 330px;
+}
+.por .trottoir {
+  top: 384px;
+}
+.por .dos-undertom .arcade-dos-meta {
+  display: none;
+}
+.dos-undertom .arcade-dos-meta {
+  color: #4a350a;
+}
+.dos-undertom .arcade-dos-specs {
+  display: none;
+}
+.sous-maison {
+  font: 700 32px/1.22 var(--texte);
+  color: var(--encre-franche);
+}
+.dos-undertom .arcade-dos-pitch {
+  max-width: none;
+  font: 500 26px/1.38 var(--texte);
+  color: #2b1d0e;
+}
+.por .dos-undertom .arcade-dos-pitch {
+  font-size: 14.5px;
+  line-height: 1.34;
+}
+.accroche {
+  font-size: 40px;
+  color: var(--encre-franche);
+}
+.accroche em {
+  color: #7a1c12;
+}
+.pay .v-accueil .actions {
+  width: 100%;
+}
+.v-accueil .plaquette {
+  border: 2px solid var(--encre-franche);
+  background: rgb(255 255 255 / 0.45);
+  color: var(--encre-franche);
+  min-height: 64px;
+}
+.pay .v-accueil .plaquette {
+  font-size: 26px;
+}
+.por .v-accueil .plaquette {
+  padding: 0 4px;
+  letter-spacing: 0;
+  min-height: 46px;
+  border-width: 1.5px;
+}
+.v-accueil .cuivre {
+  background: #2f1d10;
+  border-color: #2f1d10;
+}
+.v-accueil .cuivre:hover {
+  background: #472d1a;
+}
+.arcade-dos-barre .arcade-lien {
+  --arcade-fond: #2b1b10;
+}
+.pay .arcade-lien {
+  min-height: 60px;
+  padding: 0 26px;
+  font-size: 22px;
+}
+.pay .v-accueil .porte-privee {
+  min-height: 92px;
+  font-size: 30px;
+}
+.pay .v-accueil .porte-privee small {
+  font-size: 24px;
+  color: #f6e4bb;
+}
+.v-accueil .cuivre small {
+  color: #f6e4bb;
+}
+.ce-soir {
+  color: var(--encre-douce);
+  font-weight: 600;
+}
+.dos-undertom .arcade-dos-pied {
+  color: #f3e2bd;
+}
+.v-accueil :focus-visible {
+  outline-color: #7a1c12;
+}
+.v-accueil .arcade-dos-barre :focus-visible {
+  outline-color: var(--focus);
+}
+
+/* ===================== Le comptoir : le nom sur un carton, sous la lampe ===================== */
+.v-parole,
+.v-fin {
+  background: var(--noyer);
+}
+.arriere-bar {
+  background: linear-gradient(180deg, #3b2415, #52331e 70%, #3b2415);
+}
+.comptoir {
+  background: linear-gradient(180deg, #8a5a34 0 5px, #3a2314 5px 28px, #54331e 28px), #54331e;
+}
+.parle {
+  background: linear-gradient(170deg, #fffaec, var(--carton-2));
+  box-shadow: 0 0 0 3px #b98d3a, 0 18px 40px rgb(0 0 0 / 0.5);
+}
+.parle::before {
+  content: none;
+}
+.pay .parle {
+  left: 460px;
+  right: 460px;
+  top: 236px;
+  padding: 26px 50px 28px;
+}
+.por .parle {
+  left: 12px;
+  right: 12px;
+  top: 262px;
+  padding: 12px 14px 14px;
+}
+.parle .tour {
+  font: 700 26px/1.1 var(--texte);
+  letter-spacing: 0.01em;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #7a1c12;
+}
+.parle h2,
+.por .parle h2 {
+  margin: 8px 0 0;
+  font: 700 min(98px, calc(1500px / var(--lettres, 6))) / 1 var(--texte);
+  letter-spacing: -0.01em;
+  overflow-wrap: anywhere;
+  color: var(--encre-franche);
+  text-shadow: none;
+}
+.por .parle h2 {
+  margin-top: 4px;
+  font-size: min(46px, calc(560px / var(--lettres, 6)));
+}
+.parle p {
+  margin-top: 8px;
+  font-weight: 600;
+  color: #2b1d0e;
+}
+.por .parle p {
+  margin-top: 4px;
+  font-size: 16px;
+}
+.parle .indice label,
+.por .parle .indice label {
+  font-weight: 600;
+  color: var(--encre-douce);
+}
+.por .parle .indice label {
+  font-size: 14px;
+}
+.parle .indice input {
+  border: 2px solid var(--encre-franche);
+  background: #fffdf6;
+  color: var(--encre-franche);
+}
+.parle .indice input::placeholder {
+  color: #6a5a44;
+  opacity: 1;
+}
+.pay .actions-parole {
+  left: 390px;
+  right: 390px;
+  top: 596px;
+  height: 100px;
+  background: var(--noyer);
+  box-shadow: 0 0 0 3px #b98d3a;
+}
+.pay .actions-parole .filet {
+  font-size: 24px;
+}
+.pay .rangee {
+  top: 752px;
+}
+.rangee .place .rang {
+  font: 700 24px/1 var(--texte);
+  color: var(--ivoire-franc);
+}
+.rangee .place.actif .rang {
+  color: #ffdf94;
+}
+.rangee .place.passe {
+  filter: none;
+}
+.rangee .place.passe .carte .face {
+  filter: brightness(0.8) saturate(0.8);
+}
+.rangee .place.dehors {
+  filter: none;
+}
+.rangee .place.dehors .carte {
+  filter: grayscale(1);
+  opacity: 0.6;
+}
+.rangee .place.actif .carte {
+  outline: 5px solid #ffdf94;
+  outline-offset: 5px;
+}
+/* Au portrait, l'ordre de parole en pastilles nommées. */
+.por .rangee.jetons {
+  top: 560px;
+  gap: 5px 6px;
+}
+.por .rangee.jetons .place,
+.por .rangee.jetons .place.actif {
+  flex-direction: row;
+  gap: 5px;
+  min-height: 26px;
+  padding: 2px 8px 1px 3px;
+  background: var(--carton);
+  color: var(--encre-franche);
+  transform: none;
+}
+.por .rangee.jetons .jeton {
+  width: 21px;
+  height: 21px;
+}
+.por .rangee.jetons .qui {
+  font: 600 14px/1 var(--texte);
+}
+.por .rangee.jetons .rang,
+.por .rangee.jetons .place.actif .rang {
+  margin: 0;
+  font: 700 14px/1 var(--texte);
+  color: #7a1c12;
+}
+.por .rangee.jetons .place.actif {
+  background: #f2d58b;
+  box-shadow: 0 0 0 2px var(--carton);
+}
+.por .rangee.jetons .place.passe {
+  background: #d8c8a2;
+}
+.por .rangee.jetons .place.dehors .qui {
+  text-decoration: line-through;
+}
+.por .vedette {
+  top: 100px;
+}
+
+/* ===================== Le vote : un velours franc, des cartes claires ===================== */
+.v-vote {
+  background: var(--velours-franc);
+}
+.banquette {
+  background: repeating-linear-gradient(90deg, rgb(0 0 0 / 0.26) 0 4px, transparent 4px 66px, rgb(0 0 0 / 0.1) 66px 80px), radial-gradient(ellipse 80% 80% at 50% 40%, #185a43, #114433 90%);
+}
+.banquette::after {
+  background: radial-gradient(ellipse 60% 40% at 50% 60%, rgb(255 210 140 / 0.1), transparent 70%);
+}
+.pay .entete {
+  top: 44px;
+}
+.pay .entete p {
+  font-size: 32px;
+}
+.choix.designe .carte,
+.choix.designe .carte.vise {
+  filter: none;
+}
+.choix.designe .carte:not(.vise) .face {
+  filter: brightness(0.8) saturate(0.8);
+}
+.carte.vise::after {
+  inset: -14px;
+  border: 7px solid #ffdf94;
+}
+.carte.vise::before {
+  content: '✓';
+  position: absolute;
+  z-index: 4;
+  right: -12px;
+  top: -16px;
+  width: 58px;
+  height: 58px;
+  border-radius: 50%;
+  background: #ffdf94;
+  color: #160d03;
+  font: 700 38px/62px var(--texte);
+  text-align: center;
+}
+.por .carte.vise::after {
+  inset: -7px;
+  border-width: 4px;
+}
+.por .carte.vise::before {
+  right: -7px;
+  top: -9px;
+  width: 30px;
+  height: 30px;
+  font: 700 20px/32px var(--texte);
+}
+.confirme p,
+.confirme p b {
+  color: var(--ivoire-franc);
+}
+.pay .confirme p {
+  font-size: 36px;
+}
+.por .confirme p {
+  font-size: 18px;
+}
+.pay .pied-vue .filet,
+.pay .confirme .filet {
+  font-size: 26px;
+}
+
+/* ===================== La porte et le judas : du bois chaud, une fente éclairée ===================== */
+.v-distrib,
+.v-judas {
+  background: var(--noyer);
+}
+.lambris {
+  background: repeating-linear-gradient(90deg, rgb(0 0 0 / 0.16) 0 3px, transparent 3px 160px), radial-gradient(ellipse 80% 80% at 50% 30%, #5b3822, #38220f);
+}
+.lambris::before {
+  background: #26170d;
+  border-bottom-color: #b98d3a;
+  height: 10px;
+}
+.lambris::after {
+  content: none;
+}
+.porte-pres {
+  background: radial-gradient(ellipse 80% 80% at 50% 45%, #55341f, #341f10);
+}
+.pied-vue .note {
+  font-weight: 600;
+  color: var(--ivoire-franc);
+}
+.pay .pied-vue .note {
+  font-size: 30px;
+}
+.por .pied-vue .note {
+  font-size: 16px;
+}
+.consigne-judas h2,
+.qui-toi h2 {
+  color: var(--ivoire-franc);
+}
+.consigne-judas p,
+.qui-toi p {
+  font-weight: 600;
+  color: var(--ivoire-franc);
+}
+.por .qui-toi h2,
+.por .consigne-judas h2 {
+  font-size: 32px;
+}
+.pay .tenir {
+  font-size: 28px;
+}
+.por .tenir {
+  font-size: 17px;
+}
+.tenir {
+  color: #ffe7ab;
+}
+.judas .derriere {
+  background: radial-gradient(ellipse 90% 120% at 50% 55%, #ffe0a6, #f8c777 60%, #eab063);
+}
+.chuchote {
+  color: #2c1404;
+  opacity: 1;
+}
+.por .chuchote {
+  font-size: 24px;
+}
+.mot-secret,
+.mot-ardoise b {
+  font-family: var(--texte);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: #1a0d03;
+  text-shadow: none;
+}
+.mot-ardoise {
+  font-weight: 600;
+  color: #1a0d03;
+}
+.por .mot-ardoise {
+  font-size: 18px;
+}
+/* « Entré » : écrit, ou coché quand la carte est petite. Le poinçon reste à droite. */
+.carte .entre {
+  left: 5%;
+  right: auto;
+  transform: rotate(-3deg);
+}
+.carte.menue .entre {
+  display: block;
+  padding: 0;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  font-size: 0;
+  transform: none;
+}
+.carte.menue.poinconnee .entre::after {
+  content: '✓';
+  display: block;
+  font: 700 16px/22px var(--texte);
+  text-align: center;
+}
+
+/* ===================== Le registre : en grand, à l'encre ===================== */
+.v-reglages {
+  background: radial-gradient(ellipse 80% 80% at 50% 40%, #1b5f47, #114433);
+}
+.pay .registre {
+  left: 50px;
+  top: 104px;
+  width: 1820px;
+  height: 936px;
+}
+.page {
+  background: linear-gradient(90deg, #f0e3c2, #faf2dd 12%, #f7edd4);
+}
+.pay .page {
+  padding: 34px 48px;
+}
+.page h2,
+.dose .lib b,
+.titre-bloc {
+  color: var(--encre-franche);
+}
+.pay .page h2 small {
+  font-size: 27px;
+}
+.page h2 small,
+.dose .lib span,
+.conseil,
+.compte,
+.carte-resume {
+  font-weight: 500;
+  color: var(--encre-douce);
+}
+.pay .conseil,
+.pay .compte,
+.pay .dose .lib span {
+  font-size: 24px;
+}
+.regle-deco {
+  height: 3px;
+  background: #b98d3a;
+}
+.membres .n {
+  font: 700 34px/1.05 var(--texte);
+  overflow: visible;
+  overflow-wrap: anywhere;
+  text-overflow: clip;
+  white-space: normal;
+}
+.por .membres .n {
+  font-size: 19px;
+}
+.pay .membres {
+  columns: 1;
+}
+.pay .membres li {
+  height: 68px;
+}
+.pay .membres .jeton {
+  width: 50px;
+  height: 50px;
+}
+.pay .membres:has(li:nth-child(9)) {
+  columns: 2;
+}
+.pay .membres:has(li:nth-child(9)) li {
+  height: 56px;
+}
+.pay .membres:has(li:nth-child(9)) .jeton {
+  width: 42px;
+  height: 42px;
+}
+.pay .membres:has(li:nth-child(9)) .n {
+  font-size: 28px;
+}
+.membres .suppr {
+  color: #8f1a13;
+}
+.ajout input {
+  border: 2px solid var(--encre-franche);
+  background: #fffdf6;
+  font-weight: 600;
+  padding: 0 14px;
+}
+.ajout input::placeholder {
+  color: #6a5a44;
+  opacity: 1;
+}
+.pay .ajout input,
+.pay .ajout .laiton {
+  height: 72px;
+  font-size: 30px;
+}
+.dose .lib span {
+  white-space: normal;
+}
+.pas button:disabled {
+  opacity: 1;
+  border-style: dashed;
+  border-color: #8a765a;
+  color: #6a5a44;
+}
+.pas output {
+  font: 700 44px/1 var(--texte);
+  color: var(--encre-franche);
+}
+.por .pas output {
+  font-size: 28px;
+}
+.pay .compo-ligne {
+  gap: 30px;
+}
+.pay .categories button,
+.pay .case,
+.pay .eclairage button,
+.pay .tours-vote > span,
+.pay .eclairage > span,
+.pay .carte-ouvrir {
+  font-size: 25px;
+}
+.por .page h2 small,
+.por .conseil,
+.por .carte-resume,
+.por .compte {
+  font-size: 15px;
+}
+.por .case,
+.por .categories button,
+.por .tours-vote > span,
+.por .eclairage > span,
+.por .eclairage button {
+  font-size: 15px;
+}
+.fermer-registre {
+  background: #2b1b10;
+  color: #ffeec2;
+}
+.pay .fermer-registre {
+  min-height: 60px;
+  padding: 0 26px 0 20px;
+  border-radius: 30px;
+  font-size: 24px;
+}
+.v-reglages .erreur {
+  color: #ffe1d8;
+}
+
+/* ===================== Les fenêtres : du carton, pas du noir ===================== */
+.voile {
+  background: rgb(20 11 5 / 0.72);
+}
+.regles,
+.confirmation {
+  background: linear-gradient(170deg, #fbf3df, var(--carton-2));
+  color: var(--encre-franche);
+  box-shadow: 0 0 0 3px #b98d3a, 0 30px 70px rgb(0 0 0 / 0.6);
+}
+.regles h2,
+.regles .bareme {
+  color: var(--encre-franche);
+}
+.regles b {
+  font-weight: 700;
+  color: #7a1c12;
+}
+.regles .fermer-x {
+  color: var(--encre-franche);
+}
+.roles-regles li {
+  border: 2px solid #b98d3a;
+  background: rgb(255 255 255 / 0.5);
+}
+.pay .regles {
+  left: 330px;
+  top: 60px;
+  width: 1260px;
+}
+.pay .roles-regles li,
+.pay .regles .deroule,
+.pay .regles .gagner p,
+.pay .regles .bareme {
+  font: 500 26px/1.36 var(--texte);
+}
+.pay .roles-regles b {
+  font-size: 32px;
+}
+.por .roles-regles li,
+.por .regles .deroule,
+.por .regles .gagner p,
+.por .regles .bareme {
+  font-size: 15.5px;
+  font-weight: 500;
+}
+.por .roles-regles b {
+  font-size: 17px;
+}
+.confirmation .filet {
+  color: var(--encre-franche);
+  text-decoration-color: #7a1c12;
+}
+.confirmation :focus-visible,
+.regles :focus-visible {
+  outline-color: #7a1c12;
+}
+.menu-salon .note-menu {
+  color: var(--encre-douce);
+}
+
+/* ---------- Le carnet : les prénoms entiers ---------- */
+.defile-carnet .n {
+  overflow: visible;
+  overflow-wrap: anywhere;
+  text-overflow: clip;
+  white-space: normal;
+}
+.defile-carnet .role {
+  letter-spacing: 0.02em;
+  text-transform: none;
+}
+.por .defile-carnet .col-qui {
+  width: 124px;
+  min-width: 124px;
+  max-width: 124px;
+}
+.por .defile-carnet .n {
+  font-size: 15px;
+}
+
+/* ===================== Le verdict : le rideau bordeaux ===================== */
+.v-elim {
+  background: #3f101a;
+}
+.salle-elim {
+  background: radial-gradient(ellipse 70% 80% at 45% 40%, #7c2430, #4d1520 65%, #3a0f18);
+}
+.salle-elim::before {
+  background: repeating-linear-gradient(90deg, rgb(0 0 0 / 0.16) 0 6px, transparent 6px 120px);
+}
+.pay .videur.entre {
+  opacity: 1;
+}
+.verdict h2,
+.verdict.ardoise h2,
+.verdict.taupe h2 {
+  color: #fff4d9;
+  text-shadow: none;
+}
+.verdict p {
+  font-weight: 600;
+  color: var(--ivoire-franc);
+}
+.pay .verdict p {
+  font-size: 34px;
+}
+.por .verdict p {
+  font-size: 18px;
+}
+.legende-elim {
+  font-weight: 600;
+  color: var(--ivoire-franc);
+}
+.pay .legende-elim {
+  font-size: 38px;
+}
+.por .legende-elim {
+  top: 62px;
+}
+.por .porte-sortie {
+  top: 116px;
+  height: 410px;
+}
+.por .v-carte {
+  top: 170px;
+}
+.por .rayons-elim {
+  top: 320px;
+}
+
+/* ===================== Le culot : une vraie ardoise, à la craie ===================== */
+.v-ardoise,
+.v-ardoise .fond-porte {
+  background: radial-gradient(ellipse 80% 80% at 50% 35%, #3a4b56, #26323a);
+}
+.ard-titre h2,
+.ard-titre p,
+.ard-form label {
+  color: #fbfdfd;
+}
+.ard-titre p,
+.ard-form label,
+.ard-form p,
+.ard-result p {
+  font-weight: 600;
+}
+.ard-form input {
+  font-family: var(--texte);
+  font-weight: 700;
+  background: #fffdf6;
+  color: var(--encre-franche);
+}
+.por .ard-titre h2 {
+  font: 700 27px/1.1 var(--texte);
+}
+.por .ard-titre p {
+  font-size: 16.5px;
+}
+.ard-result.gagne {
+  background: radial-gradient(ellipse 80% 90% at 50% 50%, #ffe0a6, #f3c069);
+}
+.ard-result.perdu {
+  background: #2b3841;
+}
+.ard-result.perdu h2,
+.ard-result.perdu p {
+  color: #fbfdfd;
+}
+.ard-result.gagne p {
+  color: #1a0d03;
+}
+
+/* ===================== La fin : l'addition sur une carte claire ===================== */
+.menu {
+  background: linear-gradient(170deg, #fbf3df, var(--carton-2));
+  color: var(--encre-franche);
+  box-shadow: 0 0 0 3px #b98d3a, 0 40px 80px rgb(0 0 0 / 0.55);
+}
+.arriere-bar.eteinte {
+  filter: none;
+}
+.carte-maison .arcade-fin-verdict {
+  color: #7a1c12;
+}
+.carte-maison .arcade-fin-chiffre,
+.carte-maison .arcade-fin-lignes,
+.carte-maison .arcade-fin-lignes li:not(:first-child) {
+  letter-spacing: 0;
+  color: var(--encre-douce);
+}
+.carte-maison .arcade-fin-lignes li:first-child {
+  font-weight: 700;
+  color: var(--encre-franche);
+}
+.por .carte-maison .arcade-fin-lignes {
+  font-size: 16px;
+}
+.mots-fin div {
+  padding: 14px 34px 12px;
+  background: #0f3f2f;
+  color: var(--ivoire-franc);
+}
+.mots-fin .t {
+  background: #7a1c12;
+}
+.mots-fin span,
+.mots-fin b,
+.mots-fin .t b {
+  color: var(--ivoire-franc);
+}
+.mots-fin span {
+  letter-spacing: 0;
+}
+.mots-fin b {
+  font: 700 46px/1.05 var(--texte);
+}
+.por .mots-fin {
+  gap: 8px;
+}
+.por .mots-fin div {
+  flex: 1;
+  padding: 9px 8px 7px;
+}
+.cartes-fin .carte .dos .r-dit {
+  display: none;
+}
+.cartes-fin .carte .dos .r-nom {
+  top: 40%;
+  font-size: min(calc(var(--w, 190px) * 0.17), calc(var(--w, 190px) * 1.6 / var(--lettres, 6)));
+}
+.cartes-fin .carte .dos .r-role {
+  top: 70%;
+}
+.cartes-fin .carte.raccompagnee {
+  opacity: 1;
+}
+.addition .n {
+  overflow: visible;
+  text-overflow: clip;
+}
+.pay .addition .n {
+  font-size: 30px;
+}
+.por .addition .n {
+  font-size: 17px;
+}
+.addition li.gagnant .n,
+.addition .total {
+  color: var(--encre-franche);
+}
+.addition .role,
+.addition .gain.zero {
+  color: var(--encre-douce);
+}
+.addition .role.taupe {
+  color: #8f1a13;
+}
+.addition .role.ardoise {
+  color: #2f3d47;
+}
+.addition .gain {
+  color: #0f4a34;
+}
+.pay .addition .gain {
+  font-size: 26px;
+}
+.carte-maison .arcade-fin-action,
+.carte-maison .arcade-fin-actions .arcade-lien {
+  letter-spacing: 0.02em;
+  text-transform: none;
+  color: var(--encre-franche);
+  border: 2px solid var(--encre-franche);
+  background: rgb(255 255 255 / 0.5);
+  clip-path: none;
+}
+.carte-maison .arcade-fin-action.est-premiere {
+  color: #160d03;
+  background: linear-gradient(180deg, #f2d58b, #e6c270);
+  box-shadow: inset 0 -5px 0 #b98d3a;
+}
+.pay .carte-maison .arcade-fin-action.est-premiere {
+  font-size: 30px;
+}
+.v-fin .attente-patron {
+  color: var(--encre-franche);
+}
+.v-fin :focus-visible {
+  outline-color: #7a1c12;
+}
+
+/* ===================== L'ordinateur : les seconds rôles se lisent aussi de loin ===================== */
+.pay .filet,
+.pay .actions-parole .filet {
+  font-size: 27px;
+}
+.pay .plaquette,
+.pay .cuivre {
+  font-size: 27px;
+}
+.pay .bouton-carnet {
+  padding: 0 26px 0 20px;
+  font-size: 25px;
+}
+.pay .arcade-lien {
+  font-size: 25px;
+}
+.rangee .place.actif .rang {
+  color: #ffefc4;
+}
+/* Le verdict se tient à gauche de la porte de la rue. */
+.pay .verdict p {
+  max-width: 1120px;
+  margin-left: auto;
+  margin-right: auto;
+  text-wrap: balance;
+}
+/* La carte de fin laisse la barre du haut tranquille. */
+.pay .menu {
+  left: 250px;
+  width: 1240px;
+}
+.pay .v-fin .menu {
+  left: 210px;
+}
+.addition .n {
+  color: var(--encre-franche);
+}
+.pay .addition .role {
+  font-size: 25px;
+}
+.addition .role.civil {
+  color: #0f4a34;
+}
+.pay .mots-fin span {
+  font-size: 26px;
+}
+.pay .carte-maison .arcade-fin-lignes {
+  font-size: 25px;
+}
+.pay .carte-maison .arcade-fin-action,
+.pay .carte-maison .arcade-fin-actions .arcade-lien {
+  font-size: 26px;
+}
+
+/* ---------- Les derniers contrastes ---------- */
+.carte.r-taupe .dos .r-role,
+.addition .role.taupe {
+  color: #7a1008;
+}
+.rayons-elim.on {
+  opacity: 0.4;
+}
+.ard-titre h2,
+.poche .ard-titre h2 {
+  font-family: var(--texte);
+  font-weight: 700;
+}
+
+/* ---------- À plus de dix sur l'ordinateur : l'ordre de parole en pastilles nommées ---------- */
+.pay .rangee.jetons {
+  left: 90px;
+  right: 90px;
+  top: 742px;
+  bottom: auto;
+  height: auto;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 14px 16px;
+}
+.pay .rangee.jetons .place {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 18px 7px 9px;
+  background: var(--carton);
+  color: var(--encre-franche);
+  transform: none;
+}
+.pay .rangee.jetons .jeton {
+  width: 48px;
+  height: 48px;
+}
+.pay .rangee.jetons .qui {
+  font: 700 29px/1 var(--texte);
+}
+.pay .rangee.jetons .rang,
+.pay .rangee.jetons .place.actif .rang {
+  margin: 0;
+  font: 700 25px/1 var(--texte);
+  color: #7a1c12;
+}
+.pay .rangee.jetons .place.actif {
+  background: #f2d58b;
+  box-shadow: 0 0 0 4px #1a1108, 0 0 0 8px #ffdf94;
+}
+.pay .rangee.jetons .place.passe {
+  background: #d8c8a2;
+}
+.rangee.jetons .place.passe .rang,
+.rangee.jetons .place.actif .rang {
+  color: #5e120a;
+}
+
+/* ---------- La soirée : une ligne par dosage, tout plus grand ---------- */
+.pay .compo-ligne {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.pay .dose .lib {
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+}
+.pay .dose .lib b {
+  font: 700 34px/1.1 var(--texte);
+}
+.pay .page h2 small,
+.pay .dose .lib span,
+.pay .conseil,
+.pay .compte,
+.pay .categories button,
+.pay .case,
+.pay .eclairage button,
+.pay .tours-vote > span,
+.pay .eclairage > span,
+.pay .carte-ouvrir {
+  font-size: 27px;
+}
+.pay .titre-bloc {
+  font: 700 31px/1.1 var(--texte);
+}
+.pay .membres .suppr {
+  font-size: 34px;
+}
+
+/* ---------- Un prénom ne se lit jamais dans la police de l'enseigne ---------- */
+.consigne-judas h2,
+.qui-toi h2,
+.v-vote .entete h2 {
+  font-family: var(--texte);
+  font-weight: 700;
+  letter-spacing: -0.005em;
+}
+
+/* La carte de fin, au milieu, sans toucher à la barre du haut. */
+.pay .v-fin .menu {
+  left: 370px;
+  width: 1180px;
+}
+
+/* ===================== L'arrière-boutique : les étiquettes et les manettes sur du carton ===================== */
+.arriere-boutique {
+  background: #2f1d10;
+}
+.ab-entete p {
+  color: var(--ivoire-franc);
+}
+.ab-tiroirs [role='tab'],
+.ab-tiroirs [role='tab'][aria-selected='true'] {
+  letter-spacing: 0;
+  border: 0;
+  background: #cdb98c;
+  color: var(--encre-franche);
+}
+.ab-tiroirs [role='tab'][aria-selected='true'] {
+  background: var(--carton);
+  box-shadow: inset 0 5px 0 #7a1c12;
+}
+.ab-tiroirs [role='tab']::after {
+  content: none;
+}
+.pay .ab-tiroirs [role='tab'] {
+  min-height: 64px;
+  font-size: 28px;
+}
+.ab-contenu {
+  background: linear-gradient(180deg, var(--carton), var(--carton-2));
+  border: 0;
+  color: var(--encre-franche);
+  scrollbar-color: #8a6a2a var(--carton-2);
+}
+.ab-ligne {
+  border-bottom-color: rgb(26 17 8 / 0.25);
+}
+.ab-libelle span,
+.ab-bascule[aria-checked='true'] .ab-etat,
+.ab-curseur output,
+.ab-points-nom,
+.ab-pas output {
+  color: var(--encre-franche);
+}
+.ab-libelle small,
+.ab-note,
+.ab-etat,
+.ab-verrou,
+.ab-muette .ab-libelle span {
+  color: var(--encre-douce);
+}
+.pay .ab-libelle span {
+  font-size: 29px;
+}
+.pay .ab-libelle small,
+.pay .ab-note,
+.pay .ab-verrou,
+.pay .ab-etat,
+.pay .ab-crans [role='radio'],
+.pay .ab-curseur output,
+.pay .ab-points-nom {
+  font-size: 25px;
+}
+.ab-rail {
+  background: #8a765a;
+  box-shadow: none;
+}
+.ab-bascule[aria-checked='true'] .ab-rail {
+  background: #0f4a34;
+}
+.ab-crans,
+.ab-crans [role='radio'] {
+  border-color: var(--encre-franche);
+}
+.ab-crans [role='radio'] {
+  background: #fffaec;
+  color: var(--encre-franche);
+}
+.ab-crans [role='radio'][aria-checked='true'] {
+  background: #2a1a0e;
+  color: #ffeec2;
+}
+:root[data-contraste='fort'] .ab-crans [role='radio'][aria-checked='true'] {
+  color: #fff;
+}
+.ab-curseur input::-webkit-slider-runnable-track {
+  background: linear-gradient(90deg, #7a5a1e var(--remplissage, 50%), #cdb98c var(--remplissage, 50%));
+}
+.ab-curseur input::-moz-range-track {
+  background: linear-gradient(90deg, #7a5a1e var(--remplissage, 50%), #cdb98c var(--remplissage, 50%));
+}
+.ab-verrou {
+  border-left-color: #7a1c12;
+  background: rgb(255 255 255 / 0.55);
+}
+.ab-points {
+  border-color: #b98d3a;
+  background: rgb(255 255 255 / 0.5);
+}
+.ab-pas button {
+  border: 2px solid var(--encre-franche);
+  background: transparent;
+  color: var(--encre-franche);
+}
+.ab-contenu .filet {
+  color: var(--encre-franche);
+  text-decoration-color: #7a1c12;
+}
+.ab-contenu :focus-visible,
+.ab-tiroirs :focus-visible {
+  outline-color: #7a1c12;
+}
+
+/* La carte des mots, un peu plus grande sur l'ordinateur. */
+.pay .carte-mots {
+  left: 110px;
+  right: 110px;
+}
+.pay .carte-ligne,
+.pay .carte-nb {
+  font-size: 24px;
+}
+.pay .carte-titre h3 {
+  font-size: 27px;
+}
+.pay .carte-tout {
+  font-size: 23px;
+}
+
+/* ===================== En ligne, sur l'ordinateur ===================== */
+.v-seuil {
+  background: radial-gradient(ellipse 80% 70% at 50% 40%, #1d6149, #0f3a2c 85%);
+}
+.carton {
+  background: linear-gradient(90deg, #f0e3c2, #faf2dd 12%, #f7edd4);
+  color: var(--encre-franche);
+  box-shadow: 0 0 0 3px #b98d3a, 0 30px 60px rgb(0 0 0 / 0.5);
+}
+.carton h2 {
+  color: var(--encre-franche);
+}
+.champ-nom span,
+.titre-porte {
+  font-weight: 700;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--encre-franche);
+}
+.pay .champ-nom span,
+.pay .titre-porte {
+  font-size: 30px;
+}
+.pay .carton h2 small,
+.pay .reserver p,
+.pay .deux-portes .ou {
+  font-size: 28px;
+}
+.reserver p,
+.deux-portes .ou,
+.carton h2 small {
+  color: var(--encre-douce);
+}
+.carton input {
+  border: 2px solid var(--encre-franche);
+  background: #fffdf6;
+  color: var(--encre-franche);
+}
+.carton input::placeholder,
+.mon-indice input::placeholder {
+  color: #6a5a44;
+  opacity: 1;
+}
+.pay .carton input {
+  min-height: 76px;
+  font-size: 34px;
+}
+.carton .champ-code,
+.pay .carton .champ-code {
+  font: 700 52px/1 var(--texte);
+}
+.carton .filet {
+  color: var(--encre-franche);
+  text-decoration-color: #7a1c12;
+}
+.pay .message-seuil {
+  font-size: 27px;
+}
+.code-salon b {
+  font: 700 58px/1 var(--texte);
+  color: #160d03;
+  text-shadow: none;
+  background: linear-gradient(180deg, #f2d58b, #e6c270);
+}
+.plaque-salon {
+  background: #2b1b10;
+  border-color: rgb(240 213 144 / 0.75);
+  color: #ffeec2;
+  letter-spacing: 0.02em;
+  text-transform: none;
+}
+.pay .plaque-salon,
+.pay .plaque-salon em {
+  font-size: 25px;
+}
+.pay .plaque-salon {
+  min-height: 60px;
+}
+.pay .code-salon.petit b {
+  font-size: 26px;
+}
+.plaque-salon em {
+  color: #ffeec2;
+}
+.membres .patron {
+  letter-spacing: 0;
+  text-transform: none;
+  color: #fff4d9;
+  background: #2a1a0e;
+}
+.membres .etat-membre {
+  font-weight: 700;
+  color: #7a1c12;
+}
+.membres li.hors-ligne .n {
+  opacity: 1;
+}
+.membres li.moi .n em {
+  color: var(--encre-douce);
+}
+.pay .note-invit,
+.pay .membres .patron,
+.pay .membres .etat-membre {
+  font-size: 25px;
+}
+.attente-patron {
+  font-weight: 600;
+  color: var(--ivoire-franc);
+}
+.pay .attente-patron {
+  font-size: 30px;
+}
+.page .attente-patron {
+  color: var(--encre-franche);
+}
+.mon-indice input {
+  font: 700 42px/1.1 var(--texte);
+  background: #fffdf6;
+  border: 3px solid var(--encre-franche);
+  color: var(--encre-franche);
+}
+.parle.a-moi h2 {
+  color: var(--encre-franche);
+}
+.pay .v-comptoir .parle.a-moi {
+  top: 190px;
+}
+.pay .v-comptoir .parle h2 {
+  font-size: min(84px, calc(1500px / var(--lettres, 6)));
+}
+.pay .mon-indice {
+  left: 400px;
+  right: 400px;
+  top: 480px;
+}
+.pay .mon-indice input {
+  height: 88px;
+}
+.rangee-mots .place .rang.dit {
+  font: 700 27px/1.15 var(--texte);
+  color: var(--ivoire-franc);
+}
+.rangee-mots.jetons .place .rang.dit {
+  color: #5e120a;
+}
+/* Qui a voté : la pastille s'allume, et porte une coche. */
+.ont-vote li {
+  position: relative;
+}
+.ont-vote .jeton {
+  opacity: 0.45;
+}
+.pay .ont-vote {
+  top: 212px;
+}
+.pay .ont-vote .jeton {
+  width: 42px;
+  height: 42px;
+}
+.ont-vote li.oui::after {
+  content: '✓';
+  position: absolute;
+  right: -5px;
+  bottom: -4px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #fff4d9;
+  color: #0f3a2c;
+  font: 700 17px/23px var(--texte);
+  text-align: center;
+}
+.pay .jetons-nommes .jeton {
+  width: 36px;
+  height: 36px;
+}
+.ard-attente p,
+.abstentions,
+.menu-salon .note-menu {
+  font-weight: 600;
+}
+.ard-attente p,
+.abstentions {
+  color: var(--ivoire-franc);
+}
+/* L'emblème clair (la clé, l'œil…) garde un trait sombre au dos crème d'une carte. */
+.carte .dos .r-ins svg {
+  filter: drop-shadow(0 0 1px #1a1108) drop-shadow(0 0 1px #1a1108);
+}
+.deux-portes > form,
+.deux-portes > div:not(.ou) {
+  flex: 1 1 0;
+  min-width: 0;
+}
+.carton .champ-code {
+  width: 100%;
+}
+.pay .deux-portes {
+  margin-top: 34px;
+}
+.pay .champ-nom {
+  margin-top: 30px;
+}
+.rangee .place.dehors .carte {
+  opacity: 1;
+}
+.rangee .place.dehors .carte .face {
+  filter: brightness(0.72);
+}
+.rangee .place.dehors .carte .nom {
+  color: #000;
+  text-decoration: line-through;
+}

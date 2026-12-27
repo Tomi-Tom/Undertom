@@ -103,7 +103,6 @@ export function SalonPrive({
           .map((m) => (
             <li key={m.id} className={`${m.connecte ? '' : 'hors-ligne'}${m.id === vue.moi ? ' moi' : ''}`}>
               <Jeton place={m.place} />
-              <span className="no">N° {String(m.place + 1).padStart(2, '0')}</span>
               <span className="n">
                 {m.nom}
                 {m.id === vue.moi && <em> (toi)</em>}

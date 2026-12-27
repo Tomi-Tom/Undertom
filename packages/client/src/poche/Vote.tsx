@@ -15,11 +15,11 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { choixPossibles, votantsRestants } from '@undertom/engine';
 
 import { SeauAGlace } from '../composants/Decor.js';
-import { DessinInsigne, allure } from '../composants/Insignes.js';
+import { DessinInsigne, allure, lettresDuNom } from '../composants/Insignes.js';
 import { useDepouillement, type Scrutin, type VoteProps } from '../ecrans/Vote.js';
 import { attendre } from '../lib/scene.js';
 import { jouer } from '../lib/sons.js';
-import { Membre, Pied, Tablee } from './pieces.js';
+import { Membre, Pied, Tablee, useAppareil } from './pieces.js';
 import { vibrer } from './telephone.js';
 
 /** Un décompte dit par la maison : un, deux, trois, pointez. */
@@ -76,6 +76,7 @@ export function Confirmer({ children, seau, surAnnuler }: { children: ReactNode;
 }
 
 export function VotePoche({ partie, scrutin, surDesigner, surSort, surBulletin, surRevoir, surRaccompagner, surRevote, surComptoir }: VoteProps) {
+  const appareil = useAppareil();
   const [vise, setVise] = useState<string | null>(null);
   const [hesite, setHesite] = useState<string[] | null>(null);
   const [etape, setEtape] = useState<'passe' | 'choix'>('passe');
@@ -133,8 +134,8 @@ export function VotePoche({ partie, scrutin, surDesigner, surSort, surBulletin, 
     return (
       <section className="po-vue po-velours po-passe" aria-label="Le vote secret">
         <div className="po-approche">
-          <p>{revote ? 'Égalité : on revote entre eux. Passe à' : jetons === 0 ? 'Vote secret. Donne le téléphone à' : 'Passe le téléphone à'}</p>
-          <h2>
+          <p>{revote ? 'Égalité : on revote entre eux. Passe à' : jetons === 0 ? `Vote secret. Donne ${appareil} à` : `Passe ${appareil} à`}</p>
+          <h2 style={lettresDuNom(nomDe(votant))}>
             <span className="po-medaille" style={{ color: a.couleur }} aria-hidden="true">
               <DessinInsigne insigne={a.insigne} />
             </span>

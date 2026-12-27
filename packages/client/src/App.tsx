@@ -64,7 +64,7 @@ import { Barre, BoutonCarnetPoche } from './poche/pieces.js';
 import { RegistrePoche } from './poche/Registre.js';
 import { useEcranAllume } from './poche/telephone.js';
 import { VotePoche } from './poche/Vote.js';
-import { SceneContexte, palierInitial, rythme, useDimensions, useMouvementReduit, type Scene } from './lib/scene.js';
+import { SceneContexte, palierInitial, placement, rythme, useDimensions, useMouvementReduit, type Scene } from './lib/scene.js';
 
 /** Les mêmes écrans, les mêmes données : ceux de la salle, et ceux qu'on tient dans la main. */
 const SALLE = { Accueil, Registre, Distribution, Parole, Vote, Fin };
@@ -378,9 +378,7 @@ export function App({ surEnLigne, enLigneBientot = false }: { surEnLigne?: () =>
   const avecCle = ecran === 'jeu' && partie.phase !== 'reglages' && !revoir;
 
   const scene: Scene = useMemo(() => ({ ...dims, palier, reduit }), [dims, palier, reduit]);
-  const decalX = (window.innerWidth - dims.W * dims.k) / 2;
-  const decalY = (window.innerHeight - dims.H * dims.k) / 2;
-  const transformation = poche ? 'none' : `translate(${decalX}px, ${decalY}px) scale(${dims.k})`;
+  const transformation = placement(dims);
 
   return (
     <SceneContexte.Provider value={scene}>
@@ -388,6 +386,7 @@ export function App({ surEnLigne, enLigneBientot = false }: { surEnLigne?: () =>
         className={`scene-racine ${dims.mode} ${palier}${reduit ? ' reduit' : ''}${poche ? ' poche' : ''}`}
         data-phase={ecran === 'accueil' ? 'accueil' : partie.phase}
         data-couche={dims.couche || undefined}
+        data-tablette={(poche && dims.k > 1) || undefined}
         data-clavier={dims.clavier || undefined}
       >
         <DefinitionsSvg />
@@ -395,7 +394,7 @@ export function App({ surEnLigne, enLigneBientot = false }: { surEnLigne?: () =>
           <div id="scene" style={{ transform: transformation, '--t0': transformation } as CSSProperties}>
             {poche && enManche && m && (
               <Barre
-                titre={partie.phase === 'parole' ? `Manche ${m.numero}, tour ${m.tour}` : `Manche ${m.numero}`}
+                titre={partie.phase === 'parole' ? `Manche ${m.numero}, tour ${m.tour}` : partie.phase === 'vote' ? `Manche ${m.numero}, le vote` : `Manche ${m.numero}`}
                 surMenu={() => setMenu(true)}
               >
                 {avecCarnet && <BoutonCarnetPoche surOuvrir={() => setCarnetOuvert(true)} />}
