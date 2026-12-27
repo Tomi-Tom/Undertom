@@ -93,6 +93,16 @@ Polices Bodoni Moda, Josefin Sans, Limelight et Poiret One, livrées avec le jeu
 844 sur téléphone. Pour les essais : `?palier=eco|equi|splen` règle l'éclairage, `?mouvement=reduit`
 coupe les animations.
 
+Le téléphone et la tablette ont leurs propres écrans, dans `packages/client/src/poche/`. Tout ce qui sert à
+jouer s'écrit en Josefin Sans (`styles-lecture.css`), jamais sous 14 px ; Limelight reste pour l'enseigne et
+les grands titres. Le mot secret n'est dans la page que pendant le geste qui ouvre le judas.
+
+## Vérifications
+
+Chaque envoi sur `mobile` lance `.github/workflows/verifier.yml` : règles, types, construction, puis une
+machine par ligne de `verifs/plan.txt`, qui joue au jeu dans un navigateur muet et garde ses captures.
+Après une publication, `en-ligne.yml` ouvre la vraie adresse sur un téléphone et un ordinateur.
+
 ## Mise en ligne
 
 - **La page part toute seule** : chaque push sur `main` est reconstruit par Vercel (`vercel.json`).

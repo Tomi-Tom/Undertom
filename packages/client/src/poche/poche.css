@@ -1095,9 +1095,10 @@ button.po-membre:active {
   padding: calc(var(--cote) * 0.21);
 }
 .po-orateur h2 {
-  margin: 0;
+  /* L'air au-dessus des accents : « Zoé » ne touche pas « Premier à parler ». */
+  margin: 0.1em 0 0;
   max-width: 100%;
-  font: 700 min(150px, 34cqh, calc(100cqw / var(--lettres, 6) / 0.57)) / 0.98 var(--texte);
+  font: 700 min(150px, 32cqh, calc(100cqw / var(--lettres, 6) / 0.57)) / 0.98 var(--texte);
   letter-spacing: -0.01em;
   color: var(--encre-franche);
   overflow-wrap: anywhere;
