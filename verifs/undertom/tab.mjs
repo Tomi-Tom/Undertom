@@ -1,0 +1,18 @@
+// node undertom/tab.mjs <LxH> <N>  : le mode un seul appareil, sur tablette, au doigt, avec mesure de lecture
+import {ouvrir,planche,mesure,dire} from './outils.mjs';import {lecture,juger} from './lisible.mjs';
+const [W,H]=process.argv[2].split('x').map(Number),N=+process.argv[3];const NOMS=['Léa','Tom','Zoé','Maximilien','Jean-Baptiste','Béa','Hugo','Inès','Karim','Lucie','Marion','Nicolas','Olivia','Paul','Quentin','Rose','Sami','Théo','Ursule','Valentine'].slice(0,N);
+const b=await ouvrir();const c=await b.newContext({viewport:{width:W,height:H},hasTouch:true,isMobile:true});const p=await c.newPage();const err=[];p.on('pageerror',e=>err.push(e.message));p.on('console',m=>m.type()=='error'&&err.push(m.text()));
+const cdp=await c.newCDPSession(p);const t=(type,pts)=>cdp.send('Input.dispatchTouchEvent',{type,touchPoints:pts.map(([x,y],i)=>({x,y,id:i}))});
+const l=[];let i=0;const pre=`undertom/ap/T${W}-${N}-`;const a=ms=>p.waitForTimeout(ms);const s=async n=>{const f=`${pre}${String(++i).padStart(2,'0')}${n}.png`;await p.screenshot({path:f});l.push(f);const m=await mesure(p);m.textes=[];dire('gestes '+n,m,err);juger(n,await lecture(p))};
+const tap=async q=>{const e=p.locator(q).first();await e.waitFor({timeout:9000});await e.scrollIntoViewIfNeeded().catch(()=>{});await e.tap()};
+const lire=async(photo)=>{const r=await p.locator('.po-poignee').boundingBox();const x=r.x+r.width/2,y=r.y+r.height/2;await t('touchStart',[[x,y]]);for(let q=1;q<=9;q++){await t('touchMove',[[x+q*W/50,y]]);await a(16)}if(photo){await a(250);await s('mot')}await t('touchEnd',[]);await a(400);if(photo)await s('lu');await tap('.po-guichet .laiton');await a(350)};
+try{await p.goto('http://localhost:5310/');await a(1200);await s('accueil');await tap('text=Les règles');await a(400);await s('regles');await p.goBack();await a(300);
+await tap('.porte-privee');await p.waitForSelector('.po-registre');await tap('.po-inscrire input');for(const x of NOMS){await p.keyboard.type(x);await p.keyboard.press('Enter')}await p.evaluate(()=>document.activeElement.blur());await a(400);await s('registre');
+await tap('.po-soiree');await a(400);await s('soiree');await p.locator('text=La carte des mots').first().tap().catch(()=>{});await a(500);await s('carte-des-mots');await p.goBack();await a(300);if(await p.locator('[role=dialog]').count()){await p.goBack();await a(300)}
+await tap('text=Distribuer les mots');await a(600);await s('passe');for(let k=0;k<N;k++)await lire(!k);await s('entres');await tap('text=Ouvrir le comptoir');await a(600);await s('parole');
+await p.locator('.po-pied .laiton').tap();await a(400);await s('parole-2');await tap('.po-barre-carnet');await a(400);await s('carnet');await p.goBack();await a(300);await tap('.po-barre-bouton');await a(400);await s('menu');await p.goBack();await a(300);await tap('text=Voter déjà');await a(500);
+for(let g=0;g<20;g++){if(!g)await s('vote');await tap('.po-tablee button:not([disabled]) >> nth=1');await a(300);if(!g)await s('vise');await tap('text=/^Raccompagner$/');await a(1050);if(!g)await s('videur');await p.waitForSelector('.v-elim .verdict.on .laiton',{timeout:15000});await a(500);await s('verdict');await p.locator('.v-elim .verdict .laiton').tap();await a(900);
+ if(await p.locator('.v-ardoise').count()){await s('ardoise');await p.fill('.ard-form input','cheval');await a(200);await tap('text=Chuchoter');await a(1300);await s('rate');await p.locator('.ard-result .laiton').tap();await a(1000)}
+ if(await p.locator('.po-fin').count()){await a(1500);await s('fin');break}await tap('text=Voter déjà');await a(500)}
+}catch(e){console.log('KO',e.message.slice(0,300));await s('X')}
+await b.close();const cou=W>H;await planche(l,`${pre}planche.jpg`,cou?360:520,cou?5:8);console.log(pre+'planche.jpg');

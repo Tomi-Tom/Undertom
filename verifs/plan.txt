@@ -1,0 +1,12 @@
+# Une ligne = un script joué sur sa propre machine GitHub.
+undertom/vues.mjs ab 5
+undertom/vues.mjs cd 5
+undertom/vues.mjs e 5
+undertom/vues.mjs d 12
+undertom/vues.mjs d 20
+undertom/tab.mjs 820x1180 5
+undertom/tab.mjs 1180x820 12
+undertom/tab.mjs 820x1180 20
+undertom/ligne.mjs 1
+undertom/ligne-pc.mjs 1280x720 5
+undertom/ligne-pc.mjs 1440x900 11
