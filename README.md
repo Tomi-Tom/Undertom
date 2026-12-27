@@ -3,7 +3,7 @@
 **TBP-013** · L'infiltré par les mots, de 3 à 20 joueurs, autour d'un seul téléphone ou chacun sur le sien.
 Les civils ont un mot, la taupe un mot voisin sans savoir qu'elle est la taupe, l'Ardoise n'en a aucun.
 
-- En ligne : https://undertom.vercel.app (provisoire : `undertom.tombp.fr` n'est pas encore créé)
+- En ligne : https://undertom.tombp.fr
 - Statut : jouable, affiché dans l'arcade (https://arcade.tombp.fr)
 - Dépôt : https://github.com/Tomi-Tom/Undertom
 
