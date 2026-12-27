@@ -16,6 +16,7 @@ import { Racine } from './Racine.js';
 import { armerSons } from './lib/sons.js';
 import './styles.css';
 import './styles-finition.css';
+import './poche/poche.css';
 
 const racine = document.getElementById('root');
 if (racine === null) throw new Error('Point de montage introuvable : #root');

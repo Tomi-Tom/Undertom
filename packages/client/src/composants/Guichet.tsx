@@ -27,7 +27,8 @@ export function tailleMot(mot: string, portrait: boolean): number {
   return Math.min(max, Math.floor(largeur / (Math.max(3, mot.length) * 0.74)));
 }
 
-function remplir(el: HTMLElement, vue: VueSecrete, portrait: boolean): void {
+/** Écrit le secret dans la fente, à la main ; `taille` fixe celle du mot, en pixels. */
+export function ecrireSecret(el: HTMLElement, vue: VueSecrete, taille?: (mot: string) => number): void {
   el.textContent = '';
   const chuchote = document.createElement('div');
   chuchote.className = 'chuchote';
@@ -43,7 +44,7 @@ function remplir(el: HTMLElement, vue: VueSecrete, portrait: boolean): void {
     chuchote.textContent = '— Le mot de passe, c’est…';
     const mot = document.createElement('div');
     mot.className = 'mot-secret';
-    mot.style.fontSize = `${tailleMot(vue.mot, portrait)}px`;
+    if (taille) mot.style.fontSize = `${taille(vue.mot)}px`;
     mot.textContent = vue.mot;
     el.append(chuchote, mot);
   }
@@ -71,7 +72,7 @@ export function Guichet({ nom, lireSecret, surRetenu, libelleRetenu }: GuichetPr
     const el = fente();
     if (!el) return;
     ouvertRef.current = true;
-    remplir(el, lireSecret(), portrait);
+    ecrireSecret(el, lireSecret(), (mot) => tailleMot(mot, portrait));
     judas.current?.classList.add('ouvert');
     jouer('judasCoulisse');
   }, [lireSecret, portrait]);

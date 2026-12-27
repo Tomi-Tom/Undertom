@@ -14,7 +14,7 @@
  * Un seul éclat par écran : le poinçon, et pour la taupe le soleil.
  */
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type CSSProperties } from 'react';
 
 import { campVainqueur, derniereElimination, roleAnnonce, type Partie, type RoleAnnonce } from '@undertom/engine';
 
@@ -52,7 +52,7 @@ const TEXTES: Record<RoleAnnonce, { titre: string; dit: (nom: string) => string 
 const ARDOISE_SANS_CHANCE = (n: string) => `${n} n’avait aucun mot. Ce soir, la maison ne laisse pas de seconde chance.`;
 
 export function Elimination({ partie, instant, surContinuer, surVerdict, fin: finImposee, attente = null }: EliminationProps) {
-  const { mode, palier, reduit, W, H } = useScene();
+  const { mode, palier, reduit, W, H, poche, couche } = useScene();
   const portrait = mode === 'por';
   const elim = derniereElimination(partie);
   const [etape, setEtape] = useState<Etape>(instant ? 'verdict' : 'debut');
@@ -172,6 +172,9 @@ export function Elimination({ partie, instant, surContinuer, surVerdict, fin: fi
     requestAnimationFrame(pas);
   }
 
+  // Au téléphone, la carte prend la place qu'il y a : la moitié de la hauteur, le verdict dessous (à côté, couché).
+  const wCarte = !portrait ? 380 : poche ? Math.round(couche ? Math.min(210, (H - 116) / 1.4) : Math.min(240, W * 0.62, (H * 0.44) / 1.4)) : 220;
+
   const m = partie.manche;
   if (!elim || !m) return null;
   const nom = partie.joueurs.find((j) => j.id === elim.joueur)?.nom ?? '';
@@ -185,6 +188,7 @@ export function Elimination({ partie, instant, surContinuer, surVerdict, fin: fi
       className={`vue v-elim${secousse ? ` secousse s${secousse % 2}` : ''}${atteinte('verdict') ? ` verdict-${role}` : ''}`}
       aria-label="Le videur raccompagne"
       data-etape={etape}
+      style={{ '--wc': `${wCarte}px` } as CSSProperties}
     >
       <div className="salle-elim" />
       <div className={`rayons-elim${atteinte('verdict') && eclatant ? ' on' : ''}`}>
@@ -207,7 +211,7 @@ export function Elimination({ partie, instant, surContinuer, surVerdict, fin: fi
         <Carte
           place={place}
           nom={nom}
-          w={portrait ? 220 : 380}
+          w={wCarte}
           role={atteinte('retourne') ? role : undefined}
           retournee={atteinte('retourne')}
           className={atteinte('coin') ? 'coupee' : ''}

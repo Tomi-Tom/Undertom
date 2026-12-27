@@ -6,6 +6,9 @@
 
 import { useEffect, useRef, type ReactNode } from 'react';
 
+import { useScene } from '../lib/scene.js';
+import { useRetour } from '../poche/retour.js';
+
 const FOCALISABLES = 'button:not([disabled]), [href], input:not([disabled]), select, textarea, [tabindex]:not([tabindex="-1"])';
 
 export interface DialogueProps {
@@ -41,6 +44,8 @@ export function Dialogue({ titre, entete, className, surFermer, children }: Dial
   const boite = useRef<HTMLDivElement>(null);
   const fermer = useRef(surFermer);
   fermer.current = surFermer;
+  // Au téléphone, le bouton « retour » referme la fenêtre.
+  useRetour(useScene().poche ? surFermer : null);
 
   useEffect(() => {
     const avant = document.activeElement instanceof HTMLElement ? document.activeElement : null;
@@ -49,6 +54,9 @@ export function Dialogue({ titre, entete, className, surFermer, children }: Dial
     (premier ?? el)?.focus({ preventScroll: true });
     const surTouche = (e: KeyboardEvent) => {
       if (!el) return;
+      // Deux fenêtres l'une sur l'autre (la carte des mots sur la soirée) : celle du dessus répond.
+      const ouvertes = document.querySelectorAll('[role="dialog"][aria-modal="true"]');
+      if (ouvertes[ouvertes.length - 1] !== el) return;
       if (e.key === 'Escape') {
         e.preventDefault();
         e.stopPropagation();

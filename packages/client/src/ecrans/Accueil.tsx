@@ -35,7 +35,7 @@ export interface AccueilProps {
   surArriereBoutique?: (() => void) | undefined;
 }
 
-function Porte({ frappe, judasOuvert, surFrapper }: { frappe: number; judasOuvert: boolean; surFrapper: () => void }) {
+export function Porte({ frappe, judasOuvert, surFrapper }: { frappe: number; judasOuvert: boolean; surFrapper: () => void }) {
   return (
     <div className={`porte${frappe ? ' frappe' : ''}`} key={frappe} aria-hidden="true">
       <div className="encadrement" />

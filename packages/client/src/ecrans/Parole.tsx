@@ -35,7 +35,7 @@ export interface ParoleProps {
   surRegistre: () => void;
 }
 
-function Minuteur({ duree, cle }: { duree: number; cle: string }) {
+export function Minuteur({ duree, cle }: { duree: number; cle: string }) {
   const [reste, setReste] = useState(duree);
   useEffect(() => {
     setReste(duree);

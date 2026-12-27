@@ -9,7 +9,7 @@
  */
 
 import { EcranFin } from '../composants/EcranFin.js';
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, type RefObject } from 'react';
 
 import { revelation, type Partie, type Role } from '@undertom/engine';
 
@@ -31,29 +31,16 @@ export interface FinProps {
   attente?: string | null;
 }
 
-const TITRES = {
+export const TITRES = {
   civils: 'Les civils gardent la maison',
   infiltres: 'Les intrus tiennent le bar',
   ardoise: 'Entrée au culot',
 } as const;
 
-export function Fin({ partie, instant, surMancheSuivante, surRegistre, actions, attente = null }: FinProps) {
-  const { mode, W, reduit } = useScene();
-  const pay = mode === 'pay';
-  const r = revelation(partie);
-  const m = partie.manche;
-  const liste = useRef<HTMLUListElement>(null);
-  const b = partie.reglages.bareme;
-
+/** Les totaux (`.total`, `data-de` → `data-a`) défilent de l'ancien au nouveau. */
+export function useTotaux(liste: RefObject<HTMLElement | null>, fige: boolean): void {
   useEffect(() => {
-    if (instant) return;
-    const id = window.setTimeout(() => jouer(r.camp === 'civils' ? 'victoireCivils' : 'victoireInfiltres'), 450);
-    return () => window.clearTimeout(id);
-  }, [instant]);
-
-  // Les totaux défilent de l'ancien au nouveau.
-  useEffect(() => {
-    if (instant || reduit || rythme.instantane) return;
+    if (fige || rythme.instantane) return;
     const tot = [...(liste.current?.querySelectorAll<HTMLElement>('.total') ?? [])];
     for (const t of tot) t.textContent = t.dataset.de ?? '';
     const t0 = performance.now();
@@ -69,18 +56,40 @@ export function Fin({ partie, instant, surMancheSuivante, surRegistre, actions, 
     };
     id = requestAnimationFrame(pas);
     return () => cancelAnimationFrame(id);
-  }, [instant, reduit]);
+  }, [liste, fige]);
+}
+
+/** L'issue de la manche, en une phrase, avec le barème de la table. */
+export function phraseIssue(partie: Partie): string {
+  const r = revelation(partie);
+  const b = partie.reglages.bareme;
+  const gagnant = r.joueurs.find((j) => j.gagnant);
+  return r.camp === 'civils'
+    ? `Plus un seul intrus dans la salle. Chaque civil marque ${b.civil} points.`
+    : r.camp === 'infiltres'
+      ? `Il ne reste qu’un civil au comptoir. Taupe : ${b.taupe} points, Ardoise : ${b.ardoise}.`
+      : `${gagnant?.nom ?? 'L’Ardoise'} a trouvé le mot sans l’avoir jamais lu. ${b.ardoise} points pour l’Ardoise.`;
+}
+
+export function Fin({ partie, instant, surMancheSuivante, surRegistre, actions, attente = null }: FinProps) {
+  const { mode, W, reduit } = useScene();
+  const pay = mode === 'pay';
+  const r = revelation(partie);
+  const m = partie.manche;
+  const liste = useRef<HTMLUListElement>(null);
+
+  useEffect(() => {
+    if (instant) return;
+    const id = window.setTimeout(() => jouer(r.camp === 'civils' ? 'victoireCivils' : 'victoireInfiltres'), 450);
+    return () => window.clearTimeout(id);
+  }, [instant]);
+
+  useTotaux(liste, instant || reduit);
 
   if (!m) return null;
 
-  const gagnant = r.joueurs.find((j) => j.gagnant);
   const taupes = r.joueurs.filter((j) => j.role === 'taupe').length;
-  const issue =
-    r.camp === 'civils'
-      ? `Plus un seul intrus dans la salle. Chaque civil marque ${b.civil} points.`
-      : r.camp === 'infiltres'
-        ? `Il ne reste qu’un civil au comptoir. Taupe : ${b.taupe} points, Ardoise : ${b.ardoise}.`
-        : `${gagnant?.nom ?? 'L’Ardoise'} a trouvé le mot sans l’avoir jamais lu. ${b.ardoise} points pour l’Ardoise.`;
+  const issue = phraseIssue(partie);
   const tete = [...r.joueurs].sort((a, c) => c.pointsTotal - a.pointsTotal)[0];
   const lignes = [
     issue,

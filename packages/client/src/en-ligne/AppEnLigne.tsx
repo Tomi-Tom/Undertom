@@ -27,8 +27,16 @@ import { Depouillement, type Scrutin } from '../ecrans/Vote.js';
 import { useAmbiance } from '../lib/ambiance.js';
 import { useConfort } from '../lib/confort.js';
 import { ecrirePalier, type Palier } from '../lib/memoire.js';
-import { SceneContexte, palierInitial, rythme, useDimensions, useMouvementReduit, type Scene } from '../lib/scene.js';
+import { SceneContexte, palierInitial, rythme, useDimensions, useMouvementReduit, useScene, type Scene } from '../lib/scene.js';
 import { tailleCartes } from '../ecrans/Distribution.js';
+import { BanquettePoche, ComptoirPoche, JudasPersoPoche, VestibulePoche } from '../poche/EnLigne.js';
+import { FinPoche } from '../poche/Fin.js';
+import { MenuPoche } from '../poche/Menu.js';
+import { Barre, BoutonCarnetPoche } from '../poche/pieces.js';
+import { SalonPoche } from '../poche/Salon.js';
+import { SeuilPoche } from '../poche/Seuil.js';
+import { useEcranAllume } from '../poche/telephone.js';
+import { DepouillementPoche } from '../poche/Vote.js';
 import { adresseCanal, codeInvite, oublierInvitation } from './adresse.js';
 import { CanalSalon, type Demande, type EtatCanal } from './canal.js';
 import { CodeSalon, PlaqueSalon, attentePatron, lire, partager } from './commun.js';
@@ -38,6 +46,17 @@ import { ecrireNom, lireNom, lirePlace } from './memoire.js';
 import { SalonPrive } from './SalonPrive.js';
 import { Seuil } from './Seuil.js';
 import { JudasPerso, Vestibule } from './Vestibule.js';
+
+/** Les mêmes écrans, les mêmes données : ceux de la salle, et ceux qu'on tient dans la main. */
+const SALLE = { Seuil, SalonPrive, Vestibule, JudasPerso, Comptoir, Banquette };
+const POCHE: typeof SALLE = {
+  Seuil: SeuilPoche,
+  SalonPrive: SalonPoche,
+  Vestibule: VestibulePoche,
+  JudasPerso: JudasPersoPoche,
+  Comptoir: ComptoirPoche,
+  Banquette: BanquettePoche,
+};
 
 /** Ce qu'on a déjà mis en scène, pour ne pas le rejouer après un rechargement. */
 function dejaJoue(cle: string): boolean {
@@ -165,6 +184,9 @@ export function AppEnLigne({ surQuitter }: { surQuitter: () => void }) {
   const enLigne = etat?.liaison === 'ouverte';
   useAmbiance(vue !== null && vue.partie.phase !== 'reglages');
   useConfort();
+  const { poche } = dims;
+  const E = poche ? POCHE : SALLE;
+  useEcranAllume(poche && vue !== null && vue.partie.phase !== 'reglages');
 
   // Une fois assis, l'invitation n'a plus rien à faire dans l'adresse.
   useEffect(() => {
@@ -225,7 +247,7 @@ export function AppEnLigne({ surQuitter }: { surQuitter: () => void }) {
   if (!vue) {
     const occupe = etat !== null && !etat.fin;
     contenu = (
-      <Seuil
+      <E.Seuil
         disponible={adresse !== null}
         codeInitial={invite.toUpperCase()}
         nomInitial={nom}
@@ -251,10 +273,20 @@ export function AppEnLigne({ surQuitter }: { surQuitter: () => void }) {
     const { nomDe, placeDe, estHote } = lire(vue);
     const scrutinAMontrer = vue.scrutin && vue.scrutin.n > vuScrutin && (p.phase === 'vote' || p.phase === 'elimination' || p.phase === 'ardoise') ? vue.scrutin : null;
     if (p.phase !== 'reglages' && p.phase !== 'fin' && revoir && vue.secret) {
-      contenu = <JudasPerso vue={vue} libelle="C’est retenu" surRetenu={() => setRevoir(false)} />;
+      contenu = <E.JudasPerso vue={vue} libelle="C’est retenu" surRetenu={() => setRevoir(false)} />;
     } else if (scrutinAMontrer) {
       const w = tailleCartes(Object.keys(scrutinAMontrer.voix).length, dims.mode);
-      contenu = (
+      contenu = poche ? (
+        <DepouillementPoche
+          key={scrutinAMontrer.n}
+          scrutin={versScrutin(scrutinAMontrer)}
+          nomDe={nomDe}
+          place={placeDe}
+          abstentions={scrutinAMontrer.abstentions}
+          surRaccompagner={() => voirScrutin(scrutinAMontrer.n)}
+          surRevote={() => voirScrutin(scrutinAMontrer.n)}
+        />
+      ) : (
         <section className="vue v-vote" aria-label="Le dépouillement">
           <div className="banquette" />
           <Depouillement
@@ -277,14 +309,14 @@ export function AppEnLigne({ surQuitter }: { surQuitter: () => void }) {
     } else {
       switch (p.phase) {
         case 'reglages':
-          contenu = <SalonPrive vue={vue} envoyer={envoyer} enLigne={enLigne} surArriereBoutique={() => setArriere('usages')} />;
+          contenu = <E.SalonPrive vue={vue} envoyer={envoyer} enLigne={enLigne} surArriereBoutique={() => setArriere('usages')} />;
           break;
         case 'distribution':
-          contenu = <Vestibule key={m?.numero} vue={vue} envoyer={envoyer} />;
+          contenu = <E.Vestibule key={m?.numero} vue={vue} envoyer={envoyer} />;
           break;
         case 'parole':
           contenu = (
-            <Comptoir
+            <E.Comptoir
               vue={vue}
               envoyer={envoyer}
               enLigne={enLigne}
@@ -296,7 +328,7 @@ export function AppEnLigne({ surQuitter }: { surQuitter: () => void }) {
           );
           break;
         case 'vote':
-          contenu = <Banquette key={`${m?.numero}-${m?.tour}-${vue.vote?.tourDeVote}`} vue={vue} envoyer={envoyer} enLigne={enLigne} surRevoir={() => setRevoir(true)} />;
+          contenu = <E.Banquette key={`${m?.numero}-${m?.tour}-${vue.vote?.tourDeVote}`} vue={vue} envoyer={envoyer} enLigne={enLigne} surRevoir={() => setRevoir(true)} />;
           break;
         case 'elimination': {
           const cle = `${vue.code}-elim-${m?.numero}-${m?.eliminations.length}`;
@@ -379,43 +411,71 @@ export function AppEnLigne({ surQuitter }: { surQuitter: () => void }) {
       }
     : null;
 
+  const actionsMenu = {
+    surFermer: () => setMenu(false),
+    surRegles: () => {
+      setMenu(false);
+      setRegles(true);
+    },
+    surArriereBoutique: () => {
+      setMenu(false);
+      setArriere('son');
+    },
+    surSalon: () => {
+      envoyer({ t: 'au-salon' });
+      setMenu(false);
+    },
+    surQuitter: () => {
+      envoyer({ t: 'partir' });
+      setMenu(false);
+      quitterTout();
+    },
+  };
+
   const scene: Scene = useMemo(() => ({ ...dims, palier, reduit }), [dims, palier, reduit]);
   const decalX = (window.innerWidth - dims.W * dims.k) / 2;
   const decalY = (window.innerHeight - dims.H * dims.k) / 2;
-  const transformation = `translate(${decalX}px, ${decalY}px) scale(${dims.k})`;
+  const transformation = poche ? 'none' : `translate(${decalX}px, ${decalY}px) scale(${dims.k})`;
   useEffect(() => ecrirePalier(palier), [palier]);
 
   return (
     <SceneContexte.Provider value={scene}>
-      <div className={`scene-racine en-ligne ${dims.mode} ${palier}${reduit ? ' reduit' : ''}`} data-phase={vue ? vue.partie.phase : 'seuil'}>
+      <div
+        className={`scene-racine en-ligne ${dims.mode} ${palier}${reduit ? ' reduit' : ''}${poche ? ' poche' : ''}`}
+        data-phase={vue ? vue.partie.phase : 'seuil'}
+        data-couche={dims.couche || undefined}
+        data-clavier={dims.clavier || undefined}
+      >
         <DefinitionsSvg />
         <div id="stage">
           <div id="scene" style={{ transform: transformation, '--t0': transformation } as CSSProperties}>
+            {poche && vue && etat && (
+              <Barre
+                titre={
+                  <span className={`po-ligne ${enLigne ? 'ok' : 'coupe'}`}>
+                    <i aria-hidden="true" />
+                    Salon {vue.code}
+                  </span>
+                }
+                surMenu={() => setMenu(true)}
+              >
+                {(vue.partie.phase === 'parole' || vue.partie.phase === 'vote') && <BoutonCarnetPoche surOuvrir={() => setCarnet(true)} />}
+              </Barre>
+            )}
+            {poche && vue && !enLigne && (
+              <p className="po-coupure" role="status">
+                La ligne grésille. On rappelle le salon, ta place est gardée.
+              </p>
+            )}
             {contenu}
             {vue && carnet && (vue.partie.phase === 'parole' || vue.partie.phase === 'vote') && <Carnet partie={vue.partie} surFermer={() => setCarnet(false)} />}
-            <Atmosphere />
-            {vue && etat && <PlaqueSalon vue={vue} liaison={etat.liaison} surMenu={() => setMenu(true)} />}
-            {vue && menu && (
+            {!poche && <Atmosphere />}
+            {vue && etat && !poche && <PlaqueSalon vue={vue} liaison={etat.liaison} surMenu={() => setMenu(true)} />}
+            {vue && menu && poche && <MenuEnPoche vue={vue} {...actionsMenu} />}
+            {vue && menu && !poche && (
               <Menu
                 vue={vue}
-                surFermer={() => setMenu(false)}
-                surRegles={() => {
-                  setMenu(false);
-                  setRegles(true);
-                }}
-                surArriereBoutique={() => {
-                  setMenu(false);
-                  setArriere('son');
-                }}
-                surSalon={() => {
-                  envoyer({ t: 'au-salon' });
-                  setMenu(false);
-                }}
-                surQuitter={() => {
-                  envoyer({ t: 'partir' });
-                  setMenu(false);
-                  quitterTout();
-                }}
+                {...actionsMenu}
               />
             )}
             {regles && <Regles reglages={vue?.partie.reglages} surFermer={() => setRegles(false)} />}
@@ -432,10 +492,36 @@ export function AppEnLigne({ surQuitter }: { surQuitter: () => void }) {
   );
 }
 
+function MenuEnPoche({ vue, surQuitter, surSalon, surFermer, surRegles, surArriereBoutique }: Parameters<typeof Menu>[0]) {
+  const [note, setNote] = useState<string | null>(null);
+  const enManche = vue.partie.phase !== 'reglages';
+  return (
+    <MenuPoche
+      titre={`Salon ${vue.code}`}
+      surFermer={surFermer}
+      entrees={[
+        {
+          libelle: 'Inviter',
+          dit: note ?? `Le lien, ou le code ${vue.code} à voix haute`,
+          surClic: () =>
+            void partager(vue.code).then((r) => setNote(r === 'copie' ? 'Lien copié : colle-le dans la conversation' : r === 'rien' ? `Donne le code : ${vue.code}` : null)),
+        },
+        { libelle: 'Les règles', dit: 'Qui est qui, qui gagne, les points', surClic: surRegles },
+        { libelle: 'Son, confort et usages', dit: 'Volume, vibrations, grands caractères', surClic: surArriereBoutique },
+        ...(vue.hote === vue.moi && enManche
+          ? [{ libelle: 'Tout le monde au salon', dit: 'Arrêter la manche', confirmer: { question: 'La manche s’arrête là et personne ne marque.', oui: 'Oui, tout le monde au salon' }, surClic: surSalon }]
+          : []),
+        { libelle: 'Quitter le salon', dit: 'Rendre sa place', confirmer: { question: 'Tu rends ta place. Pour revenir, il faudra le code.', oui: 'Oui, quitter le salon' }, surClic: surQuitter },
+      ]}
+    />
+  );
+}
+
 function FinEnLigne({ cle, ...props }: { cle: string } & Omit<Parameters<typeof Fin>[0], 'instant'>) {
   const [instant] = useState(() => dejaJoue(cle));
   useEffect(() => marquerJoue(cle), [cle]);
-  return <Fin {...props} instant={instant} />;
+  const { poche } = useScene();
+  return poche ? <FinPoche {...props} instant={instant} /> : <Fin {...props} instant={instant} />;
 }
 
 function EliminationEnLigne({ cle, vue, attente, surContinuer }: { cle: string; vue: VueSalon; attente: string | null; surContinuer: () => void }) {

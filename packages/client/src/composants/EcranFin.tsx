@@ -36,7 +36,8 @@ export interface EcranFinProps {
   className?: string;
 }
 
-export function EcranFin({ id, verdict, chiffre, lignes, surRejouer, actions = [], children, className = '' }: EcranFinProps) {
+/** Partager le résultat : la feuille du téléphone, sinon le presse-papiers. */
+export function usePartageFin(id: string, verdict: string, chiffre: string) {
   const f = fiche(id);
   const [partage, setPartage] = useState<'prêt' | 'copié'>('prêt');
 
@@ -52,6 +53,13 @@ export function EcranFin({ id, verdict, chiffre, lignes, surRejouer, actions = [
       window.setTimeout(() => setPartage('prêt'), 2000);
     });
   };
+
+  return { partage, partager };
+}
+
+export function EcranFin({ id, verdict, chiffre, lignes, surRejouer, actions = [], children, className = '' }: EcranFinProps) {
+  const f = fiche(id);
+  const { partage, partager } = usePartageFin(id, verdict, chiffre);
 
   return (
     <section className={`arcade-fin ${className}`.trim()}>

@@ -35,7 +35,7 @@ import { ArriereBoutique, BoutonArriereBoutique, type Onglet, type ReglesTable }
 import { BoutonCarnet, Carnet } from './composants/Carnet.js';
 import { Atmosphere } from './composants/Decor.js';
 import { DefinitionsSvg } from './composants/Insignes.js';
-import { Accueil } from './ecrans/Accueil.js';
+import { Accueil, Regles } from './ecrans/Accueil.js';
 import { Ardoise } from './ecrans/Ardoise.js';
 import { Distribution } from './ecrans/Distribution.js';
 import { Elimination } from './ecrans/Elimination.js';
@@ -55,7 +55,27 @@ import {
 import { useAmbiance } from './lib/ambiance.js';
 import { useConfort } from './lib/confort.js';
 import { appliquerTable } from './lib/table.js';
+import { AccueilPoche } from './poche/Accueil.js';
+import { DistributionPoche } from './poche/Distribution.js';
+import { FinPoche } from './poche/Fin.js';
+import { MenuPoche } from './poche/Menu.js';
+import { ParolePoche } from './poche/Parole.js';
+import { Barre, BoutonCarnetPoche } from './poche/pieces.js';
+import { RegistrePoche } from './poche/Registre.js';
+import { useEcranAllume } from './poche/telephone.js';
+import { VotePoche } from './poche/Vote.js';
 import { SceneContexte, palierInitial, rythme, useDimensions, useMouvementReduit, type Scene } from './lib/scene.js';
+
+/** Les mêmes écrans, les mêmes données : ceux de la salle, et ceux qu'on tient dans la main. */
+const SALLE = { Accueil, Registre, Distribution, Parole, Vote, Fin };
+const POCHE: typeof SALLE = {
+  Accueil: AccueilPoche,
+  Registre: RegistrePoche,
+  Distribution: DistributionPoche,
+  Parole: ParolePoche,
+  Vote: VotePoche,
+  Fin: FinPoche,
+};
 
 function partieNeuve(): Partie {
   const graine = (Date.now() ^ Math.floor(Math.random() * 0x7fffffff)) >>> 0;
@@ -103,9 +123,15 @@ export function App({ surEnLigne, enLigneBientot = false }: { surEnLigne?: () =>
   rythme.reduit = reduit;
   /** L'arrière-boutique ouverte, et sur quel tiroir. */
   const [arriere, setArriere] = useState<Onglet | null>(null);
+  /** Au téléphone, le menu de la barre du haut, et les règles qu'il ouvre. */
+  const [menu, setMenu] = useState(false);
+  const [regles, setRegles] = useState(false);
   // Passé la porte, le bar bruisse (si on a allumé l'ambiance).
   useAmbiance(ecran === 'jeu');
   useConfort();
+  const { poche } = dims;
+  const E = poche ? POCHE : SALLE;
+  useEcranAllume(poche && ecran === 'jeu' && partie.phase !== 'reglages');
 
   // Chaque changement de la partie est rangé ; les noms du registre aussi.
   useEffect(() => {
@@ -184,7 +210,7 @@ export function App({ surEnLigne, enLigneBientot = false }: { surEnLigne?: () =>
   let contenu: ReactNode = null;
   if (ecran === 'accueil') {
     contenu = (
-      <Accueil
+      <E.Accueil
         membres={partie.joueurs.map((j) => j.nom)}
         surEnLigne={surEnLigne}
         enLigneBientot={enLigneBientot}
@@ -197,10 +223,10 @@ export function App({ surEnLigne, enLigneBientot = false }: { surEnLigne?: () =>
       />
     );
   } else if (revoir && m && (partie.phase === 'parole' || partie.phase === 'vote')) {
-    contenu = <Distribution partie={partie} revoir surVu={() => undefined} surCommencer={() => undefined} surRetour={() => setRevoir(false)} />;
+    contenu = <E.Distribution partie={partie} revoir surVu={() => undefined} surCommencer={() => undefined} surRetour={() => setRevoir(false)} />;
   } else if (scrutin && (partie.phase === 'vote' || partie.phase === 'elimination')) {
     contenu = (
-      <Vote
+      <E.Vote
         partie={partie}
         scrutin={scrutin}
         surDesigner={() => undefined}
@@ -216,7 +242,7 @@ export function App({ surEnLigne, enLigneBientot = false }: { surEnLigne?: () =>
     switch (partie.phase) {
       case 'reglages':
         contenu = (
-          <Registre
+          <E.Registre
             partie={partie}
             agir={agir}
             palier={palier}
@@ -235,7 +261,7 @@ export function App({ surEnLigne, enLigneBientot = false }: { surEnLigne?: () =>
         break;
       case 'distribution':
         contenu = (
-          <Distribution
+          <E.Distribution
             key={m?.numero}
             partie={partie}
             revoir={false}
@@ -251,7 +277,7 @@ export function App({ surEnLigne, enLigneBientot = false }: { surEnLigne?: () =>
         break;
       case 'parole':
         contenu = m && (
-          <Parole
+          <E.Parole
             partie={partie}
             pos={pos}
             surSuivant={() => setParole({ manche: m.numero, tour: m.tour, pos: Math.min(pos + 1, ordreDeParole(partie).length - 1) })}
@@ -269,7 +295,7 @@ export function App({ surEnLigne, enLigneBientot = false }: { surEnLigne?: () =>
         break;
       case 'vote':
         contenu = (
-          <Vote
+          <E.Vote
             key={`${m?.numero}-${m?.tour}-${m?.vote?.tourDeVote}`}
             partie={partie}
             scrutin={null}
@@ -313,7 +339,7 @@ export function App({ surEnLigne, enLigneBientot = false }: { surEnLigne?: () =>
         break;
       case 'fin':
         contenu = (
-          <Fin
+          <E.Fin
             key={m?.numero}
             partie={partie}
             instant={repris}
@@ -336,6 +362,12 @@ export function App({ surEnLigne, enLigneBientot = false }: { surEnLigne?: () =>
     ['parole', 'vote', 'elimination', 'ardoise', 'fin'].includes(partie.phase) &&
     (partie.phase !== 'elimination' || verdictVu === cleElimination);
 
+  const enManche = ecran === 'jeu' && partie.phase !== 'reglages';
+  const auMenu = (suite: () => void) => () => {
+    setMenu(false);
+    suite();
+  };
+
   // Les usages de la table : réglables aux réglages seulement, lus pendant la manche.
   const table: ReglesTable = {
     reglages: partie.reglages,
@@ -348,20 +380,50 @@ export function App({ surEnLigne, enLigneBientot = false }: { surEnLigne?: () =>
   const scene: Scene = useMemo(() => ({ ...dims, palier, reduit }), [dims, palier, reduit]);
   const decalX = (window.innerWidth - dims.W * dims.k) / 2;
   const decalY = (window.innerHeight - dims.H * dims.k) / 2;
-  const transformation = `translate(${decalX}px, ${decalY}px) scale(${dims.k})`;
+  const transformation = poche ? 'none' : `translate(${decalX}px, ${decalY}px) scale(${dims.k})`;
 
   return (
     <SceneContexte.Provider value={scene}>
-      <div className={`scene-racine ${dims.mode} ${palier}${reduit ? ' reduit' : ''}`} data-phase={ecran === 'accueil' ? 'accueil' : partie.phase}>
+      <div
+        className={`scene-racine ${dims.mode} ${palier}${reduit ? ' reduit' : ''}${poche ? ' poche' : ''}`}
+        data-phase={ecran === 'accueil' ? 'accueil' : partie.phase}
+        data-couche={dims.couche || undefined}
+        data-clavier={dims.clavier || undefined}
+      >
         <DefinitionsSvg />
         <div id="stage">
           <div id="scene" style={{ transform: transformation, '--t0': transformation } as CSSProperties}>
+            {poche && enManche && m && (
+              <Barre
+                titre={partie.phase === 'parole' ? `Manche ${m.numero}, tour ${m.tour}` : `Manche ${m.numero}`}
+                surMenu={() => setMenu(true)}
+              >
+                {avecCarnet && <BoutonCarnetPoche surOuvrir={() => setCarnetOuvert(true)} />}
+              </Barre>
+            )}
             {contenu}
-            {avecCarnet && <BoutonCarnet surOuvrir={() => setCarnetOuvert(true)} />}
+            {avecCarnet && !poche && <BoutonCarnet surOuvrir={() => setCarnetOuvert(true)} />}
             {avecCarnet && carnetOuvert && <Carnet partie={partie} surFermer={() => setCarnetOuvert(false)} />}
-            {avecCle && <BoutonArriereBoutique surOuvrir={() => setArriere('son')} />}
+            {menu && poche && enManche && (
+              <MenuPoche
+                titre="Le bar"
+                surFermer={() => setMenu(false)}
+                entrees={[
+                  { libelle: 'Les règles', dit: 'Qui est qui, qui gagne, les points', surClic: auMenu(() => setRegles(true)) },
+                  { libelle: 'Son, confort et usages', dit: 'Volume, vibrations, grands caractères', surClic: auMenu(() => setArriere('son')) },
+                  {
+                    libelle: 'Retourner au registre',
+                    dit: 'Changer les membres ou la soirée',
+                    confirmer: { question: 'La manche s’arrête là et personne ne marque.', oui: 'Oui, retourner au registre' },
+                    surClic: auMenu(allerAuRegistre),
+                  },
+                ]}
+              />
+            )}
+            {regles && <Regles reglages={partie.reglages} surFermer={() => setRegles(false)} />}
+            {avecCle && !poche && <BoutonArriereBoutique surOuvrir={() => setArriere('son')} />}
             {arriere && <ArriereBoutique onglet={arriere} table={table} surFermer={() => setArriere(null)} />}
-            <Atmosphere />
+            {!poche && <Atmosphere />}
             {erreur && (
               <div className="bandeau-erreur" role="alert" onClick={() => setErreur(null)}>
                 {erreur}

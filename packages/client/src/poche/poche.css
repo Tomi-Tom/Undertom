@@ -1,0 +1,2127 @@
+/* ===================== Undertom, dans la main =====================
+   Les écrans du téléphone, composés dans ses propres pixels : rien n'est
+   réduit d'un bloc. Tout est sous `.poche`, posé par la racine quand on tient
+   vraiment un téléphone ; la salle (ordinateur, télévision, tablette) n'en
+   voit rien. `data-couche` : le téléphone est couché ; `data-clavier` : son
+   clavier est ouvert. */
+
+.poche {
+  --papier: #efe3c6;
+  --velours-sombre: #123a2c;
+  --marge: 16px;
+}
+.poche #stage {
+  background: var(--laque);
+}
+.poche #scene {
+  left: 0;
+  top: var(--po-decalage, 0px);
+  width: 100%;
+  height: var(--po-haut, 100dvh);
+  display: flex;
+  flex-direction: column;
+}
+.poche button {
+  touch-action: manipulation;
+}
+
+/* ---------- Le laiton : assez clair pour que l'encre s'y lise d'un coup d'œil ---------- */
+.poche .laiton {
+  min-height: 60px;
+  padding: 6px 18px 4px;
+  font-size: 19px;
+  line-height: 1.15;
+  letter-spacing: 0.02em;
+  background: linear-gradient(180deg, #f8e3a4 0%, #dfbc68 40%, #cda650 64%, #ecd08a 100%);
+}
+.poche .laiton:disabled {
+  filter: none;
+  background: #332c25;
+  color: #cfc3a6;
+  text-shadow: none;
+}
+.poche .cuivre {
+  min-height: 56px;
+  padding: 6px 16px 4px;
+  font-size: 18px;
+  line-height: 1.15;
+  letter-spacing: 0.02em;
+  color: #f7e3ae;
+  background: #15110e;
+  touch-action: manipulation;
+}
+.poche .filet {
+  min-height: 48px;
+  padding: 0 10px;
+  font-size: 16px;
+  line-height: 1.15;
+  color: #f7e3ae;
+}
+.poche .filet:disabled,
+.poche .cuivre:disabled {
+  opacity: 0.55;
+}
+.po-principal,
+.po-large {
+  width: 100%;
+}
+.po-deux {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: 100%;
+  text-align: center;
+}
+.poche .po-deux small {
+  font: 500 15px/1.15 var(--texte);
+  letter-spacing: 0;
+}
+
+.poche .porte-privee > span {
+  align-items: center;
+  text-align: center;
+}
+
+/* ---------- La barre du haut ---------- */
+.po-barre {
+  flex: none;
+  position: relative;
+  z-index: 3;
+  display: grid;
+  grid-template-columns: minmax(64px, 1fr) auto minmax(64px, 1fr);
+  align-items: center;
+  min-height: calc(48px + env(safe-area-inset-top));
+  padding: env(safe-area-inset-top) max(4px, env(safe-area-inset-right)) 0 max(4px, env(safe-area-inset-left));
+  background: #0b0908;
+  border-bottom: 1px solid rgb(201 162 74 / 0.45);
+}
+.po-barre-bouton {
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 48px;
+  height: 48px;
+  padding: 0 12px;
+  border: 0;
+  background: none;
+  font: 600 15px/1 var(--texte);
+  color: var(--laiton-clair);
+}
+.po-barre-bouton svg {
+  width: 24px;
+  height: 24px;
+}
+.po-barre-titre {
+  margin: 0;
+  font: 600 15px/1.1 var(--texte);
+  color: var(--ivoire);
+  white-space: nowrap;
+}
+.po-barre-droite {
+  justify-self: end;
+}
+[data-clavier] .po-barre {
+  display: none;
+}
+.po-ligne {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.po-ligne i {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #6fd3a0;
+}
+.po-ligne.coupe i {
+  background: none;
+  box-shadow: inset 0 0 0 2px #ff9d8a;
+}
+.po-coupure {
+  flex: none;
+  margin: 0;
+  padding: 9px 14px 7px;
+  background: #f3d9a4;
+  color: #2a1405;
+  font: 600 15px/1.25 var(--texte);
+  text-align: center;
+}
+
+/* ---------- L'écran ---------- */
+.po-vue {
+  position: relative;
+  flex: 1 1 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: var(--laque);
+}
+.po-laque,
+.po-guichet {
+  background:
+    linear-gradient(90deg, transparent calc(50% - 1px), rgb(201 162 74 / 0.12) 0 calc(50% + 1px), transparent 0),
+    radial-gradient(ellipse 90% 60% at 50% 30%, #231c17, #0c0a09 80%);
+}
+.po-velours {
+  background:
+    repeating-linear-gradient(90deg, rgb(0 0 0 / 0.42) 0 3px, transparent 3px 52px, rgb(0 0 0 / 0.18) 52px 64px),
+    radial-gradient(ellipse 100% 60% at 50% 20%, #1a4b39, #0a241b 75%);
+}
+.poche .po-papier {
+  background: linear-gradient(90deg, #e6d8b6, #f3e9d1 9%, var(--papier));
+  color: var(--encre);
+}
+.po-entete {
+  flex: none;
+  padding: 14px var(--marge) 10px;
+  text-align: center;
+}
+.po-entete h2 {
+  margin: 0;
+  font: 400 clamp(25px, 7.4vw, 31px) / 1.08 var(--titre);
+  color: var(--ivoire);
+  text-wrap: balance;
+}
+.po-entete p {
+  margin: 7px auto 0;
+  max-width: 34em;
+  font: 500 16px/1.3 var(--texte);
+  color: #e9dcbd;
+  text-wrap: balance;
+}
+.po-papier .po-entete h2 {
+  color: #2a1e12;
+}
+.po-papier .po-entete p {
+  color: #4a3a28;
+}
+.po-pied {
+  flex: none;
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 6px;
+  padding: 8px max(var(--marge), env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(var(--marge), env(safe-area-inset-left));
+}
+.po-pied.cote-a-cote {
+  flex-direction: row;
+  justify-content: space-between;
+}
+.po-secondaires {
+  display: flex;
+  justify-content: space-around;
+  flex-wrap: wrap;
+}
+.po-attente {
+  margin: 0;
+  padding: 12px 6px;
+  font: 500 17px/1.3 var(--texte);
+  text-align: center;
+  color: #f0e4c6;
+}
+.po-papier .po-attente {
+  color: #3a2c1c;
+}
+
+/* ---------- Une plaque de membre, et la tablée ---------- */
+.po-tablee {
+  flex: 0 1 auto;
+  min-height: 0;
+  margin: auto 0;
+  padding: 6px var(--marge) 8px;
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(var(--colonnes), minmax(0, 1fr));
+  gap: 8px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.po-tablee > li {
+  display: grid;
+  min-width: 0;
+}
+.po-membre {
+  position: relative;
+  display: grid !important;
+  grid-template-columns: 34px minmax(0, 1fr);
+  align-items: center;
+  align-content: center;
+  gap: 0 9px;
+  width: 100%;
+  min-height: 52px;
+  margin: 0;
+  padding: 6px 9px 6px 11px;
+  border: 1px solid rgb(201 162 74 / 0.5);
+  border-left: 5px solid var(--c);
+  background: linear-gradient(160deg, #221c17, #100d0b 75%);
+  color: var(--ivoire);
+  text-align: left;
+  transition: opacity 0.2s, transform 0.2s cubic-bezier(0.3, 1.5, 0.5, 1), box-shadow 0.2s;
+}
+.po-medaille {
+  display: block;
+  width: 34px;
+  height: 34px;
+  padding: 7px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 38% 32%, #3a332b, #120f0d 70%);
+  box-shadow: 0 0 0 1.5px var(--laiton);
+  color: var(--c);
+}
+.po-membre .po-medaille {
+  grid-row: 1 / span 2;
+}
+.po-membre-nom {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  font: 600 17px/1.12 var(--texte);
+  overflow-wrap: anywhere;
+  hyphens: auto;
+}
+.po-membre:has(.po-membre-note) .po-membre-nom {
+  grid-row: 1;
+  align-self: end;
+}
+.po-membre-note {
+  grid-column: 2;
+  grid-row: 2;
+  align-self: start;
+  margin-top: 2px;
+  font: 500 14px/1.1 var(--texte);
+  color: #e3cf9c;
+}
+/* Peu de monde : de vraies cartes, qu'on reconnaît de loin. */
+.po-tablee[data-large] {
+  gap: 10px;
+}
+.po-tablee[data-large] .po-membre {
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
+  align-content: center;
+  gap: 8px 0;
+  min-height: clamp(82px, calc((var(--po-haut, 660px) - 390px) / 3), 132px);
+  padding: 10px 8px 8px;
+  border-left-width: 1px;
+  border-top: 8px solid var(--c);
+  text-align: center;
+}
+.po-tablee[data-large] .po-medaille {
+  grid-row: auto;
+  width: 44px;
+  height: 44px;
+  padding: 9px;
+}
+.po-tablee[data-large] .po-membre-nom,
+.po-tablee[data-large] .po-membre-note {
+  grid-column: 1;
+  grid-row: auto;
+}
+.po-tablee[data-large] .po-membre-nom {
+  font: 400 20px/1.1 var(--titre);
+}
+.po-tablee[data-large] > li:last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+  justify-self: center;
+  width: calc(50% - 5px);
+}
+[data-couche] .po-tablee[data-large] > li:last-child:nth-child(odd) {
+  grid-column: auto;
+  width: auto;
+  justify-self: stretch;
+}
+/* Vingt : trois colonnes, l'insigne en médaillon, le nom entier dessous. */
+.po-tablee[data-serre] {
+  grid-auto-rows: max-content;
+  gap: 6px;
+  padding-inline: 10px;
+}
+.po-tablee[data-serre] .po-membre {
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
+  gap: 3px 0;
+  min-height: 56px;
+  padding: 5px 3px 4px;
+  border-left-width: 1px;
+  border-top: 4px solid var(--c);
+  text-align: center;
+}
+.po-tablee[data-serre] .po-medaille {
+  grid-row: auto;
+  width: 24px;
+  height: 24px;
+  padding: 4px;
+}
+.po-tablee[data-serre] .po-membre-nom,
+.po-tablee[data-serre] .po-membre-note {
+  grid-column: 1;
+  grid-row: auto;
+}
+.po-tablee[data-serre] .po-membre-nom {
+  font-size: 15px;
+}
+.po-tablee.designe .po-membre:not(.vise) {
+  border-color: rgb(201 162 74 / 0.25);
+  border-top-color: var(--c);
+  border-left-color: var(--c);
+  background: #0f0d0b;
+}
+.po-membre.vise {
+  z-index: 1;
+  border-color: var(--laiton-clair);
+  background: linear-gradient(170deg, #f8e3a4, #d9b661);
+  color: #1b1208;
+  box-shadow: 0 8px 22px rgb(0 0 0 / 0.6), 0 0 0 3px var(--laiton-clair);
+  transform: scale(1.03);
+}
+.po-membre.vise .po-membre-note {
+  color: #2f200c;
+}
+.po-membre.entre::after {
+  content: '';
+  position: absolute;
+  right: 7px;
+  top: 7px;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: #050404;
+  box-shadow: inset 0 0 0 1.5px var(--laiton);
+}
+.po-membre.hors-ligne {
+  border-style: dashed;
+}
+.po-membre.hors-ligne .po-medaille {
+  filter: grayscale(1);
+}
+.po-membre.raye {
+  background: #7d1420;
+  color: #fff3dc;
+  border-color: #7d1420;
+}
+button.po-membre:active {
+  transform: scale(0.97);
+}
+
+/* ---------- Le judas : le geste du jeu ---------- */
+.po-approche {
+  flex: none;
+  padding: 14px var(--marge) 8px;
+  text-align: center;
+}
+.po-approche > p {
+  margin: 0;
+  font: 500 17px/1.2 var(--texte);
+  color: #f0e4c6;
+}
+.po-approche h2 {
+  margin: 6px 0 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  font: 400 clamp(30px, 10vw, 42px) / 1.02 var(--titre);
+  color: #fff3d0;
+}
+.po-approche h2 > span:last-child {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.po-approche .po-medaille {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  padding: 9px;
+}
+.po-avancee {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 9px;
+  font: 500 15px/1.1 var(--texte);
+  color: #e9dcbd;
+}
+.po-jauge {
+  position: relative;
+  width: 84px;
+  height: 6px;
+  background: #2b241d;
+  box-shadow: 0 0 0 1px rgb(201 162 74 / 0.5);
+}
+.po-jauge::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--laiton-clair);
+  transform: scaleX(var(--part, 0));
+  transform-origin: 0 50%;
+}
+.poche .po-judas {
+  --course: 0;
+  flex: 1 1 0;
+  width: auto;
+  height: auto;
+  min-height: 176px;
+  max-height: 380px;
+  margin: auto 10px;
+  align-self: stretch;
+  touch-action: none;
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.poche .po-judas:focus-visible {
+  outline: none;
+}
+.poche .po-judas:focus-visible .plaque {
+  filter: brightness(1.12);
+}
+.poche .po-judas .plaque {
+  clip-path: polygon(18px 0, calc(100% - 18px) 0, 100% 18px, 100% calc(100% - 18px), calc(100% - 18px) 100%, 18px 100%, 0 calc(100% - 18px), 0 18px);
+}
+.poche .po-judas .plaque::before {
+  clip-path: none;
+  inset: 7px;
+}
+.poche .po-judas .fente,
+.poche .po-judas .lueur {
+  left: 16px;
+  right: 16px;
+  top: 16px;
+  bottom: 94px;
+}
+.poche .po-judas .derriere {
+  padding: 4px 10px;
+  background: radial-gradient(ellipse 90% 120% at 50% 55%, #ffe0a6, #f4bd6c 55%, #e0a04f);
+}
+.poche .po-judas .chuchote {
+  font-size: 18px;
+  opacity: 1;
+}
+.poche .po-judas .mot-secret {
+  max-width: 100%;
+  white-space: normal;
+  line-height: 1.02;
+  text-wrap: balance;
+}
+.poche .po-judas .mot-ardoise {
+  max-width: 100%;
+  margin-top: 6px;
+  font-size: 17px;
+}
+.poche .po-judas .volet,
+.poche .po-judas.ouvert .volet {
+  transform: translateX(calc(var(--course) * 101%));
+  transition: transform 0.16s cubic-bezier(0.3, 0.9, 0.4, 1);
+}
+.poche .po-judas.tenu .volet,
+.poche .po-judas.tenu .po-poignee {
+  transition: none;
+}
+.po-rail {
+  container-type: inline-size;
+  position: absolute;
+  left: 16px;
+  right: 16px;
+  bottom: 14px;
+  height: 68px;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  background: #1a120a;
+  box-shadow: inset 0 0 0 2px #4b3511, inset 0 5px 12px rgb(0 0 0 / 0.8);
+}
+.po-poignee {
+  position: relative;
+  z-index: 1;
+  width: 92px;
+  height: 56px;
+  background:
+    repeating-linear-gradient(90deg, transparent 0 7px, rgb(60 38 8 / 0.55) 7px 9px) 50% 50% / 45px 26px no-repeat,
+    linear-gradient(180deg, #fbeab4, #d6b05a 45%, #a67d30 75%, #e6c878);
+  box-shadow: 0 4px 9px rgb(0 0 0 / 0.65), inset 0 0 0 1px rgb(60 38 8 / 0.6);
+  transform: translateX(calc(var(--course) * min(92px, (100cqw - 100px) / 2)));
+  transition: transform 0.16s cubic-bezier(0.3, 0.9, 0.4, 1);
+}
+.po-fleche {
+  justify-self: center;
+  width: 15px;
+  height: 15px;
+  border: solid #f0d590;
+  border-width: 3px 3px 0 0;
+  transform: rotate(45deg);
+}
+.po-fleche.g {
+  transform: rotate(-135deg);
+}
+.poche:not(.reduit) .po-judas:not(.tenu, .ouvert) .po-fleche.d {
+  animation: po-invite 2.4s ease-in-out infinite;
+}
+.poche:not(.reduit) .po-judas:not(.tenu, .ouvert) .po-fleche.g {
+  animation: po-invite-g 2.4s ease-in-out infinite;
+}
+@keyframes po-invite {
+  0%, 55%, 100% { translate: 0; }
+  75% { translate: 9px; }
+}
+@keyframes po-invite-g {
+  0%, 55%, 100% { translate: 0; }
+  75% { translate: -9px; }
+}
+.po-consigne {
+  flex: none;
+  margin: 0;
+  padding: 10px var(--marge) 2px;
+  min-height: 52px;
+  font: 500 16px/1.3 var(--texte);
+  text-align: center;
+  color: #f0e4c6;
+  text-wrap: balance;
+}
+.po-maintenir {
+  touch-action: none !important;
+  -webkit-touch-callout: none;
+}
+.poche:not(.reduit) .po-guichet {
+  animation: po-arrive 0.28s cubic-bezier(0.2, 0.8, 0.3, 1);
+}
+@keyframes po-arrive {
+  from { transform: translateX(28px); opacity: 0; }
+}
+
+/* ---------- La porte ---------- */
+.po-accueil {
+  background:
+    linear-gradient(180deg, transparent 30%, #0a0b0d 72%),
+    radial-gradient(ellipse 80% 45% at 50% 30%, rgb(255 190 110 / 0.2), transparent 70%),
+    linear-gradient(90deg, rgb(0 0 0 / 0.5) 0 2px, transparent 2px) 0 0 / 62px 26px,
+    linear-gradient(0deg, rgb(0 0 0 / 0.55) 0 2px, transparent 2px) 0 0 / 62px 26px,
+    #1d1417;
+}
+.po-tete {
+  flex: none;
+  position: relative;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 52px;
+  padding: max(4px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right)) 0 max(10px, env(safe-area-inset-left));
+}
+.po-seuil-porte {
+  position: relative;
+  flex: 1 1 0;
+  min-height: 0;
+  overflow: hidden;
+  -webkit-mask: linear-gradient(#000 78%, transparent);
+  mask: linear-gradient(#000 78%, transparent);
+}
+.poche .porte {
+  container-type: inline-size;
+  position: absolute;
+  left: 50%;
+  top: 0;
+  width: min(78vw, 330px, calc((var(--po-haut) - 300px) * 0.86));
+  height: auto;
+  aspect-ratio: 206 / 330;
+  translate: -50%;
+}
+.poche .imposte .titre-verre {
+  font-size: 14cqw;
+  top: 17%;
+}
+.poche .imposte .sous-verre {
+  font-size: max(14px, 4.6cqw);
+  letter-spacing: 0.02em;
+  bottom: 20%;
+  color: #f7dd96;
+}
+.po-bulle {
+  position: absolute;
+  z-index: 4;
+  left: 50%;
+  top: 44%;
+  padding: 10px 14px 18px;
+  background: var(--ivoire);
+  color: var(--encre);
+  font: italic 600 18px/1.15 var(--plume);
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  clip-path: polygon(0 0, 100% 0, 100% 76%, 34% 76%, 18% 100%, 20% 76%, 0 76%);
+  transition: opacity 0.18s;
+}
+.po-bulle.on {
+  opacity: 1;
+}
+.po-entrees {
+  flex: none;
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 0 max(var(--marge), env(safe-area-inset-right)) max(6px, env(safe-area-inset-bottom)) max(var(--marge), env(safe-area-inset-left));
+}
+.po-accroche {
+  margin: 4px 0 2px;
+  font: 500 16px/1.3 var(--texte);
+  text-align: center;
+  color: #f0e4c6;
+  text-wrap: balance;
+}
+.po-entrees .laiton,
+.po-entrees .cuivre {
+  min-height: 64px;
+}
+.po-avec-cle {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+.po-avec-cle .cle {
+  width: 20px;
+  height: 20px;
+}
+
+/* ---------- Le registre et le salon : une page ivoire ---------- */
+.po-encre,
+.po-encre-nu {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 50px;
+  padding: 4px 14px 2px;
+  border: 1.5px solid #2a1e12;
+  background: rgb(255 255 255 / 0.25);
+  font: 600 16px/1.15 var(--texte);
+  letter-spacing: 0;
+  color: #2a1e12;
+  text-decoration: none;
+}
+.po-encre-nu {
+  border: 0;
+  background: none;
+  padding-left: 6px;
+}
+.po-encre.plein {
+  background: #2a1e12;
+  color: #f8e3a4;
+}
+.po-encre:active {
+  background: #d9c698;
+}
+.po-encre.plein:active {
+  background: #4a3620;
+}
+.poche .po-papier :focus-visible {
+  outline-color: #2a1e12;
+}
+.po-papier .po-tete {
+  --arcade-encre: #2a1e12;
+  --arcade-fond: transparent;
+  --arcade-trait: rgb(42 30 18 / 0.5);
+}
+.po-page {
+  flex: 1 1 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.po-page .po-entete {
+  padding-top: 2px;
+}
+.po-page .po-tablee {
+  flex: none;
+  margin: 0;
+  overflow: visible;
+}
+.po-page > .po-encre {
+  margin: 8px var(--marge);
+}
+.po-pied-registre {
+  gap: 8px;
+  background: #e6d6b1;
+  border-top: 1.5px solid rgb(42 30 18 / 0.55);
+}
+.po-erreur {
+  margin: 0;
+  font: 600 15px/1.25 var(--texte);
+  text-align: center;
+  color: #ffd1c2;
+}
+.po-erreur:empty {
+  display: none;
+}
+.po-papier .po-erreur {
+  color: #7d1420;
+}
+.po-inscrire {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px;
+}
+.po-inscrire input,
+.po-champ input,
+.po-dire input {
+  width: 100%;
+  min-width: 0;
+  min-height: 52px;
+  padding: 4px 12px 2px;
+  border: 1.5px solid #2a1e12;
+  border-radius: 0;
+  background: #fbf5e4;
+  color: #1b1208;
+  font: 600 19px/1.2 var(--texte);
+}
+.po-inscrire input::placeholder,
+.po-champ input::placeholder,
+.po-dire input::placeholder {
+  color: #6a5a44;
+  opacity: 1;
+}
+.po-inscrire input:focus,
+.po-champ input:focus,
+.po-dire input:focus {
+  outline: 3px solid #b8862b;
+  outline-offset: 0;
+}
+.po-soiree {
+  flex-direction: column;
+  gap: 3px;
+}
+.po-soiree b {
+  font: 400 18px/1 var(--titre);
+}
+.po-soiree span {
+  font: 500 15px/1.15 var(--texte);
+}
+.po-conseil {
+  margin: 0;
+  padding: 8px var(--marge);
+  font: 500 16px/1.3 var(--texte);
+  text-align: center;
+  color: #4a3a28;
+  text-wrap: balance;
+}
+.po-invitation {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px max(12px, env(safe-area-inset-right)) 10px max(var(--marge), env(safe-area-inset-left));
+  background: #2a1e12;
+  color: #f8e3a4;
+  --arcade-encre: #f8e3a4;
+}
+.po-invitation > div:first-child {
+  flex: 1;
+}
+.po-invitation span {
+  display: block;
+  font: 500 14px/1.1 var(--texte);
+}
+.po-invitation strong {
+  font: 400 clamp(34px, 11vw, 44px) / 1 var(--titre);
+  letter-spacing: 0.1em;
+}
+.po-invitation .po-encre.plein {
+  background: #f0d590;
+  border-color: #f0d590;
+  color: #241808;
+  font-size: 17px;
+}
+
+/* Les lignes du registre, qui attendent des noms. */
+.po-page {
+  background: repeating-linear-gradient(180deg, transparent 0 51px, rgb(42 30 18 / 0.2) 51px 52px);
+  background-attachment: local;
+}
+.poche .arcade-lien {
+  align-self: flex-start;
+  font-size: 14px;
+}
+
+/* ---------- Les feuilles tirées du bas ---------- */
+.poche .voile {
+  position: fixed;
+  inset: auto 0 auto 0;
+  top: var(--po-decalage, 0px);
+  height: var(--po-haut, 100dvh);
+  background: rgb(5 4 3 / 0.78);
+}
+.poche .voile > [role='dialog'] {
+  position: absolute;
+  inset: auto 0 0 0;
+  width: auto;
+  max-height: calc(100% - 14px - env(safe-area-inset-top));
+  transform: none;
+  box-shadow: 0 -2px 0 var(--laiton), 0 -20px 50px rgb(0 0 0 / 0.7);
+}
+.poche:not(.reduit) .voile > [role='dialog'] {
+  animation: po-monte 0.24s cubic-bezier(0.2, 0.8, 0.3, 1);
+}
+@keyframes po-monte {
+  from { transform: translateY(40%); opacity: 0.4; }
+}
+.po-feuille {
+  display: flex;
+  flex-direction: column;
+  background: #14100d;
+  color: var(--ivoire);
+}
+.po-feuille-tete {
+  flex: none;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0 10px;
+  padding: 16px 8px 8px var(--marge);
+  touch-action: none;
+}
+.po-feuille-tete::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 7px;
+  width: 44px;
+  height: 4px;
+  margin-left: -22px;
+  background: rgb(201 162 74 / 0.8);
+}
+.po-feuille-tete h2 {
+  margin: 0;
+  font: 400 25px/1.1 var(--titre);
+}
+.po-feuille-tete p {
+  grid-column: 1 / -1;
+  margin: 2px 8px 0 0;
+  font: 500 16px/1.3 var(--texte);
+}
+.po-fermer {
+  min-width: 48px;
+  min-height: 48px;
+  padding: 0 10px;
+  border: 0;
+  background: none;
+  font: 600 16px/1 var(--texte);
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 5px;
+}
+.po-feuille-corps {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 4px var(--marge) max(18px, env(safe-area-inset-bottom));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.po-feuille-corps > * {
+  flex: none;
+}
+.po-feuille-corps .po-tablee {
+  padding: 0;
+  overflow: visible;
+}
+.po-question {
+  margin: 0 0 4px;
+  font: 500 18px/1.35 var(--texte);
+}
+.po-menu {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.po-menu button {
+  width: 100%;
+  min-height: 60px;
+  padding: 8px 4px;
+  border: 0;
+  border-top: 1px solid rgb(201 162 74 / 0.4);
+  background: none;
+  text-align: left;
+}
+.po-menu b {
+  display: block;
+  font: 600 18px/1.2 var(--texte);
+  color: #f7e3ae;
+}
+.po-menu span {
+  display: block;
+  margin-top: 2px;
+  font: 400 15px/1.25 var(--texte);
+  color: #e3d6b8;
+}
+.po-dose {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 52px 34px 52px;
+  align-items: center;
+  gap: 4px;
+}
+.po-dose b {
+  display: block;
+  font: 400 20px/1.1 var(--titre);
+}
+.po-dose span {
+  font: 500 15px/1.2 var(--texte);
+}
+.po-dose button {
+  height: 50px;
+  border: 1.5px solid #2a1e12;
+  background: rgb(255 255 255 / 0.3);
+  font: 600 26px/1 var(--texte);
+  color: #2a1e12;
+}
+.po-dose button:disabled {
+  opacity: 0.35;
+}
+.po-dose output {
+  font: 400 26px/1 var(--titre);
+  text-align: center;
+}
+.po-feuille .po-conseil {
+  padding: 0;
+  text-align: left;
+}
+.po-choix {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.po-choix legend {
+  padding: 0 0 5px;
+  font: 600 16px/1.2 var(--texte);
+}
+.po-choix > div {
+  display: flex;
+  border: 1.5px solid #2a1e12;
+}
+.po-choix button {
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 48px;
+  padding: 3px 2px 0;
+  border: 0;
+  border-left: 1px solid rgb(42 30 18 / 0.5);
+  background: rgb(255 255 255 / 0.25);
+  font: 600 15px/1.1 var(--texte);
+  color: #2a1e12;
+}
+.po-choix button:first-child {
+  border-left: 0;
+}
+.po-choix button[aria-pressed='true'] {
+  background: #2a1e12;
+  color: #f8e3a4;
+}
+
+/* ---------- Le comptoir ---------- */
+.po-comptoir {
+  background:
+    linear-gradient(0deg, #14100d 0 30%, transparent 30.2%),
+    linear-gradient(0deg, transparent 30%, #c9a24a 30.1% 30.6%, transparent 30.7%),
+    radial-gradient(ellipse 80% 45% at 50% 22%, rgb(255 199 115 / 0.2), transparent 75%),
+    repeating-linear-gradient(90deg, #14100d 0 34px, #191410 34px 40px);
+}
+.poche .po-comptoir .lampe {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  pointer-events: none;
+}
+.po-orateur {
+  position: relative;
+  z-index: 1;
+  flex: 1 1 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 10px var(--marge);
+  text-align: center;
+}
+.po-orateur .po-medaille {
+  width: 76px;
+  height: 76px;
+  padding: 16px;
+}
+.po-orateur h2 {
+  margin: 0;
+  max-width: 100%;
+  font: 400 min(74px, 17vw, calc((100vw - 32px) / var(--lettres, 6) / 0.66)) / 1 var(--titre);
+  color: #fff3d0;
+  overflow-wrap: anywhere;
+}
+.po-orateur p {
+  margin: 0;
+  max-width: 21em;
+  font: 500 18px/1.3 var(--texte);
+  color: #f0e4c6;
+  text-wrap: balance;
+}
+.poche:not(.reduit) .po-orateur {
+  animation: po-arrive 0.3s cubic-bezier(0.2, 0.9, 0.3, 1.05);
+}
+.po-champ {
+  flex: none;
+  position: relative;
+  z-index: 1;
+  padding: 4px var(--marge);
+}
+.po-champ label {
+  display: block;
+  margin-bottom: 5px;
+  font: 500 15px/1.1 var(--texte);
+  color: #f0e4c6;
+}
+.po-champ.grand label {
+  font-size: 17px;
+}
+.po-champ.grand input {
+  min-height: 58px;
+  font-size: 22px;
+}
+.po-champ .po-erreur {
+  margin-top: 8px;
+}
+.po-ordre {
+  flex: none;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 5px;
+  margin: 0;
+  padding: 10px var(--marge) 0;
+  list-style: none;
+}
+.po-ordre li {
+  width: 26px;
+  height: 26px;
+  opacity: 0.75;
+}
+.po-ordre .passe {
+  opacity: 0.3;
+}
+.po-ordre .actif {
+  opacity: 1;
+  border-radius: 50%;
+  box-shadow: 0 0 0 3px #14100d, 0 0 0 5px var(--laiton-clair);
+}
+.poche .minuteur {
+  position: absolute;
+  z-index: 2;
+  inset: 10px 12px auto auto;
+  width: 66px;
+  height: 66px;
+}
+.poche .minuteur .chiffre {
+  font-size: 24px;
+}
+[data-clavier] .po-orateur {
+  gap: 4px;
+}
+[data-clavier] .po-orateur .po-medaille,
+[data-clavier] .po-orateur p {
+  display: none;
+}
+[data-clavier] .po-orateur h2 {
+  font-size: 32px;
+}
+[data-clavier] .po-pied {
+  padding-bottom: 8px;
+}
+
+/* En ligne : ce que chacun a dit, tout de suite lisible. */
+.po-zinc {
+  flex: 1 1 0;
+  position: relative;
+  min-height: 0;
+  margin: 0;
+  padding: 0 var(--marge);
+  list-style: none;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.po-zinc li {
+  display: grid;
+  grid-template-columns: 30px minmax(0, 0.8fr) minmax(0, 1.2fr);
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 5px 8px;
+  border-bottom: 1px solid rgb(201 162 74 / 0.28);
+}
+.po-zinc .n {
+  font: 600 16px/1.15 var(--texte);
+  color: #f0e4c6;
+  overflow-wrap: anywhere;
+}
+.po-zinc .dit {
+  font: italic 600 19px/1.15 var(--plume);
+  color: #fff3d0;
+  overflow-wrap: anywhere;
+}
+.po-zinc .actif {
+  background: #3a2c16;
+  box-shadow: inset 4px 0 0 var(--laiton-clair);
+}
+.po-zinc .hors-ligne .jeton {
+  filter: grayscale(1);
+}
+.po-salle .po-entete {
+  padding-right: calc(var(--marge) + 4px);
+}
+.po-salle .po-entete:has(.minuteur) {
+  padding-right: 88px;
+  text-align: left;
+}
+.po-salle.a-moi .po-entete {
+  background: linear-gradient(180deg, #f8e3a4, #d9b661);
+}
+.po-salle.a-moi .po-entete h2,
+.po-salle.a-moi .po-entete p {
+  color: #1b1208;
+}
+.po-dire {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* ---------- Le vote ----------
+   Le pied garde sa hauteur quand on touche une plaque : rien ne bouge sous le doigt. */
+.po-velours > .po-pied {
+  min-height: 138px;
+  justify-content: flex-end;
+}
+.po-confirme {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 50px;
+}
+.po-confirme p {
+  flex: 1;
+  margin: 0;
+  font: 500 19px/1.25 var(--texte);
+  text-align: center;
+  color: #fff3d0;
+}
+.po-confirme b {
+  font: 400 23px/1.1 var(--titre);
+}
+.po-seau {
+  position: relative;
+  flex: none;
+  width: 46px;
+  height: 50px;
+}
+.poche .seau {
+  position: static;
+  width: 100%;
+  height: 100%;
+}
+.poche .seau-compte {
+  display: none;
+}
+.po-jeton-chute {
+  position: absolute;
+  left: 50%;
+  top: -4px;
+  width: 24px;
+  height: 24px;
+  margin-left: -12px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #fff0c0, #c9a24a 55%, #7a5a1e);
+  animation: po-chute 0.5s cubic-bezier(0.5, 0, 0.9, 0.5) forwards;
+}
+@keyframes po-chute {
+  from { transform: translateY(-130px) rotateX(0); }
+  80% { opacity: 1; }
+  to { transform: translateY(14px) rotateX(620deg); opacity: 0; }
+}
+.po-grand-seau {
+  flex: 1 1 0;
+  min-height: 90px;
+  max-height: 250px;
+  margin: auto 0;
+  padding: 6px;
+}
+.po-passe .po-approche {
+  padding-top: 26px;
+}
+.po-compte {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  display: grid;
+  place-items: center;
+  border: 0;
+  background: rgb(5 16 12 / 0.93);
+}
+.po-compte b {
+  font: 400 200px/1 var(--titre);
+  color: #ffdf9a;
+}
+.po-compte b[data-fin] {
+  font-size: clamp(56px, 20vw, 92px);
+}
+.poche:not(.reduit) .po-compte b {
+  animation: po-frappe 0.34s cubic-bezier(0.2, 1.4, 0.4, 1);
+}
+@keyframes po-frappe {
+  from { transform: scale(1.6); opacity: 0; }
+}
+.po-jetons {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font: 600 19px/1 var(--texte);
+}
+.po-jetons i {
+  width: 17px;
+  height: 17px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #fff0c0, #c9a24a 55%, #7a5a1e);
+  box-shadow: 0 0 0 1px #4a3510;
+}
+.po-jetons[data-n='0'] {
+  opacity: 0.75;
+}
+.po-jetons[data-n='0'] i {
+  background: none;
+  box-shadow: inset 0 0 0 1.5px #c9a24a;
+}
+.poche:not(.reduit) .po-jetons:not([data-n='0']) {
+  animation: po-frappe 0.26s cubic-bezier(0.2, 1.4, 0.4, 1);
+}
+.po-jetons-nommes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px;
+}
+.po-jetons-nommes .jeton {
+  width: 20px;
+  height: 20px;
+}
+.po-vidage {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  height: 96px;
+}
+.po-vidage .seau {
+  width: 82px;
+  flex: none;
+}
+.po-vidage p {
+  margin: 0;
+  font: 500 19px/1.2 var(--texte);
+  color: #fff3d0;
+}
+
+/* ---------- Le videur raccompagne : la carte tient la moitié de l'écran ---------- */
+.poche .vue {
+  position: relative;
+  inset: auto;
+  flex: 1 1 0;
+  min-height: 0;
+}
+.poche .v-elim {
+  --hc: calc(var(--wc) * 1.4);
+}
+.poche .porte-sortie {
+  left: 50%;
+  top: 0;
+  width: calc(var(--wc) + 56px);
+  height: calc(var(--hc) + 62px);
+  margin-left: calc(var(--wc) / -2 - 28px);
+}
+.poche .porte-sortie .plaque-sortie {
+  top: 8px;
+}
+.poche .v-carte {
+  left: 50%;
+  top: 46px;
+  margin-left: calc(var(--wc) / -2);
+}
+.poche .rayons-elim {
+  left: 50%;
+  top: calc(46px + var(--hc) / 2);
+}
+/* Il se découpe dans l'encadrement éclairé, la carte à la main ; puis la porte claque et la carte vient à nous. */
+.poche .salle-elim {
+  background: radial-gradient(ellipse 85% 42% at 50% 34%, #7d5426, #2f1f12 60%, #0d0907 100%);
+}
+.poche .videur {
+  left: 50%;
+  top: 4px;
+  width: calc(var(--wc) * 1.5);
+  height: calc(var(--hc) + 70px);
+  margin-left: calc(var(--wc) * -0.75);
+}
+.poche .videur.entre {
+  opacity: 1;
+}
+.poche .v-elim .v-carte {
+  transition: transform 0.35s cubic-bezier(0.3, 1.3, 0.5, 1);
+}
+.poche .v-elim:is([data-etape='debut'], [data-etape='videur']) .v-carte {
+  transform: translateY(27%) scale(0.52);
+}
+.poche .legende-elim {
+  left: var(--marge);
+  right: var(--marge);
+  top: calc(var(--hc) + 84px);
+  font: 500 21px/1.3 var(--texte);
+  color: #fff3d0;
+  text-wrap: balance;
+}
+.poche .verdict {
+  left: var(--marge);
+  right: var(--marge);
+  top: calc(var(--hc) + 76px);
+  bottom: max(12px, env(safe-area-inset-bottom));
+}
+.poche .verdict h2 {
+  font-size: clamp(28px, 9.2vw, 44px);
+  text-wrap: balance;
+}
+.poche .verdict p {
+  margin-top: 8px;
+  font: 500 18px/1.3 var(--texte);
+  color: #f0e4c6;
+  text-wrap: balance;
+}
+.poche .v-carte .carte .r-dit {
+  font: 500 14.5px/1.15 var(--texte);
+  left: 7%;
+  right: 7%;
+  color: #3a2c1c;
+}
+.poche .v-carte .carte.r-ardoise .r-dit {
+  color: #e6eef3;
+}
+.poche .v-carte .carte .r-nom {
+  font-size: max(17px, calc(var(--w) * 0.105));
+}
+.poche .v-carte .carte .num,
+.poche .v-carte .carte .entre {
+  display: none;
+}
+.poche .v-carte .carte .nom {
+  font-size: calc(var(--w) * 0.13);
+  white-space: normal;
+}
+.poche:not(.reduit) .verdict.on h2 {
+  animation: po-frappe 0.4s cubic-bezier(0.2, 1.4, 0.4, 1);
+}
+
+/* ---------- Le culot de l'Ardoise ---------- */
+.poche .v-ardoise {
+  display: flex;
+  flex-direction: column;
+}
+.poche .v-ardoise .coin-son {
+  display: none;
+}
+.poche .ard-titre,
+.poche .ard-judas,
+.poche .ard-form,
+.poche .ard-result {
+  position: relative;
+  inset: auto;
+  left: auto;
+  top: auto;
+  width: auto;
+  height: auto;
+  margin: 0;
+  padding: 0 var(--marge);
+}
+.poche .ard-titre {
+  flex: none;
+  padding-top: 16px;
+  text-align: center;
+}
+.poche .ard-titre h2 {
+  margin: 0;
+  font-size: clamp(27px, 8vw, 34px);
+  line-height: 1.08;
+}
+.poche .ard-titre p {
+  margin: 8px 0 0;
+  font: 500 17px/1.3 var(--texte);
+  color: #f0e4c6;
+}
+.poche .ard-judas {
+  flex: 1 1 0;
+  min-height: 0;
+  max-height: 200px;
+  margin: 12px auto;
+  width: min(82%, 300px);
+  padding: 0;
+}
+.poche .ard-form,
+.poche .ard-result {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: auto;
+  padding-bottom: max(12px, env(safe-area-inset-bottom));
+  text-align: center;
+}
+.poche .ard-form label {
+  font: italic 600 21px/1.2 var(--plume);
+  color: #fff3d0;
+}
+.poche .ard-form p,
+.poche .ard-result p {
+  margin: 0;
+  font: 500 18px/1.35 var(--texte);
+  color: #f0e4c6;
+}
+.poche .ard-form input {
+  width: 100%;
+  min-height: 60px;
+  margin: 0;
+  padding: 4px 12px 2px;
+  border: 0;
+  background: #fbf5e4;
+  color: #1b1208;
+  font: 600 24px/1.2 var(--texte);
+  text-align: center;
+}
+.poche .ard-form .actions {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0;
+}
+.poche .ard-result h2 {
+  margin: 0;
+  font-size: clamp(34px, 11vw, 46px);
+}
+.poche .ard-result .laiton,
+.poche .ard-result .attente-patron {
+  position: static;
+  width: 100%;
+  margin-top: 10px;
+}
+.poche .attente-patron {
+  font: 500 17px/1.3 var(--texte) !important;
+  color: #f0e4c6;
+}
+[data-clavier] .ard-titre p,
+[data-clavier] .ard-judas {
+  display: none;
+}
+
+/* ---------- La carte de la maison ---------- */
+.po-fin {
+  background: #14100d;
+}
+.po-carte-maison {
+  flex: 1 1 0;
+  min-height: 0;
+  margin: 8px 8px 0;
+  padding: 18px 14px 14px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: linear-gradient(90deg, #e6d8b6, #f3e9d1 9%, var(--papier));
+  color: var(--encre);
+  box-shadow: 0 0 0 1px var(--laiton);
+  text-align: center;
+}
+.po-carte-maison h2 {
+  margin: 0;
+  font: 400 clamp(28px, 8.4vw, 36px) / 1.05 var(--titre);
+  color: #2a1e12;
+  text-wrap: balance;
+}
+.po-issue {
+  margin: 8px 0 12px;
+  font: 500 16px/1.35 var(--texte);
+  color: #3a2c1c;
+  text-wrap: balance;
+}
+.po-mots {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin: 0 0 12px;
+}
+.po-mots > div {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 5px;
+  min-width: 0;
+  padding: 10px 6px 9px;
+  background: #0f3a2d;
+  color: #fff3d0;
+}
+.po-mots .t {
+  background: #7d1420;
+}
+.po-mots dt {
+  font: 500 14px/1.15 var(--texte);
+}
+.po-mots dd {
+  margin: 0;
+  font: 400 23px/1.05 var(--titre);
+  overflow-wrap: anywhere;
+}
+.poche:not(.reduit) .po-fin:not(.fige) .po-mots > div {
+  animation: po-frappe 0.4s 0.35s cubic-bezier(0.2, 1.4, 0.4, 1) backwards;
+}
+.poche:not(.reduit) .po-fin:not(.fige) .po-mots .t {
+  animation-delay: 0.75s;
+}
+.po-addition {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  text-align: left;
+}
+.po-addition li {
+  display: grid;
+  grid-template-columns: 30px minmax(0, 1fr) auto 44px;
+  align-items: center;
+  gap: 10px;
+  min-height: 48px;
+  padding: 4px 2px;
+  border-bottom: 1px solid rgb(42 30 18 / 0.3);
+}
+.po-addition .n {
+  font: 600 17px/1.15 var(--texte);
+  overflow-wrap: anywhere;
+}
+.po-addition small {
+  display: block;
+  font: 500 14px/1.2 var(--texte);
+  color: #3f3121;
+}
+.po-addition small.taupe {
+  color: #7d1420;
+}
+.po-addition .gain {
+  font: 500 16px/1 var(--texte);
+  color: #3f3121;
+}
+.po-addition .gagnant .gain {
+  padding: 5px 7px 3px;
+  background: #0f3a2d;
+  color: #fff3d0;
+}
+.po-addition .total {
+  font: 600 22px/1 var(--texte);
+  text-align: right;
+}
+.po-suites {
+  display: grid;
+  gap: 8px;
+  margin-top: 14px;
+}
+.po-suites .po-encre {
+  width: 100%;
+  border-radius: 0;
+}
+
+/* ---------- Le seuil du salon ---------- */
+.po-seuil-judas {
+  flex: 0 1 130px;
+  min-height: 0;
+  width: 230px;
+  margin: auto;
+  padding: 8px 0;
+}
+.po-seuil .po-pied {
+  margin-top: auto;
+}
+.po-code {
+  flex: none;
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  padding: 4px 0 8px;
+}
+.po-code b {
+  display: grid;
+  place-items: center;
+  width: 58px;
+  height: 64px;
+  background: #fbf5e4;
+  color: #1b1208;
+  font: 400 38px/1 var(--titre);
+}
+.po-code .attend {
+  box-shadow: inset 0 -5px 0 var(--laiton);
+}
+.po-touches {
+  flex: 1 1 0;
+  min-height: 196px;
+  max-height: 300px;
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 5px;
+  margin: auto 0 0;
+  padding: 4px 10px;
+}
+.po-touches button {
+  min-height: 44px;
+  border: 1px solid rgb(201 162 74 / 0.6);
+  background: linear-gradient(180deg, #2a231c, #15110e);
+  font: 600 21px/1 var(--texte);
+  color: #fff3d0;
+}
+.po-touches button:active {
+  background: var(--laiton-clair);
+  color: #241808;
+}
+
+/* ---------- Les fenêtres communes, en vraie grandeur ---------- */
+.poche .fermer-x {
+  top: 4px;
+  right: 4px;
+  width: 48px;
+  height: 48px;
+}
+.poche .voile > .regles {
+  padding: 18px var(--marge) 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.poche .regles h2 {
+  padding: 0 40px 0 0;
+  font-size: 25px;
+  text-align: left;
+}
+.poche .roles-regles li,
+.poche .regles .deroule,
+.poche .regles .gagner p,
+.poche .regles .bareme {
+  font: 500 16px/1.4 var(--texte);
+}
+.poche .roles-regles b {
+  font-size: 18px;
+}
+.poche .regles .fermer {
+  position: sticky;
+  bottom: max(10px, env(safe-area-inset-bottom));
+  margin: 12px 0 max(10px, env(safe-area-inset-bottom));
+}
+.poche .voile > .carnet {
+  padding: 16px 12px max(12px, env(safe-area-inset-bottom));
+}
+.poche .carnet header p {
+  padding-right: 44px;
+  font: 500 15px/1.3 var(--texte);
+  color: #4a3a28;
+}
+.poche .defile-carnet {
+  --col-min: 104;
+}
+.poche .defile-carnet .col-qui {
+  width: 124px;
+  min-width: 124px;
+  max-width: 124px;
+}
+.poche .defile-carnet thead th {
+  font: 600 14px/1 var(--texte);
+  letter-spacing: 0;
+  color: #3a2c1c;
+}
+.poche .defile-carnet tbody th,
+.poche .defile-carnet td,
+.poche .carnet.serre .defile-carnet tbody th,
+.poche .carnet.serre .defile-carnet td {
+  height: 42px;
+  padding: 4px 6px;
+  font-size: 17px;
+  white-space: normal;
+}
+.poche .defile-carnet td.vide {
+  color: #6a5a44;
+}
+.poche .defile-carnet .jeton,
+.poche .carnet.serre .defile-carnet .jeton {
+  width: 22px;
+  height: 22px;
+}
+.poche .defile-carnet .n,
+.poche .carnet.serre .defile-carnet .n {
+  font: 600 15px/1.1 var(--texte);
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.poche .defile-carnet .role,
+.poche .carnet.serre .defile-carnet .role {
+  font: 600 14px/1 var(--texte);
+  letter-spacing: 0;
+  text-transform: none;
+}
+.poche .defile-carnet tr.sorti .n,
+.poche .defile-carnet tr.sorti td {
+  color: #57452f;
+}
+.poche .voile > .carte-mots {
+  top: 10px;
+  max-height: none;
+  padding: 16px 12px max(10px, env(safe-area-inset-bottom));
+}
+.poche .carte-entete {
+  padding: 0 44px 8px 0;
+  text-align: left;
+}
+.poche .carte-entete h2::after {
+  content: none;
+}
+.poche .carte-entete p,
+.poche .carte-total,
+.poche .carte-resume,
+.poche .carte-note,
+.poche .biblio-compte,
+.poche .biblio-aide,
+.poche .biblio-aide b,
+.poche .biblio-liens,
+.poche .biblio-liens b,
+.poche .biblio-nb,
+.poche .biblio-rien,
+.poche .biblio-rayon-nb,
+.poche .biblio-indice {
+  font: 500 15px/1.35 var(--texte);
+  color: #4a3a28;
+}
+.poche .carte-ouvrir {
+  width: 100%;
+  min-height: 50px;
+  justify-content: center;
+  font-size: 16px;
+}
+.poche .carte-tout {
+  min-height: 48px;
+  padding: 0 4px;
+  font: 600 15px/1.1 var(--texte);
+  letter-spacing: 0;
+  text-transform: none;
+  color: #7d1420;
+}
+.poche .carte-titre {
+  align-items: center;
+}
+.poche .carte-ligne {
+  min-height: 48px;
+  font-size: 17px;
+}
+.poche .carte-ligne[aria-pressed='false'] .carte-nom,
+.poche .carte-ligne[aria-pressed='false'] .carte-nb {
+  color: #57452f;
+}
+.poche .carte-nb {
+  font-size: 16px;
+  color: #4a3a28;
+}
+.poche .biblio-chercher {
+  min-height: 50px;
+  font-size: 16px;
+}
+.poche .biblio-plier {
+  min-height: 48px;
+}
+.poche .biblio-rayon-nom {
+  font-size: 17px;
+}
+.poche .voile > .arriere-boutique {
+  top: 10px;
+  max-height: none;
+}
+.poche .ab-entete {
+  padding: 14px 52px 12px var(--marge);
+  text-align: left;
+}
+.poche .ab-entete p,
+.poche .ab-libelle small,
+.poche .ab-note,
+.poche .ab-verrou {
+  font: 500 15px/1.35 var(--texte);
+  color: #ead9b4;
+}
+.poche .ab-tiroirs [role='tab'] {
+  min-height: 50px;
+  font: 600 16px/1 var(--texte);
+}
+.poche .ab-libelle span {
+  font-size: 17px;
+}
+.poche .ab-bascule,
+.poche .ab-crans [role='radio'] {
+  min-height: 48px;
+  font-size: 15px;
+  line-height: 1.15;
+}
+.poche .ab-curseur input {
+  height: 48px;
+}
+.poche .ab-pied {
+  padding-bottom: max(10px, env(safe-area-inset-bottom));
+}
+.poche .bandeau-erreur {
+  position: fixed;
+  z-index: 80;
+  top: calc(var(--po-decalage, 0px) + 54px + env(safe-area-inset-top));
+  width: max-content;
+  max-width: calc(100% - 24px);
+  font-size: 16px;
+  text-align: center;
+}
+
+/* ---------- Clavier ouvert : la page des prénoms ne garde que l'essentiel ---------- */
+[data-clavier] .po-registre .po-entete,
+[data-clavier] .po-seuil .po-entete p {
+  display: none;
+}
+[data-clavier] .po-page {
+  padding-top: 8px;
+}
+
+/* ---------- Petits écrans ---------- */
+/* La suspension pend au-dessus du nom, jamais devant : sans la hauteur, elle s'efface. */
+@media (max-height: 720px) {
+  .poche .po-comptoir .lampe {
+    display: none;
+  }
+}
+@media (max-height: 600px) {
+  .poche:not([data-couche]) {
+    --marge: 12px;
+  }
+  .poche:not([data-couche]) .po-entete {
+    padding: 8px var(--marge) 6px;
+  }
+  .poche:not([data-couche]) .po-entete p {
+    margin-top: 4px;
+  }
+  .poche:not([data-couche]) .po-entete h2 {
+    font-size: 22.5px;
+  }
+  .poche .filet {
+    padding: 0 5px;
+    font-size: 15.5px;
+  }
+  .po-ordre li {
+    width: 22px;
+    height: 22px;
+  }
+  .poche:not([data-couche]) .po-velours > .po-pied {
+    min-height: 126px;
+  }
+  .po-tablee[data-serre] .po-membre {
+    min-height: 52px;
+  }
+  .poche:not([data-couche]) .po-approche {
+    padding: 8px var(--marge) 4px;
+  }
+  .poche:not([data-couche]) .po-passe .po-approche {
+    padding-top: 14px;
+  }
+  .poche:not([data-couche]) .po-orateur .po-medaille {
+    width: 56px;
+    height: 56px;
+    padding: 12px;
+  }
+  .poche:not([data-couche]) .po-entrees .laiton,
+  .poche:not([data-couche]) .po-entrees .cuivre {
+    min-height: 58px;
+  }
+}
+
+/* ---------- Couché : l'action passe à droite, sous l'autre pouce ---------- */
+[data-couche] .po-vue {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(240px, 36%);
+  grid-template-rows: auto minmax(0, 1fr);
+}
+[data-couche] .po-vue > * {
+  grid-column: 1;
+}
+[data-couche] .po-vue > .po-pied,
+[data-couche] .po-vue > .po-entrees {
+  grid-column: 2;
+  grid-row: 1 / -1;
+  align-self: stretch;
+  justify-content: flex-end;
+}
+[data-couche] .po-pied-registre {
+  border-top: 0;
+  border-left: 1.5px solid rgb(42 30 18 / 0.55);
+}
+[data-couche] .po-entete {
+  padding: 8px var(--marge) 6px;
+}
+[data-couche] .po-entete h2 {
+  font-size: 25px;
+}
+[data-couche] .po-tablee[data-large] .po-membre {
+  min-height: 96px;
+}
+[data-couche] .po-tablee[data-large] .po-membre-nom {
+  font-size: 17px;
+}
+[data-couche] .po-confirme {
+  flex-wrap: wrap;
+}
+[data-couche] .po-confirme p {
+  flex: 1 1 60%;
+}
+[data-couche] .po-confirme:not(:has(.po-seau)) p {
+  flex-basis: 100%;
+}
+[data-couche] .po-comptoir > .po-pied {
+  background: #14100d;
+  border-left: 1px solid rgb(201 162 74 / 0.45);
+}
+[data-couche] .po-vue > .po-compte {
+  grid-column: 1 / -1;
+}
+[data-couche] .po-compte b {
+  font-size: 170px;
+}
+[data-couche] .po-guichet {
+  grid-template-rows: auto minmax(0, 1fr) auto;
+}
+[data-couche] .po-guichet > .po-judas {
+  grid-column: 1;
+  grid-row: 1 / -1;
+  max-height: none;
+  margin: 10px 4px 12px max(10px, env(safe-area-inset-left));
+}
+[data-couche] .po-guichet > .po-approche {
+  grid-column: 2;
+  grid-row: 1;
+  padding: 10px 10px 0;
+}
+[data-couche] .po-guichet > .po-consigne {
+  grid-column: 2;
+  grid-row: 2;
+}
+[data-couche] .po-guichet > .po-pied {
+  grid-row: 3;
+}
+[data-couche] .po-approche h2 {
+  font-size: 30px;
+}
+[data-couche] .po-passe {
+  grid-template-rows: auto minmax(0, 1fr) auto;
+}
+[data-couche] .po-accueil > .po-tete {
+  grid-column: 1 / -1;
+  grid-row: 1;
+}
+[data-couche] .po-accueil > .po-seuil-porte {
+  grid-row: 1 / -1;
+}
+[data-couche].poche .porte {
+  left: 56%;
+  width: min(300px, 40vw);
+  top: 6px;
+}
+[data-couche] .po-accueil > .po-tete {
+  z-index: 5;
+  pointer-events: none;
+}
+[data-couche] .po-accueil > .po-tete > * {
+  pointer-events: auto;
+}
+[data-couche] .po-comptoir:not(.po-salle) {
+  grid-template-rows: minmax(0, 1fr) auto auto;
+}
+[data-couche] .po-comptoir .po-ordre {
+  padding-bottom: 12px;
+}
+[data-couche] .po-orateur {
+  gap: 5px;
+}
+[data-couche] .po-orateur .po-medaille {
+  width: 48px;
+  height: 48px;
+  padding: 10px;
+}
+[data-couche] .po-orateur h2 {
+  font-size: min(46px, calc((60vw - 32px) / var(--lettres, 6) / 0.66));
+}
+[data-couche].poche .po-comptoir:not(.po-salle) .minuteur {
+  inset: 10px 37% auto auto;
+}
+[data-couche] .po-carte-maison {
+  grid-row: 1 / -1;
+  margin-bottom: 8px;
+}
+[data-couche] .po-registre > .po-tete {
+  grid-row: 1;
+}
+[data-couche] .po-seuil {
+  grid-template-rows: auto auto auto minmax(0, 1fr);
+}
+[data-couche] .po-seuil-judas {
+  display: none;
+}
+[data-couche] .po-seuil > .po-touches {
+  grid-column: 2;
+  grid-row: 1 / -1;
+  margin: 0;
+  max-height: none;
+  padding: 10px 10px 10px 0;
+  grid-template-columns: repeat(5, 1fr);
+}
+[data-couche] .po-seuil > .po-pied.cote-a-cote {
+  grid-column: 1;
+  grid-row: 4;
+  align-self: end;
+  justify-content: space-between;
+}
+[data-couche] .po-seuil:has(.po-touches) {
+  grid-template-columns: minmax(0, 1fr) minmax(300px, 46%);
+}
+[data-couche].poche .porte-sortie,
+[data-couche].poche .v-carte,
+[data-couche].poche .rayons-elim {
+  left: 25%;
+}
+[data-couche].poche .videur {
+  left: 25%;
+}
+[data-couche].poche .legende-elim,
+[data-couche].poche .verdict {
+  left: 48%;
+  top: 16px;
+}
+[data-couche] .v-ardoise {
+  padding-bottom: 0;
+}
+[data-couche] .v-ardoise .ard-judas {
+  max-height: 96px;
+  margin: 6px auto;
+}
+[data-couche] .ard-form .actions {
+  flex-direction: row;
+}
+[data-couche] .ard-form .actions .laiton {
+  flex: 1;
+}

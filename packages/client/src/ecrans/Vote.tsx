@@ -269,23 +269,8 @@ export function Vote({ partie, scrutin, surDesigner, surSort, surBulletin, surRe
 
 // ---------------------------------------------------------------- Dépouillement et sort
 
-export function Depouillement({
-  scrutin,
-  nomDe,
-  place,
-  w,
-  portrait,
-  surRaccompagner,
-  surRevote,
-}: {
-  scrutin: Scrutin;
-  nomDe: (id: string) => string;
-  place: (id: string) => number;
-  w: number;
-  portrait: boolean;
-  surRaccompagner: () => void;
-  surRevote: () => void;
-}) {
+/** Le déroulé du dépouillement : les jetons qui ressortent un à un, puis, s'il le faut, le sort qui tourne. */
+export function useDepouillement(scrutin: Scrutin, nomDe: (id: string) => string, entrelaces = false) {
   const ids = scrutin.mainLevee ? scrutin.enTete : Object.keys(scrutin.voix);
   const total = Object.values(scrutin.voix).reduce((a, b) => a + b, 0);
   const [sortis, setSortis] = useState(scrutin.mainLevee ? total : 0);
@@ -295,8 +280,11 @@ export function Depouillement({
   const vivant = useRef(true);
 
   // Les jetons ressortent du seau un à un, dans l'ordre des cartes.
+  // Entrelacés : un jeton chacun à la fois, si bien que le dernier tombe toujours chez qui est en tête.
   const ordreJetons: string[] = [];
-  for (const id of ids) for (let k = 0; k < (scrutin.voix[id] ?? 0); k++) ordreJetons.push(id);
+  if (entrelaces) {
+    for (let k = 0; k < total; k++) for (const id of ids) if (k < (scrutin.voix[id] ?? 0)) ordreJetons.push(id);
+  } else for (const id of ids) for (let k = 0; k < (scrutin.voix[id] ?? 0); k++) ordreJetons.push(id);
 
   useEffect(() => {
     vivant.current = true;
@@ -363,6 +351,27 @@ export function Depouillement({
       : `${scrutin.enTete.map(nomDe).join(', ')} : ${max} jeton${max > 1 ? 's' : ''} chacun. Le sort va décider.`;
   }
 
+  return { ids, ordreJetons, sortis, fini, designe, roulette, sortFait, sortLance, lancerSort, titre, dit };
+}
+
+export function Depouillement({
+  scrutin,
+  nomDe,
+  place,
+  w,
+  portrait,
+  surRaccompagner,
+  surRevote,
+}: {
+  scrutin: Scrutin;
+  nomDe: (id: string) => string;
+  place: (id: string) => number;
+  w: number;
+  portrait: boolean;
+  surRaccompagner: () => void;
+  surRevote: () => void;
+}) {
+  const { ids, ordreJetons, sortis, fini, designe, roulette, sortFait, sortLance, lancerSort, titre, dit } = useDepouillement(scrutin, nomDe);
   const wCarte = Math.min(w, portrait ? 112 : 200);
   return (
     <>

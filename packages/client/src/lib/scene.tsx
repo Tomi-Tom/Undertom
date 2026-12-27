@@ -8,11 +8,15 @@
  * ou agrandi d'un bloc. C'est ce qui garde la porte, le comptoir et la
  * banquette exactement composés à toutes les tailles, sans défilement.
  *
+ * Un vrai téléphone tenu en main échappe à la réduction : ses écrans (dossier
+ * `poche`) se composent dans ses propres pixels, à l'échelle 1.
+ *
  * On y range aussi l'éclairage (les trois paliers) et le mouvement réduit.
  */
 
-import { createContext, useContext, useEffect, useState } from 'react';
+import { createContext, useContext, useEffect, useMemo, useState } from 'react';
 
+import { useEcranPoche, usePoche } from '../poche/telephone.js';
 import { lirePalier, type Palier } from './memoire.js';
 import { usePreferences } from './preferences.js';
 
@@ -27,6 +31,12 @@ export interface Scene {
   k: number;
   palier: Palier;
   reduit: boolean;
+  /** Un téléphone tenu en main : écrans du dossier `poche`, en vraie grandeur. */
+  poche: boolean;
+  /** Le téléphone est couché. */
+  couche: boolean;
+  /** Son clavier est ouvert : il ne reste que la moitié de l'écran. */
+  clavier: boolean;
 }
 
 export const SceneContexte = createContext<Scene>({
@@ -36,6 +46,9 @@ export const SceneContexte = createContext<Scene>({
   k: 1,
   palier: 'equi',
   reduit: false,
+  poche: false,
+  couche: false,
+  clavier: false,
 });
 
 export function useScene(): Scene {
@@ -104,7 +117,11 @@ function useMouvementSysteme(): boolean {
   return reduit;
 }
 
-export function useDimensions(): { mode: Mode; W: number; H: number; k: number } {
+export type Dimensions = Omit<Scene, 'palier' | 'reduit'>;
+
+export function useDimensions(): Dimensions {
+  const poche = usePoche();
+  const ecran = useEcranPoche(poche);
   const calculer = () => {
     const w = window.innerWidth || 1920;
     const h = window.innerHeight || 1080;
@@ -119,7 +136,21 @@ export function useDimensions(): { mode: Mode; W: number; H: number; k: number }
     window.addEventListener('resize', surRedim);
     return () => window.removeEventListener('resize', surRedim);
   }, []);
-  return d;
+  // La place laissée par le clavier : les styles du téléphone s'y calent.
+  useEffect(() => {
+    if (!poche) return;
+    const html = document.documentElement;
+    html.style.setProperty('--po-haut', `${ecran.visible}px`);
+    html.style.setProperty('--po-decalage', `${ecran.decalage}px`);
+  }, [poche, ecran.visible, ecran.decalage]);
+  const { W, H, couche, clavier } = ecran;
+  return useMemo(
+    () =>
+      poche
+        ? { mode: 'por' as const, W, H, k: 1, poche, couche, clavier }
+        : { ...d, poche, couche: false, clavier: false },
+    [poche, W, H, couche, clavier, d],
+  );
 }
 
 /**

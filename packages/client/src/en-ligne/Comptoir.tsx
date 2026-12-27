@@ -21,7 +21,7 @@ import { useScene } from '../lib/scene.js';
 import { jouer } from '../lib/sons.js';
 import { attentePatron, lire, useSecondes, type Envoyer } from './commun.js';
 
-function Anneau({ reste, duree }: { reste: number; duree: number }) {
+export function Anneau({ reste, duree }: { reste: number; duree: number }) {
   const fini = reste <= 0;
   return (
     <div className={`minuteur${fini ? ' fini' : ''}`} role="timer" aria-label={`${reste} secondes`}>
